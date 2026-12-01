@@ -1,0 +1,15 @@
+*.apk
+*.aab
+*.ap_
+*.dex
+.gradle/
+build/
+app/build/
+local.properties
+keystore.properties
+*.keystore
+*.jks
+app/src/play/google-services.json
+.cxx/
+captures/
+*.hprof

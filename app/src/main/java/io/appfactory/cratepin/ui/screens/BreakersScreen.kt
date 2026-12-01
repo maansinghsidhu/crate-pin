@@ -1,0 +1,546 @@
+package io.appfactory.cratepin.ui.screens
+
+import android.graphics.Bitmap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.ElectricalServices
+import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.appfactory.cratepin.domain.model.BreakerPanel
+import io.appfactory.cratepin.domain.model.BreakerStatus
+import io.appfactory.cratepin.domain.model.CircuitBreaker
+import io.appfactory.cratepin.domain.model.PinPoint
+import io.appfactory.cratepin.domain.model.PinTone
+import io.appfactory.cratepin.platform.ImageBitmapUtils
+import io.appfactory.cratepin.ui.BreakerConfig
+import io.appfactory.cratepin.ui.BreakerDraft
+import io.appfactory.cratepin.ui.BreakerViewMode
+import io.appfactory.cratepin.ui.CratePinUiState
+import io.appfactory.cratepin.ui.CratePinViewModel
+import io.appfactory.cratepin.ui.components.BreakerRockerTile
+import io.appfactory.cratepin.ui.components.InteractivePhotoPinCanvas
+import io.appfactory.cratepin.ui.components.LoadCenterDiagram
+import io.appfactory.cratepin.ui.components.TactileSpecChip
+import io.appfactory.cratepin.ui.theme.LocalCratePinColors
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+@Composable
+fun BreakersScreen(state: CratePinUiState, viewModel: CratePinViewModel, modifier: Modifier = Modifier) {
+    var showCreatePanel by rememberSaveable { mutableStateOf(false) }
+    var showAddBreaker by rememberSaveable { mutableStateOf(false) }
+    var editingBreaker by remember { mutableStateOf<CircuitBreaker?>(null) }
+    var pendingPinCoords by remember { mutableStateOf<Pair<Float, Float>?>(null) }
+    var isAddPinMode by rememberSaveable { mutableStateOf(false) }
+    var selectedPinBreakerId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val activePanel = state.panels.firstOrNull { it.id == state.activePanelId } ?: state.panels.firstOrNull()
+    val panelBreakers = remember(state.breakers, activePanel?.id) {
+        state.breakers.filter { it.panelId == activePanel?.id }.sortedBy { it.slotNumber }
+    }
+    val roomsById = remember(state.rooms) { state.rooms.associateBy { it.id } }
+    val panelPhotoPicker =
+        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null && activePanel != null) viewModel.attachPanelPhotoFromUri(activePanel, uri)
+        }
+    var panelBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(activePanel?.photoPath, activePanel?.updatedAtMs) {
+        panelBitmap = withContext(Dispatchers.IO) { ImageBitmapUtils.decodeFileBitmap(activePanel?.photoPath) }
+    }
+
+    BreakersListScaffold(
+        state = state,
+        activePanel = activePanel,
+        panelBreakers = panelBreakers,
+        panelBitmap = panelBitmap,
+        roomsById = roomsById.mapValues { it.value.name },
+        selectedPinBreakerId = selectedPinBreakerId,
+        isAddPinMode = isAddPinMode,
+        viewModel = viewModel,
+        onNewPanel = { showCreatePanel = true },
+        onNewBreaker = {
+            pendingPinCoords = null
+            showAddBreaker = true
+        },
+        onTogglePinMode = { isAddPinMode = !isAddPinMode },
+        onDropPinAt = { x, y ->
+            pendingPinCoords = x to y
+            isAddPinMode = false
+            showAddBreaker = true
+        },
+        onSelectPin = { id -> selectedPinBreakerId = if (selectedPinBreakerId == id) null else id },
+        onEditBreaker = { editingBreaker = it },
+        onAttachPhoto = {
+            panelPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        },
+        modifier = modifier,
+    )
+
+    if (showCreatePanel) {
+        CreatePanelDialog(onDismiss = { showCreatePanel = false }, onSave = viewModel::savePanel)
+    }
+
+    if ((showAddBreaker || editingBreaker != null) && activePanel != null) {
+        val nextSlot = (panelBreakers.maxOfOrNull { it.slotNumber } ?: 0) + 1
+        BreakerEditorDialog(
+            existing = editingBreaker,
+            nextSlotSuggestion = nextSlot,
+            rooms = state.rooms,
+            pinCoords = pendingPinCoords,
+            onDismiss = {
+                showAddBreaker = false
+                editingBreaker = null
+                pendingPinCoords = null
+            },
+            onDelete = editingBreaker?.let { br -> { viewModel.deleteBreaker(br.id) } },
+            onSave = { slot, label, amps, volts, poles, type, status, roomId, isCritical, notes ->
+                val pinX = pendingPinCoords?.first ?: editingBreaker?.pinX
+                val pinY = pendingPinCoords?.second ?: editingBreaker?.pinY
+                viewModel.saveBreaker(
+                    existing = editingBreaker,
+                    panel = activePanel,
+                    draft = BreakerDraft(slot, label, amps, volts, poles, notes),
+                    config = BreakerConfig(type, status, roomId, isCritical, pinX, pinY),
+                )
+            },
+        )
+    }
+}
+
+@Suppress("LongParameterList")
+@Composable
+private fun BreakersListScaffold(
+    state: CratePinUiState,
+    activePanel: BreakerPanel?,
+    panelBreakers: List<CircuitBreaker>,
+    panelBitmap: Bitmap?,
+    roomsById: Map<String, String>,
+    selectedPinBreakerId: String?,
+    isAddPinMode: Boolean,
+    viewModel: CratePinViewModel,
+    onNewPanel: () -> Unit,
+    onNewBreaker: () -> Unit,
+    onTogglePinMode: () -> Unit,
+    onDropPinAt: (Float, Float) -> Unit,
+    onSelectPin: (String) -> Unit,
+    onEditBreaker: (CircuitBreaker) -> Unit,
+    onAttachPhoto: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val trippedBreakers = remember(panelBreakers) { panelBreakers.filter { it.status == BreakerStatus.TRIPPED } }
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item { BreakersHeaderRow(hasPanel = activePanel != null, onNewPanel = onNewPanel, onNewBreaker = onNewBreaker) }
+        if (trippedBreakers.isNotEmpty()) {
+            item { TrippedAlertStrip(tripped = trippedBreakers, onReset = viewModel::cycleBreakerStatus) }
+        }
+        if (activePanel == null) {
+            item { EmptyPanelCard(onCreatePanel = onNewPanel, onLoadDemo = viewModel::loadDemoBlueprint) }
+        } else {
+            item {
+                PanelSelectorChips(panels = state.panels, activePanel = activePanel, onSelect = viewModel::selectPanel)
+            }
+            item { BreakerModeRow(activeMode = state.breakerViewMode, onSelectMode = viewModel::setBreakerViewMode) }
+            breakerBodyItems(
+                mode = state.breakerViewMode,
+                panel = activePanel,
+                panelBitmap = panelBitmap,
+                breakers = panelBreakers,
+                roomsById = roomsById,
+                selectedBreakerId = selectedPinBreakerId,
+                isAddPinMode = isAddPinMode,
+                onTogglePinMode = onTogglePinMode,
+                onDropPinAt = onDropPinAt,
+                onSelectPin = onSelectPin,
+                onMovePin = viewModel::updateBreakerPin,
+                onAttachPhoto = onAttachPhoto,
+                onCycleStatus = viewModel::cycleBreakerStatus,
+                onEditBreaker = onEditBreaker,
+            )
+        }
+    }
+}
+
+@Suppress("LongParameterList")
+private fun LazyListScope.breakerBodyItems(
+    mode: BreakerViewMode,
+    panel: BreakerPanel,
+    panelBitmap: Bitmap?,
+    breakers: List<CircuitBreaker>,
+    roomsById: Map<String, String>,
+    selectedBreakerId: String?,
+    isAddPinMode: Boolean,
+    onTogglePinMode: () -> Unit,
+    onDropPinAt: (Float, Float) -> Unit,
+    onSelectPin: (String) -> Unit,
+    onMovePin: (String, Float, Float) -> Unit,
+    onAttachPhoto: () -> Unit,
+    onCycleStatus: (String) -> Unit,
+    onEditBreaker: (CircuitBreaker) -> Unit,
+) {
+    when (mode) {
+        BreakerViewMode.PHOTO_MAP -> {
+            item {
+                BreakerPhotoMapSection(
+                    panel = panel,
+                    panelBitmap = panelBitmap,
+                    breakers = breakers,
+                    selectedBreakerId = selectedBreakerId,
+                    isAddPinMode = isAddPinMode,
+                    roomsById = roomsById,
+                    onTogglePinMode = onTogglePinMode,
+                    onDropPinAt = onDropPinAt,
+                    onSelectPin = onSelectPin,
+                    onMovePin = onMovePin,
+                    onAttachPhoto = onAttachPhoto,
+                    onCycleStatus = onCycleStatus,
+                    onEditBreaker = onEditBreaker,
+                )
+            }
+        }
+        BreakerViewMode.LOAD_CENTER -> {
+            item {
+                LoadCenterDiagram(
+                    panel = panel,
+                    breakers = breakers,
+                    onToggleBreaker = onCycleStatus,
+                    onInspectBreaker = onEditBreaker,
+                )
+            }
+        }
+        BreakerViewMode.LIST -> {
+            if (breakers.isEmpty()) {
+                item {
+                    Text(
+                        text = "No breakers mapped in ${panel.name}. Tap + Breaker to add switches.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            } else {
+                items(breakers, key = { it.id }) { br ->
+                    BreakerRockerTile(
+                        breaker = br,
+                        roomName = br.roomId?.let { roomsById[it] }.orEmpty(),
+                        onToggleStatus = { onCycleStatus(br.id) },
+                        onInspect = { onEditBreaker(br) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PanelSelectorChips(panels: List<BreakerPanel>, activePanel: BreakerPanel, onSelect: (String) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        panels.forEach { panel ->
+            FilterChip(
+                selected = panel.id == activePanel.id,
+                onClick = { onSelect(panel.id) },
+                label = { Text("${panel.name} (${panel.mainAmperage}A)") },
+            )
+        }
+    }
+}
+
+@Composable
+private fun BreakerModeRow(activeMode: BreakerViewMode, onSelectMode: (BreakerViewMode) -> Unit) {
+    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        BreakerViewMode.entries.forEachIndexed { idx, mode ->
+            SegmentedButton(
+                selected = activeMode == mode,
+                onClick = { onSelectMode(mode) },
+                shape = SegmentedButtonDefaults.itemShape(idx, BreakerViewMode.entries.size),
+                label = { Text(mode.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun BreakersHeaderRow(hasPanel: Boolean, onNewPanel: () -> Unit, onNewBreaker: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text("Circuit Breaker Map", style = MaterialTheme.typography.headlineMedium)
+            Text(
+                text = "Interactive panel photo pins & switch schedule",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = onNewPanel, modifier = Modifier.heightIn(min = 48.dp)) { Text("+ Panel") }
+            if (hasPanel) {
+                Button(onClick = onNewBreaker, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Breaker")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrippedAlertStrip(tripped: List<CircuitBreaker>, onReset: (String) -> Unit) {
+    val extended = LocalCratePinColors.current
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        border = BorderStroke(1.2.dp, extended.breakerCrimson),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.weight(1f),
+            ) {
+                Icon(Icons.Rounded.Bolt, contentDescription = "Tripped breaker alert", tint = extended.breakerCrimson)
+                Column {
+                    Text(
+                        text = "${tripped.size} Tripped Circuit(s)",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    )
+                    Text(
+                        text = tripped.joinToString(", ") { "#${it.slotNumber} ${it.label}" },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    )
+                }
+            }
+            Button(onClick = { onReset(tripped.first().id) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text("Reset #${tripped.first().slotNumber}")
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyPanelCard(onCreatePanel: () -> Unit, onLoadDemo: () -> Unit) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(
+                Icons.Rounded.ElectricalServices,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(32.dp),
+            )
+            Text("Map Your Electrical Panel", style = MaterialTheme.typography.titleLarge)
+            Text(
+                text = "Snap a photo of your breaker box door and pin every switch with amps, voltage, and rooms.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(onClick = onCreatePanel, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text("+ Create Breaker Panel")
+            }
+            OutlinedButton(onClick = onLoadDemo, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text("Load Demo 200A Main Panel")
+            }
+        }
+    }
+}
+
+@Suppress("LongParameterList")
+@Composable
+private fun BreakerPhotoMapSection(
+    panel: BreakerPanel,
+    panelBitmap: Bitmap?,
+    breakers: List<CircuitBreaker>,
+    selectedBreakerId: String?,
+    isAddPinMode: Boolean,
+    roomsById: Map<String, String>,
+    onTogglePinMode: () -> Unit,
+    onDropPinAt: (Float, Float) -> Unit,
+    onSelectPin: (String) -> Unit,
+    onMovePin: (String, Float, Float) -> Unit,
+    onAttachPhoto: () -> Unit,
+    onCycleStatus: (String) -> Unit,
+    onEditBreaker: (CircuitBreaker) -> Unit,
+) {
+    val pins = remember(breakers, selectedBreakerId) { buildBreakerPins(breakers, selectedBreakerId) }
+    val inspected = breakers.firstOrNull { it.id == selectedBreakerId }
+    var lastInspected by remember { mutableStateOf<CircuitBreaker?>(null) }
+    if (inspected != null) {
+        lastInspected = inspected
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(panel.name, style = MaterialTheme.typography.titleMedium)
+            FilterChip(
+                selected = isAddPinMode,
+                onClick = onTogglePinMode,
+                leadingIcon = {
+                    Icon(Icons.Rounded.PushPin, contentDescription = null, modifier = Modifier.size(16.dp))
+                },
+                label = { Text(if (isAddPinMode) "Done Pinning" else "Pin Switch") },
+            )
+        }
+        InteractivePhotoPinCanvas(
+            photoBitmap = panelBitmap,
+            pins = pins,
+            isAddPinMode = isAddPinMode,
+            emptyHintTitle = "Attach breaker box photo & pin switches",
+            onAddPinAt = onDropPinAt,
+            onSelectPin = onSelectPin,
+            onMovePin = onMovePin,
+            onAttachPhoto = onAttachPhoto,
+        )
+        AnimatedVisibility(
+            visible = inspected != null,
+            enter = fadeIn() + slideInVertically { it / 3 },
+            exit = fadeOut(),
+        ) {
+            lastInspected?.let { br ->
+                BreakerPinInspectorCard(
+                    breaker = br,
+                    roomName = br.roomId?.let { roomsById[it] }.orEmpty(),
+                    onCycleStatus = { onCycleStatus(br.id) },
+                    onEdit = { onEditBreaker(br) },
+                )
+            }
+        }
+    }
+}
+
+private fun buildBreakerPins(breakers: List<CircuitBreaker>, selectedId: String?): List<PinPoint> =
+    breakers.mapNotNull { br ->
+        val x = br.pinX ?: return@mapNotNull null
+        val y = br.pinY ?: return@mapNotNull null
+        val tone =
+            when {
+                br.status == BreakerStatus.TRIPPED -> PinTone.CRIMSON
+                br.status == BreakerStatus.OFF -> PinTone.AMBER
+                br.isCritical -> PinTone.CYAN
+                else -> PinTone.EMERALD
+            }
+        PinPoint(
+            id = br.id,
+            x = x,
+            y = y,
+            badgeText = "${br.slotNumber}",
+            title = br.label,
+            subtitle = "${br.amperage}A · ${br.status.label}",
+            tone = tone,
+            isSelected = br.id == selectedId,
+        )
+    }
+
+@Composable
+private fun BreakerPinInspectorCard(
+    breaker: CircuitBreaker,
+    roomName: String,
+    onCycleStatus: () -> Unit,
+    onEdit: () -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Slot #${breaker.slotNumber} · ${breaker.label}", style = MaterialTheme.typography.titleSmall)
+                TactileSpecChip(text = "${breaker.amperage}A / ${breaker.voltage}V")
+            }
+            val details = listOf(roomName, breaker.notes).filter { it.isNotBlank() }.joinToString(" · ")
+            if (details.isNotBlank()) {
+                Text(
+                    text = details,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = onCycleStatus, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text("Status: ${breaker.status.label}")
+                }
+                OutlinedButton(onClick = onEdit, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text("Edit Circuit")
+                }
+            }
+        }
+    }
+}

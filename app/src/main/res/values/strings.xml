@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CratePin</string>
+    <string name="share_pin_or_ocr">Inspect Photo in CratePin</string>
+    <string name="widget_label">Quick Box &amp; Breaker Lookup</string>
+    <string name="widget_description">Instant storage bin count, pinned critical circuit breakers, and 1-tap QR scan.</string>
+    <string name="shortcut_scan_qr_short">Scan Bin QR</string>
+    <string name="shortcut_scan_qr_long">Scan Storage Bin QR Code</string>
+    <string name="shortcut_breaker_short">Breaker Map</string>
+    <string name="shortcut_breaker_long">Open Circuit Breaker Panel Map</string>
+    <string name="shortcut_new_bin_short">New Bin</string>
+    <string name="shortcut_new_bin_long">Create New Storage Bin</string>
+</resources>

@@ -1,0 +1,167 @@
+package io.appfactory.cratepin.ui
+
+import android.app.Activity
+import android.net.Uri
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Inventory2
+import androidx.compose.material.icons.rounded.Print
+import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import io.appfactory.cratepin.AppContainer
+import io.appfactory.cratepin.CratePinApplication
+import io.appfactory.cratepin.ui.components.DraftingGridBackground
+import io.appfactory.cratepin.ui.screens.BreakersScreen
+import io.appfactory.cratepin.ui.screens.ScanScreen
+import io.appfactory.cratepin.ui.screens.StudioScreen
+import io.appfactory.cratepin.ui.screens.VaultScreen
+
+@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
+@Composable
+fun AppRoot(
+    modifier: Modifier = Modifier,
+    containerOverride: AppContainer? = null,
+    launchAction: String? = null,
+    sharedPhotoUri: Uri? = null,
+    viewModelOverride: CratePinViewModel? = null,
+    onPreferencesObserved: ((io.appfactory.cratepin.data.preferences.UserPreferences) -> Unit)? = null,
+    onIntentConsumed: (() -> Unit)? = null,
+) {
+    val context = LocalContext.current
+    val resolvedContainer =
+        containerOverride
+            ?: (context.applicationContext as? CratePinApplication)?.container
+            ?: remember(context) { AppContainer(context.applicationContext) }
+
+    val vm: CratePinViewModel =
+        viewModelOverride ?: viewModel(
+            factory = CratePinViewModel.Factory(context.applicationContext, resolvedContainer),
+        )
+    val state by vm.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(state.preferences) {
+        onPreferencesObserved?.invoke(state.preferences)
+    }
+
+    LaunchedEffect(launchAction, sharedPhotoUri) {
+        if (launchAction != null || sharedPhotoUri != null) {
+            vm.handleLaunchIntentAction(launchAction, sharedPhotoUri)
+            onIntentConsumed?.invoke()
+        }
+    }
+
+    LaunchedEffect(state.snackbarMessage) {
+        val msg = state.snackbarMessage ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(msg)
+        vm.consumeSnackbar()
+    }
+
+    val activity = context as? Activity
+    val useRail =
+        if (activity != null) {
+            calculateWindowSizeClass(activity).widthSizeClass != WindowWidthSizeClass.Compact
+        } else {
+            LocalConfiguration.current.screenWidthDp >= 600
+        }
+
+    DraftingGridBackground(modifier = modifier) {
+        Scaffold(
+            containerColor = Color.Transparent,
+            contentWindowInsets = WindowInsets.safeDrawing,
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            bottomBar = {
+                if (!useRail) {
+                    CratePinBottomNav(
+                        activeTab = state.activeTab,
+                        onSelectTab = vm::selectTab,
+                    )
+                }
+            },
+        ) { innerPadding ->
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            ) {
+                if (useRail) {
+                    CratePinSideRail(
+                        activeTab = state.activeTab,
+                        onSelectTab = vm::selectTab,
+                    )
+                }
+                Box(modifier = Modifier.weight(1f)) {
+                    when (state.activeTab) {
+                        CratePinTab.VAULT -> VaultScreen(state = state, viewModel = vm)
+                        CratePinTab.BREAKERS -> BreakersScreen(state = state, viewModel = vm)
+                        CratePinTab.SCAN -> ScanScreen(state = state, viewModel = vm)
+                        CratePinTab.STUDIO -> StudioScreen(state = state, viewModel = vm)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CratePinBottomNav(activeTab: CratePinTab, onSelectTab: (CratePinTab) -> Unit) {
+    NavigationBar {
+        CratePinTab.entries.forEach { tab ->
+            NavigationBarItem(
+                selected = activeTab == tab,
+                onClick = { onSelectTab(tab) },
+                icon = { Icon(imageVector = tabIcon(tab), contentDescription = tab.label) },
+                label = { Text(tab.label) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun CratePinSideRail(activeTab: CratePinTab, onSelectTab: (CratePinTab) -> Unit) {
+    NavigationRail {
+        CratePinTab.entries.forEach { tab ->
+            NavigationRailItem(
+                selected = activeTab == tab,
+                onClick = { onSelectTab(tab) },
+                icon = { Icon(imageVector = tabIcon(tab), contentDescription = tab.label) },
+                label = { Text(tab.label) },
+            )
+        }
+    }
+}
+
+private fun tabIcon(tab: CratePinTab): ImageVector = when (tab) {
+    CratePinTab.VAULT -> Icons.Rounded.Inventory2
+    CratePinTab.BREAKERS -> Icons.Rounded.Bolt
+    CratePinTab.SCAN -> Icons.Rounded.QrCodeScanner
+    CratePinTab.STUDIO -> Icons.Rounded.Print
+}

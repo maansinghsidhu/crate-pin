@@ -1,0 +1,27 @@
+CratePin is an offline home inventory app with zero subscription and zero item caps. Track storage bins with QR codes, pin items and switches directly onto photos, and map your circuit breaker panel in seconds.
+
+Whether you are organizing a basement, prepping a moving box checklist, or documenting valuables for homeowners insurance, CratePin keeps your entire home blueprint on your device—with no 100-item Sortly limit and no forced cloud account.
+
+FREE FOREVER — UNLIMITED CORE VAULT
+• Unlimited Rooms, Bins, Items & Breaker Panels: Catalog every basement tote, garage shelf, attic crate, and electrical subpanel without paywalls or item caps.
+• Interactive Photo Pinning: Snap a photo of an open storage tote, tool pegboard, or breaker box, pinch-to-zoom, and drop draggable numbered pins directly onto switches or items.
+• Circuit Breaker Panel Mapper: Build a dual-column load-center diagram with slot numbers, amperage (15A/20A/50A), voltage, GFCI/AFCI/240V tags, room links, and ON/OFF/TRIPPED status.
+• Offline QR Label Scanner & Generator: Generate scannable bin & breaker QR codes with ZXing, or scan and bind any existing DIY sticker or retail barcode to a bin.
+• Encrypted Local ZIP Backup: Export and restore your entire vault—including photos—inside a password-protected AES-256-GCM (PBKDF2-HMAC-SHA256) ZIP archive, or plain JSON/ZIP.
+
+PRO TOOLKIT — 100% ON-DEVICE AI & PDF EXPORTS
+• On-Device AI Bin Vision Tagger & Nameplate OCR: Point your camera at an open bin to auto-suggest item tags and categories, or scan appliance and power-tool nameplates to extract brand, model, serial number, and voltage/amperage ratings completely offline.
+• Printable QR Sticker Sheet PDF Designer: Export multi-up Avery 5160 (30-up), Avery 5163 (10-up), Avery 5164 (6-up), and Thermal 4x6 shipping label PDFs with start-slot offsets and embedded bin contents summaries.
+• Moving Manifest & Insurance Replacement-Value PDF: Generate a multi-page inventory valuation packet with category totals, replacement costs, electrical panel directory, and photo index.
+
+NATIVE ANDROID SUPERPOWERS
+• Glance Home Screen Widget: Quick Box & Breaker Lookup widget showing bin/breaker counts and critical circuits with 1-tap QR scan.
+• App Shortcuts: Long-press the app icon to jump straight to Scan Bin QR, Breaker Map, or New Bin.
+• Share Sheet Receiver: Share any photo from your gallery or camera directly into CratePin to pin items or run nameplate OCR.
+• Architectural Blueprint Design: High-contrast Drafting Vellum light mode, Blueprint Navy dark mode, tabular monospace bin/breaker codes, and optional Material You dynamic color.
+
+PRIVACY & OPEN SOURCE PROMISE
+• Zero ads, zero analytics, zero third-party trackers, and zero mandatory sign-up.
+• 100% Offline-First: Core inventory, QR scanning, OCR, PDF export, and encrypted backups work with airplane mode on.
+• Verifiably Open Source (Apache-2.0): The FOSS build strips INTERNET and ACCESS_NETWORK_STATE permissions completely and uses open-source Tesseract 5 + ZXing with zero proprietary Google blobs.
+• Optional Cloud Sync (Google Play build only): Opt-in Google Sign-In and tenant-isolated cloud backup metadata remain strictly optional in the Studio tab.

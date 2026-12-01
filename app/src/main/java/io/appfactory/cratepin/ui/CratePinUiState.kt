@@ -1,0 +1,151 @@
+package io.appfactory.cratepin.ui
+
+import android.net.Uri
+import io.appfactory.cratepin.data.preferences.UserPreferences
+import io.appfactory.cratepin.domain.export.LabelSheetTemplate
+import io.appfactory.cratepin.domain.model.BreakerPanel
+import io.appfactory.cratepin.domain.model.CircuitBreaker
+import io.appfactory.cratepin.domain.model.InventoryItem
+import io.appfactory.cratepin.domain.model.RoomZone
+import io.appfactory.cratepin.domain.model.StorageBin
+import io.appfactory.cratepin.domain.model.UnifiedSearchResult
+import io.appfactory.cratepin.domain.model.VaultSummaryStats
+import io.appfactory.cratepin.domain.vision.BinVisionAnalysis
+import io.appfactory.cratepin.domain.vision.NameplateExtraction
+import io.appfactory.cratepin.platform.AccountState
+import io.appfactory.cratepin.platform.AppTier
+import io.appfactory.cratepin.platform.EntitlementSource
+
+enum class CratePinTab(val label: String) {
+    VAULT("Vault"),
+    BREAKERS("Breakers"),
+    SCAN("Scan"),
+    STUDIO("Studio"),
+}
+
+enum class BinFlagFilter(val label: String) {
+    ALL("All"),
+    FRAGILE("Fragile"),
+    SEASONAL("Seasonal"),
+    PINNED("Widget Pinned"),
+}
+
+enum class BreakerViewMode(val label: String) {
+    PHOTO_MAP("Photo Pin Map"),
+    LOAD_CENTER("Panel Diagram"),
+    LIST("Circuit List"),
+}
+
+enum class ScanStudioMode(val label: String, val isPro: Boolean) {
+    QR_SCANNER("QR Sticker", false),
+    AI_BIN_TAGGER("AI Bin Tagger", true),
+    NAMEPLATE_OCR("Serial OCR", true),
+}
+
+data class ScanAnalysisState(
+    val isScanning: Boolean = false,
+    val torchEnabled: Boolean = false,
+    val lastEngineName: String = "",
+    val detectedQrPayload: String? = null,
+    val matchedBinId: String? = null,
+    val matchedBreakerId: String? = null,
+    val rawOcrText: String = "",
+    val binVisionAnalysis: BinVisionAnalysis? = null,
+    val nameplateExtraction: NameplateExtraction? = null,
+    val statusBanner: String = "",
+)
+
+data class StudioExportState(
+    val selectedTemplate: LabelSheetTemplate = LabelSheetTemplate.AVERY_5163,
+    val startSlotOffset: Int = 0,
+    val includeItemSummaryOnLabels: Boolean = true,
+    val selectedLabelBinIds: Set<String> = emptySet(),
+    val packetTitle: String = "Home Insurance Replacement-Value Packet",
+    val includePhotoIndexInPacket: Boolean = true,
+    val includeBreakersInPacket: Boolean = true,
+    val isBusy: Boolean = false,
+    val lastGeneratedFilePath: String? = null,
+    val statusMessage: String = "",
+)
+
+data class CratePinUiState(
+    val activeTab: CratePinTab = CratePinTab.VAULT,
+    val rooms: List<RoomZone> = emptyList(),
+    val bins: List<StorageBin> = emptyList(),
+    val items: List<InventoryItem> = emptyList(),
+    val panels: List<BreakerPanel> = emptyList(),
+    val breakers: List<CircuitBreaker> = emptyList(),
+    val stats: VaultSummaryStats = VaultSummaryStats(),
+    val searchQuery: String = "",
+    val searchResults: List<UnifiedSearchResult> = emptyList(),
+    val selectedRoomIdFilter: String? = null,
+    val binFlagFilter: BinFlagFilter = BinFlagFilter.ALL,
+    val activeBinId: String? = null,
+    val activePanelId: String? = null,
+    val breakerViewMode: BreakerViewMode = BreakerViewMode.PHOTO_MAP,
+    val scanMode: ScanStudioMode = ScanStudioMode.QR_SCANNER,
+    val scanState: ScanAnalysisState = ScanAnalysisState(),
+    val studioState: StudioExportState = StudioExportState(),
+    val preferences: UserPreferences = UserPreferences(),
+    val appTier: AppTier = AppTier.FREE,
+    val entitlementSource: EntitlementSource = EntitlementSource.DEFAULT_FREE,
+    val accountState: AccountState = AccountState.SignedOut,
+    val isFirebaseConfigured: Boolean = false,
+    val isCloudSyncSupported: Boolean = false,
+    val snackbarMessage: String? = null,
+    val pendingNewBinTrigger: Boolean = false,
+    val sharedPhotoUri: Uri? = null,
+)
+
+data class BinDraft(
+    val roomId: String,
+    val label: String,
+    val codeTag: String = "",
+    val shelfPosition: String = "",
+    val category: String = "General",
+    val notes: String = "",
+)
+
+data class BinFlags(
+    val isFragile: Boolean = false,
+    val isSeasonal: Boolean = false,
+    val isPinnedToWidget: Boolean = false,
+)
+
+data class ItemDraft(
+    val binId: String,
+    val name: String,
+    val category: String = "General",
+    val quantity: Int = 1,
+    val valueCents: Long = 0L,
+    val notes: String = "",
+)
+
+data class ItemHardwareMeta(
+    val brand: String = "",
+    val modelNumber: String = "",
+    val serialNumber: String = "",
+    val tagsCsv: String = "",
+    val pinX: Float? = null,
+    val pinY: Float? = null,
+)
+
+data class BreakerDraft(
+    val slotNumber: Int,
+    val label: String,
+    val amperage: Int = 20,
+    val voltage: Int = 120,
+    val poleCount: Int = 1,
+    val notes: String = "",
+)
+
+data class BreakerConfig(
+    val type: io.appfactory.cratepin.domain.model.BreakerType =
+        io.appfactory.cratepin.domain.model.BreakerType.STANDARD,
+    val status: io.appfactory.cratepin.domain.model.BreakerStatus =
+        io.appfactory.cratepin.domain.model.BreakerStatus.ON,
+    val roomId: String? = null,
+    val isCritical: Boolean = false,
+    val pinX: Float? = null,
+    val pinY: Float? = null,
+)

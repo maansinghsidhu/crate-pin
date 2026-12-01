@@ -1,0 +1,9 @@
+v1.0.0 — Initial CratePin Release
+
+• Unlimited rooms, bins, items & breaker panels (zero caps)
+• Interactive pinch-to-zoom photo pinning for totes & breaker boxes
+• Dual-column circuit breaker mapper (ON/OFF/TRIPPED states)
+• Offline QR label generator, camera scanner & DIY sticker binding
+• AES-256-GCM encrypted local ZIP backup & restore
+• On-device AI bin tagger, appliance OCR, Avery/thermal QR PDFs & insurance packets
+• Glance widget, app shortcuts & Share Sheet import

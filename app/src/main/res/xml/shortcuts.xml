@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="scan_qr"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_scan_qr"
+        android:shortcutShortLabel="@string/shortcut_scan_qr_short"
+        android:shortcutLongLabel="@string/shortcut_scan_qr_long">
+        <intent
+            android:action="io.appfactory.cratepin.action.SCAN_QR"
+            android:targetPackage="io.appfactory.cratepin"
+            android:targetClass="io.appfactory.cratepin.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="breaker_map"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_breaker_map"
+        android:shortcutShortLabel="@string/shortcut_breaker_short"
+        android:shortcutLongLabel="@string/shortcut_breaker_long">
+        <intent
+            android:action="io.appfactory.cratepin.action.BREAKER_MAP"
+            android:targetPackage="io.appfactory.cratepin"
+            android:targetClass="io.appfactory.cratepin.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="new_bin"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_new_bin"
+        android:shortcutShortLabel="@string/shortcut_new_bin_short"
+        android:shortcutLongLabel="@string/shortcut_new_bin_long">
+        <intent
+            android:action="io.appfactory.cratepin.action.NEW_BIN"
+            android:targetPackage="io.appfactory.cratepin"
+            android:targetClass="io.appfactory.cratepin.MainActivity" />
+    </shortcut>
+</shortcuts>
