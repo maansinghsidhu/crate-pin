@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -151,6 +152,7 @@ private fun VaultMainList(
                 onNewRoom = onRequestNewRoom,
                 onNewBin = onRequestNewBin,
                 onQuickScan = { viewModel.selectTab(CratePinTab.SCAN) },
+                onOpenSettings = viewModel::openSettings,
             )
         }
         item { VaultTelemetryRibbon(state = state) }
@@ -262,7 +264,10 @@ private fun LazyListScope.binsBrowseSection(args: VaultBrowseArgs) {
             ) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("No bins match this filter.", style = MaterialTheme.typography.titleSmall)
-                    OutlinedButton(onClick = args.onCreateBin) { Text("+ Create Storage Bin") }
+                    OutlinedButton(
+                        onClick = args.onCreateBin,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) { Text("+ Create Storage Bin") }
                 }
             }
         }
@@ -299,26 +304,38 @@ private fun VaultSearchField(query: String, onQueryChange: (String) -> Unit) {
 }
 
 @Composable
-private fun VaultHeaderBanner(onNewRoom: () -> Unit, onNewBin: () -> Unit, onQuickScan: () -> Unit) {
+private fun VaultHeaderBanner(
+    onNewRoom: () -> Unit,
+    onNewBin: () -> Unit,
+    onQuickScan: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                 Text(text = "CratePin", style = MaterialTheme.typography.headlineMedium)
                 Text(
                     text = "Offline Home Inventory & Blueprint Vault",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            TactileSpecChip(
-                text = "UNLIMITED FREE",
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TactileSpecChip(
+                    text = "UNLIMITED FREE",
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+                IconButton(onClick = onOpenSettings, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Rounded.Settings, contentDescription = "Settings")
+                }
+            }
         }
         Row(
             modifier = Modifier
@@ -606,7 +623,9 @@ private fun BinCardFooterRow(itemCount: Int, hasPhoto: Boolean, pinnedCount: Int
         Text(
             text = ValueFormatter.formatCurrencyCents(totalCents),
             style = MonoCodeStyle,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

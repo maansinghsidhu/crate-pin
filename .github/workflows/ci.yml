@@ -33,7 +33,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Fast-fail static analysis, compile & unit tests
-        run: ./gradlew spotlessCheck detekt compileFossDebugKotlin testFossDebugUnitTest --no-daemon
+        run: ./gradlew spotlessCheck detekt lintFossDebug compileFossDebugKotlin testFossDebugUnitTest testPlayDebugUnitTest --no-daemon
 
   release-and-maestro:
     name: Stage 2 - Dual-Flavor R8 Release & KVM Maestro E2E
@@ -61,6 +61,25 @@ jobs:
 
       - name: Build Dual-Flavor Release APKs (R8 Check) & FossDebug APK
         run: ./gradlew assembleFossRelease assemblePlayRelease assembleFossDebug --no-daemon
+
+      - name: Verify FOSS Binary Purity (Zero Firebase/GMS/Billing/Internet)
+        run: |
+          APK=$(find app/build/outputs/apk/foss/release -name "*.apk" | head -n 1)
+          echo "Checking FOSS purity of $APK..."
+          python3 - <<PY
+          import zipfile, sys
+          apk = "$APK"
+          forbidden = [b"com/google/firebase", b"com/google/android/gms", b"com/android/billingclient", b"android.permission.INTERNET"]
+          with zipfile.ZipFile(apk) as z:
+              for name in z.namelist():
+                  if name.endswith(".dex") or name == "AndroidManifest.xml":
+                      data = z.read(name)
+                      for pat in forbidden:
+                          if pat in data:
+                              print(f"FOSS PURITY VIOLATION: found {pat!r} in {name}", file=sys.stderr)
+                              sys.exit(1)
+          print("FOSS purity check passed: zero Firebase/GMS/Billing/INTERNET.")
+          PY
 
       - name: Enable KVM hardware acceleration
         run: |
@@ -108,7 +127,7 @@ jobs:
                 --debug-output maestro-artifacts/debug || MAESTRO_EXIT=$?
             else
               echo "No .maestro/*.yaml flows found; capturing launch screenshot only."
-              adb shell monkey -p __PACKAGE_ID__ -c android.intent.category.LAUNCHER 1
+              adb shell monkey -p io.appfactory.cratepin -c android.intent.category.LAUNCHER 1
               sleep 4
             fi
 

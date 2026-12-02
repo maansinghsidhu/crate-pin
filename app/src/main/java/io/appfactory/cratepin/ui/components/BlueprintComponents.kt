@@ -286,7 +286,7 @@ private fun BreakerRockerSwitch(breaker: CircuitBreaker, statusColor: Color, onT
         when (breaker.status) {
             BreakerStatus.ON -> extended.onCircuitEmerald
             BreakerStatus.TRIPPED -> extended.onBreakerCrimson
-            BreakerStatus.OFF -> MaterialTheme.colorScheme.surface
+            BreakerStatus.OFF -> Color.White
         }
     val semanticsDesc =
         "Breaker ${breaker.label}, slot ${breaker.slotNumber}, status ${breaker.status.label}. Tap to cycle."
@@ -334,6 +334,7 @@ private fun BreakerRockerSwitch(breaker: CircuitBreaker, statusColor: Color, onT
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                         color = statusContentColor,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }

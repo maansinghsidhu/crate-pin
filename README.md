@@ -53,8 +53,18 @@ CratePin separates open-source offline tooling (`src/foss/`) from optional Googl
 | Ads / Trackers | **None** | **None** |
 | Reproducible Metadata | `dependenciesInfo { includeInApk = false; includeInBundle = false }` | `dependenciesInfo { includeInApk = false; includeInBundle = false }` |
 
-### Tenant Isolation (Play Cloud Sync)
-When optional cloud backup is configured in the `play` build, CratePin strictly isolates all Firestore documents under `/tenants/crate-pin/users/{uid}/(rooms|bins|breakers|stats)` with `APP_TENANT_ID = "crate-pin"` (`TenantConfig.kt`), immutable `ownerUid` scoping, and zero PII or entitlement fields stored in cloud documents.
+### Tenant & Database Isolation (Play Cloud Sync)
+When optional cloud backup and sign-in are configured in the `play` build, CratePin enforces strict tenant and database isolation:
+- **Firebase Auth Tenant**: `crate-pin-y00ly`
+- **Named Firestore Database**: `crate-pin`
+- **Firestore Document Paths**: Strictly scoped under `/tenants/crate-pin/users/{uid}/(rooms|bins|breakers|stats)` with immutable `ownerUid` security rules.
+- **Privacy Guarantee**: Zero PII or entitlement billing fields are stored in cloud documents. Local vault data remains 100% offline-first when signed out.
+
+### Dedicated Settings Hub & Pro Management
+CratePin includes a dedicated **Settings & Account Hub**:
+- **Optional Sign-In / Sign-Up**: Seamless Google OAuth via Credential Manager + Firebase Auth (Email/Password & Google).
+- **Account Deletion**: Full self-service account termination that securely purges remote cloud data.
+- **CratePin Pro Plan Management**: Runtime Free ↔ Pro preview switcher and subscription entitlement status for testing and unlocking advanced AI bin vision tagging, nameplate OCR, multi-up Avery & Thermal QR label PDFs, and insurance valuation reports.
 
 ---
 

@@ -74,8 +74,9 @@ import kotlinx.coroutines.withContext
 fun BreakersScreen(state: CratePinUiState, viewModel: CratePinViewModel, modifier: Modifier = Modifier) {
     var showCreatePanel by rememberSaveable { mutableStateOf(false) }
     var showAddBreaker by rememberSaveable { mutableStateOf(false) }
-    var editingBreaker by remember { mutableStateOf<CircuitBreaker?>(null) }
-    var pendingPinCoords by remember { mutableStateOf<Pair<Float, Float>?>(null) }
+    var editingBreakerId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingPinX by rememberSaveable { mutableStateOf<Float?>(null) }
+    var pendingPinY by rememberSaveable { mutableStateOf<Float?>(null) }
     var isAddPinMode by rememberSaveable { mutableStateOf(false) }
     var selectedPinBreakerId by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -83,6 +84,11 @@ fun BreakersScreen(state: CratePinUiState, viewModel: CratePinViewModel, modifie
     val panelBreakers = remember(state.breakers, activePanel?.id) {
         state.breakers.filter { it.panelId == activePanel?.id }.sortedBy { it.slotNumber }
     }
+    val editingBreaker = remember(panelBreakers, editingBreakerId) {
+        editingBreakerId?.let { id -> panelBreakers.firstOrNull { it.id == id } }
+    }
+    val pendingPinCoords =
+        if (pendingPinX != null && pendingPinY != null) pendingPinX!! to pendingPinY!! else null
     val roomsById = remember(state.rooms) { state.rooms.associateBy { it.id } }
     val panelPhotoPicker =
         rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -104,17 +110,19 @@ fun BreakersScreen(state: CratePinUiState, viewModel: CratePinViewModel, modifie
         viewModel = viewModel,
         onNewPanel = { showCreatePanel = true },
         onNewBreaker = {
-            pendingPinCoords = null
+            pendingPinX = null
+            pendingPinY = null
             showAddBreaker = true
         },
         onTogglePinMode = { isAddPinMode = !isAddPinMode },
         onDropPinAt = { x, y ->
-            pendingPinCoords = x to y
+            pendingPinX = x
+            pendingPinY = y
             isAddPinMode = false
             showAddBreaker = true
         },
         onSelectPin = { id -> selectedPinBreakerId = if (selectedPinBreakerId == id) null else id },
-        onEditBreaker = { editingBreaker = it },
+        onEditBreaker = { editingBreakerId = it.id },
         onAttachPhoto = {
             panelPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         },
@@ -132,10 +140,12 @@ fun BreakersScreen(state: CratePinUiState, viewModel: CratePinViewModel, modifie
             nextSlotSuggestion = nextSlot,
             rooms = state.rooms,
             pinCoords = pendingPinCoords,
+            defaultVoltage = state.preferences.defaultBreakerVoltage,
             onDismiss = {
                 showAddBreaker = false
-                editingBreaker = null
-                pendingPinCoords = null
+                editingBreakerId = null
+                pendingPinX = null
+                pendingPinY = null
             },
             onDelete = editingBreaker?.let { br -> { viewModel.deleteBreaker(br.id) } },
             onSave = { slot, label, amps, volts, poles, type, status, roomId, isCritical, notes ->

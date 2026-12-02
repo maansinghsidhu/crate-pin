@@ -26,22 +26,30 @@ import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSiz
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.appfactory.cratepin.AppContainer
 import io.appfactory.cratepin.CratePinApplication
 import io.appfactory.cratepin.ui.components.DraftingGridBackground
+import io.appfactory.cratepin.ui.screens.AuthScreen
 import io.appfactory.cratepin.ui.screens.BreakersScreen
 import io.appfactory.cratepin.ui.screens.ScanScreen
+import io.appfactory.cratepin.ui.screens.SettingsScreen
 import io.appfactory.cratepin.ui.screens.StudioScreen
+import io.appfactory.cratepin.ui.screens.SubscriptionScreen
 import io.appfactory.cratepin.ui.screens.VaultScreen
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
@@ -92,43 +100,66 @@ fun AppRoot(
         } else {
             LocalConfiguration.current.screenWidthDp >= 600
         }
+    val showTopChrome = state.subRoute == AppSubRoute.NONE
+    val defaultHaptic = LocalHapticFeedback.current
+    val effectiveHaptic =
+        remember(state.preferences.hapticsEnabled, defaultHaptic) {
+            if (state.preferences.hapticsEnabled) defaultHaptic else NoOpHapticFeedback
+        }
 
-    DraftingGridBackground(modifier = modifier) {
-        Scaffold(
-            containerColor = Color.Transparent,
-            contentWindowInsets = WindowInsets.safeDrawing,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-            bottomBar = {
-                if (!useRail) {
-                    CratePinBottomNav(
-                        activeTab = state.activeTab,
-                        onSelectTab = vm::selectTab,
-                    )
-                }
-            },
-        ) { innerPadding ->
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-            ) {
-                if (useRail) {
-                    CratePinSideRail(
-                        activeTab = state.activeTab,
-                        onSelectTab = vm::selectTab,
-                    )
-                }
-                Box(modifier = Modifier.weight(1f)) {
-                    when (state.activeTab) {
-                        CratePinTab.VAULT -> VaultScreen(state = state, viewModel = vm)
-                        CratePinTab.BREAKERS -> BreakersScreen(state = state, viewModel = vm)
-                        CratePinTab.SCAN -> ScanScreen(state = state, viewModel = vm)
-                        CratePinTab.STUDIO -> StudioScreen(state = state, viewModel = vm)
+    CompositionLocalProvider(LocalHapticFeedback provides effectiveHaptic) {
+        DraftingGridBackground(modifier = modifier) {
+            Scaffold(
+                containerColor = Color.Transparent,
+                contentWindowInsets = WindowInsets.safeDrawing,
+                snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+                bottomBar = {
+                    if (showTopChrome && !useRail) {
+                        CratePinBottomNav(
+                            activeTab = state.activeTab,
+                            onSelectTab = vm::selectTab,
+                        )
+                    }
+                },
+            ) { innerPadding ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                ) {
+                    if (showTopChrome && useRail) {
+                        CratePinSideRail(
+                            activeTab = state.activeTab,
+                            onSelectTab = vm::selectTab,
+                        )
+                    }
+                    Box(modifier = Modifier.weight(1f)) {
+                        AppRootContent(state = state, viewModel = vm)
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun AppRootContent(state: CratePinUiState, viewModel: CratePinViewModel) {
+    when (state.subRoute) {
+        AppSubRoute.SETTINGS -> SettingsScreen(state = state, viewModel = viewModel)
+        AppSubRoute.AUTH -> AuthScreen(state = state, viewModel = viewModel)
+        AppSubRoute.SUBSCRIPTION -> SubscriptionScreen(state = state, viewModel = viewModel)
+        AppSubRoute.NONE ->
+            when (state.activeTab) {
+                CratePinTab.VAULT -> VaultScreen(state = state, viewModel = viewModel)
+                CratePinTab.BREAKERS -> BreakersScreen(state = state, viewModel = viewModel)
+                CratePinTab.SCAN -> ScanScreen(state = state, viewModel = viewModel)
+                CratePinTab.STUDIO -> StudioScreen(state = state, viewModel = viewModel)
+            }
+    }
+}
+
+private object NoOpHapticFeedback : HapticFeedback {
+    override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) = Unit
 }
 
 @Composable
@@ -139,7 +170,7 @@ private fun CratePinBottomNav(activeTab: CratePinTab, onSelectTab: (CratePinTab)
                 selected = activeTab == tab,
                 onClick = { onSelectTab(tab) },
                 icon = { Icon(imageVector = tabIcon(tab), contentDescription = tab.label) },
-                label = { Text(tab.label) },
+                label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }
@@ -153,7 +184,7 @@ private fun CratePinSideRail(activeTab: CratePinTab, onSelectTab: (CratePinTab) 
                 selected = activeTab == tab,
                 onClick = { onSelectTab(tab) },
                 icon = { Icon(imageVector = tabIcon(tab), contentDescription = tab.label) },
-                label = { Text(tab.label) },
+                label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }

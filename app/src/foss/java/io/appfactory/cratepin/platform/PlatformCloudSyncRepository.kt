@@ -1,7 +1,7 @@
 package io.appfactory.cratepin.platform
 
 /**
- * 100% offline FOSS cloud sync stub: zero network calls, zero Firebase SDK references.
+ * 100% offline FOSS cloud sync implementation: zero network calls, zero Firebase SDK references.
  */
 class PlatformCloudSyncRepository : CloudSyncRepository {
     override val isCloudSyncSupported: Boolean = false
@@ -18,4 +18,6 @@ class PlatformCloudSyncRepository : CloudSyncRepository {
             ),
         )
     }
+
+    override suspend fun deleteUserCloudData(uid: String): Result<Unit> = Result.success(Unit)
 }

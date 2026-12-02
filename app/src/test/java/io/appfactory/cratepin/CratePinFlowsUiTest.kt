@@ -178,8 +178,8 @@ class CratePinFlowsUiTest {
         composeRule.onNodeWithText("Serial OCR (PRO)").performClick()
         composeRule.waitForText("Serial OCR is a CratePin PRO Feature")
 
-        composeRule.scrollToText("Enable PRO Preview (Free Runtime Toggle)")
-        composeRule.onNodeWithText("Enable PRO Preview (Free Runtime Toggle)").performClick()
+        composeRule.scrollToText("Unlock CratePin Pro")
+        composeRule.onNodeWithText("Unlock CratePin Pro").performClick()
         composeRule.waitForText("Appliance Serial & Model OCR")
         composeRule.scrollToText("QR & AI Inspection Lab")
         composeRule.onNodeWithText("PRO").assertIsDisplayed()
@@ -193,8 +193,8 @@ class CratePinFlowsUiTest {
         composeRule.waitForText("QR & AI Inspection Lab")
         composeRule.onNodeWithText("Serial OCR (PRO)").performClick()
         composeRule.waitForText("Serial OCR is a CratePin PRO Feature")
-        composeRule.scrollToText("Enable PRO Preview (Free Runtime Toggle)")
-        composeRule.onNodeWithText("Enable PRO Preview (Free Runtime Toggle)").performClick()
+        composeRule.scrollToText("Unlock CratePin Pro")
+        composeRule.onNodeWithText("Unlock CratePin Pro").performClick()
         composeRule.waitForText("Appliance Serial & Model OCR")
 
         composeRule.scrollToText("Test Nameplate")
@@ -213,7 +213,7 @@ class CratePinFlowsUiTest {
     }
 
     @Test
-    fun studioTab_switchesTierToPro_rendersPdfCards_andSelectsDarkTheme() {
+    fun studioAndSettings_switchesTierToPro_rendersPdfCards_andSelectsDarkTheme() {
         var latestTheme by mutableStateOf(ThemePreference.SYSTEM)
         composeRule.setContent {
             AppFactoryTheme(darkTheme = latestTheme == ThemePreference.DARK) {
@@ -227,26 +227,33 @@ class CratePinFlowsUiTest {
         composeRule.onNodeWithText("Studio").performClick()
         composeRule.waitForText("Labels, Reports & Vault Studio", timeoutMs = 12_000L)
 
+        composeRule.scrollToText("Open Settings")
+        composeRule.onNodeWithText("Open Settings").performClick()
+        composeRule.waitForText("CratePin Settings", timeoutMs = 8_000L)
+
+        composeRule.scrollToText("Developer & Tier Preview")
+        composeRule.onNodeWithText("Developer & Tier Preview").performClick()
+        composeRule.waitForText("PRO Preview", timeoutMs = 5_000L)
         composeRule.scrollToText("PRO Preview")
         composeRule.onNodeWithText("PRO Preview").performClick()
-        composeRule.scrollToText("Multi-Up QR Label Sheet PDF")
-        composeRule.waitForText("Export QR Sheet PDF", substring = true, timeoutMs = 8_000L)
-        composeRule.scrollToText("Export QR Sheet PDF", substring = true)
-        composeRule.onNodeWithText("Export QR Sheet PDF", substring = true).assertIsDisplayed()
-        composeRule.scrollToText("Generate & Share PDF Packet")
-        composeRule.onNodeWithText("Generate & Share PDF Packet").assertIsDisplayed()
 
-        composeRule.scrollToText("Android Home Widget & Shortcuts")
-        composeRule.waitForIdle()
-        composeRule.onNodeWithText("Navy").assertIsDisplayed()
+        composeRule.scrollToText("Navy")
         composeRule.onNodeWithText("Navy").performClick()
-        composeRule.waitForIdle()
         composeRule.waitUntil(timeoutMillis = 10_000L) { latestTheme == ThemePreference.DARK }
         assertEquals(ThemePreference.DARK, latestTheme)
         assertEquals(
             ThemePreference.DARK,
             runBlocking { testContainer.preferencesRepository.preferences.first().theme },
         )
+
+        composeRule.onNodeWithContentDescription("Back").performClick()
+        composeRule.waitForText("Labels, Reports & Vault Studio", timeoutMs = 8_000L)
+        composeRule.scrollToText("Multi-Up QR Label Sheet PDF")
+        composeRule.waitForText("Export QR Sheet PDF", substring = true, timeoutMs = 8_000L)
+        composeRule.scrollToText("Export QR Sheet PDF", substring = true)
+        composeRule.onNodeWithText("Export QR Sheet PDF", substring = true).assertIsDisplayed()
+        composeRule.scrollToText("Generate & Share PDF Packet")
+        composeRule.onNodeWithText("Generate & Share PDF Packet").assertIsDisplayed()
     }
 
     @Test

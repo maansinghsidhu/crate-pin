@@ -1,7 +1,8 @@
 package io.appfactory.cratepin.platform
 
 /**
- * Strict Wave-4 tenant boundary identifier for CratePin inside shared Firebase project `fleet-01-maani`.
+ * Strict tenant boundary identifier for CratePin inside Firebase project `maani-apps`
+ * (Identity Platform Auth Tenant `crate-pin-y00ly`, Named Firestore Database `crate-pin`).
  * Never share collections, configs, or local storage with sibling tenants.
  */
 object TenantConfig {

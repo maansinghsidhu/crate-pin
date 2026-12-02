@@ -20,6 +20,8 @@ class AppContainer(
     entitlementDataStore: DataStore<Preferences>? = null,
     databaseOverride: CratePinDatabase? = null,
     photosDirOverride: File? = null,
+    accountAuthRepositoryOverride: AccountAuthRepository? = null,
+    cloudSyncRepositoryOverride: CloudSyncRepository? = null,
 ) {
     private val appContext = context.applicationContext
 
@@ -31,7 +33,9 @@ class AppContainer(
     val entitlementRepository: EntitlementRepository =
         entitlementDataStore?.let { LocalPreviewEntitlementRepository(it) }
             ?: LocalPreviewEntitlementRepository(appContext)
-    val accountAuthRepository: AccountAuthRepository = FlavorPlatformFactory.createAccountAuthRepository(appContext)
-    val cloudSyncRepository: CloudSyncRepository = FlavorPlatformFactory.createCloudSyncRepository(appContext)
+    val accountAuthRepository: AccountAuthRepository =
+        accountAuthRepositoryOverride ?: FlavorPlatformFactory.createAccountAuthRepository(appContext)
+    val cloudSyncRepository: CloudSyncRepository =
+        cloudSyncRepositoryOverride ?: FlavorPlatformFactory.createCloudSyncRepository(appContext)
     val visionEngine: VisionEngine by lazy { FlavorPlatformFactory.createVisionEngine(appContext) }
 }

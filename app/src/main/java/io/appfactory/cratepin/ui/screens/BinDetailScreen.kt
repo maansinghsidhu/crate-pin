@@ -88,8 +88,9 @@ fun BinDetailScreen(
     val context = LocalContext.current
     var isAddPinMode by rememberSaveable { mutableStateOf(false) }
     var selectedItemId by rememberSaveable { mutableStateOf<String?>(null) }
-    var pendingPinCoords by remember { mutableStateOf<Pair<Float, Float>?>(null) }
-    var editingItem by remember { mutableStateOf<InventoryItem?>(null) }
+    var pendingPinX by rememberSaveable { mutableStateOf<Float?>(null) }
+    var pendingPinY by rememberSaveable { mutableStateOf<Float?>(null) }
+    var editingItemId by rememberSaveable { mutableStateOf<String?>(null) }
     var showAddItem by rememberSaveable { mutableStateOf(false) }
     var showEditBin by rememberSaveable { mutableStateOf(false) }
     var showCustomQrDialog by rememberSaveable { mutableStateOf(false) }
@@ -102,6 +103,11 @@ fun BinDetailScreen(
     val photoBitmap = rememberBinPhotoBitmap(bin.photoPath, bin.updatedAtMs)
     val pins = remember(items, selectedItemId, bin.isFragile) { buildBinPins(items, selectedItemId, bin.isFragile) }
     val inspectedItem = items.firstOrNull { it.id == selectedItemId }
+    val editingItem = remember(items, editingItemId) {
+        editingItemId?.let { id -> items.firstOrNull { it.id == id } }
+    }
+    val pendingPinCoords =
+        if (pendingPinX != null && pendingPinY != null) pendingPinX!! to pendingPinY!! else null
 
     BinDetailFeed(
         bin = bin,
@@ -116,7 +122,8 @@ fun BinDetailScreen(
         onShowDeleteBin = { showDeleteBinConfirm = true },
         onTogglePinMode = { isAddPinMode = !isAddPinMode },
         onAddPinAt = { x, y ->
-            pendingPinCoords = x to y
+            pendingPinX = x
+            pendingPinY = y
             isAddPinMode = false
             showAddItem = true
         },
@@ -125,10 +132,11 @@ fun BinDetailScreen(
             photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         },
         onAddItem = {
-            pendingPinCoords = null
+            pendingPinX = null
+            pendingPinY = null
             showAddItem = true
         },
-        onEditItem = { editingItem = it },
+        onEditItem = { editingItemId = it.id },
         onClearSelection = { selectedItemId = null },
         onShareSticker = {
             viewModel.shareBinQrSticker(bin) { file ->
@@ -151,8 +159,9 @@ fun BinDetailScreen(
         showDeleteBinConfirm = showDeleteBinConfirm,
         onCloseItemDialog = {
             showAddItem = false
-            editingItem = null
-            pendingPinCoords = null
+            editingItemId = null
+            pendingPinX = null
+            pendingPinY = null
         },
         onCloseEditBin = { showEditBin = false },
         onCloseCustomQr = { showCustomQrDialog = false },

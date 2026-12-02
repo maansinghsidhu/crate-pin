@@ -185,7 +185,7 @@ private fun DiagramCell(
     val statusContentColor =
         when (breaker.status) {
             BreakerStatus.ON -> extended.onCircuitEmerald
-            BreakerStatus.OFF -> MaterialTheme.colorScheme.surface
+            BreakerStatus.OFF -> Color.White
             BreakerStatus.TRIPPED -> extended.onBreakerCrimson
         }
 
@@ -221,6 +221,7 @@ private fun DiagramCell(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             if (isLeftColumn) {

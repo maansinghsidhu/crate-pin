@@ -48,6 +48,8 @@ class PlayTenantIsolationTest {
         assertEquals("crate-pin", TenantConfig.APP_TENANT_ID)
         assertTrue(TenantConfig.SCHEMA_VERSION in 1..100)
         assertNotNull(BuildConfig.FIREBASE_AUTH_TENANT_ID)
+        assertEquals("crate-pin-y00ly", BuildConfig.FIREBASE_TENANT_ID)
+        assertEquals("crate-pin", BuildConfig.FIRESTORE_DATABASE_ID)
     }
 
     @Test
@@ -108,6 +110,67 @@ class PlayTenantIsolationTest {
 
         authRepo.signOut()
         assertEquals(AccountState.SignedOut, authRepo.accountState.value)
+    }
+
+    @Test
+    fun playPreviewEmailAuthReauthAndDelete_invokesCleanupAndRemovesSnapshot() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val authRepo = PlatformAccountAuthRepository(context)
+        val syncRepo = PlatformCloudSyncRepository(context)
+
+        val invalidSignIn = authRepo.signInWithEmail("not-an-email", "secret123")
+        assertTrue(invalidSignIn.isFailure)
+
+        val emailSignIn = authRepo.signInWithEmail("alex@cratepin.dev", "secret123")
+        assertTrue(emailSignIn.isSuccess)
+        val signedIn = emailSignIn.getOrThrow()
+        assertTrue(signedIn.isPreviewSession)
+        assertEquals(AuthMethod.EMAIL_PASSWORD, signedIn.authMethod)
+        assertEquals("alex@cratepin.dev", signedIn.email)
+
+        val shortPasswordSignUp = authRepo.createAccountWithEmail("Alex", "alex@cratepin.dev", "short")
+        assertTrue(shortPasswordSignUp.isFailure)
+
+        val createResult = authRepo.createAccountWithEmail("Alex Home", "alex2@cratepin.dev", "secret1234")
+        assertTrue(createResult.isSuccess)
+        val created = createResult.getOrThrow()
+        assertTrue(created.isPreviewSession)
+        assertEquals("Alex Home", created.displayName)
+        assertEquals("alex2@cratepin.dev", created.email)
+        assertEquals(created, authRepo.accountState.value)
+
+        assertTrue(authRepo.sendPasswordReset("invalid-email").isFailure)
+        assertTrue(authRepo.sendPasswordReset("alex2@cratepin.dev").isSuccess)
+
+        assertTrue(authRepo.reauthenticateWithEmail("").isFailure)
+        assertTrue(authRepo.reauthenticateWithEmail("secret1234").isSuccess)
+
+        val syncResult =
+            syncRepo.syncTenantMetadata(
+                CloudSyncSnapshotRequest(
+                    accountState = created,
+                    rooms = emptyList(),
+                    bins = emptyList(),
+                    items = emptyList(),
+                    breakers = emptyList(),
+                    stats = VaultSummaryStats(),
+                    appVersion = "1.0.0",
+                ),
+            )
+        assertTrue(syncResult.isSuccess)
+        val previewFile = File(context.filesDir, "tenant_preview/crate-pin-sync-preview.txt")
+        assertTrue(previewFile.exists())
+
+        val beforeDeleteUids = mutableListOf<String>()
+        val deleteResult =
+            authRepo.deleteAccount { uid ->
+                beforeDeleteUids.add(uid)
+                syncRepo.deleteUserCloudData(uid)
+            }
+        assertEquals(DeleteAccountResult.Deleted, deleteResult)
+        assertEquals(listOf(created.uid), beforeDeleteUids)
+        assertEquals(AccountState.SignedOut, authRepo.accountState.value)
+        assertFalse(previewFile.exists())
     }
 
     @Test

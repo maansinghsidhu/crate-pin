@@ -43,21 +43,16 @@ android {
         }
         create("play") {
             dimension = "distribution"
-            buildConfigField(
-                "String",
-                "GOOGLE_WEB_CLIENT_ID",
-                "\"${project.findProperty("GOOGLE_WEB_CLIENT_ID") ?: ""}\"",
-            )
-            buildConfigField(
-                "String",
-                "FIREBASE_AUTH_TENANT_ID",
-                "\"${project.findProperty("FIREBASE_AUTH_TENANT_ID") ?: ""}\"",
-            )
-            buildConfigField(
-                "String",
-                "FIRESTORE_DATABASE_ID",
-                "\"${project.findProperty("FIRESTORE_DATABASE_ID") ?: ""}\"",
-            )
+            val webClientId = (project.findProperty("GOOGLE_WEB_CLIENT_ID") as String?) ?: ""
+            buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$webClientId\"")
+            val tenantId =
+                (project.findProperty("FIREBASE_TENANT_ID") as String?)
+                    ?: (project.findProperty("FIREBASE_AUTH_TENANT_ID") as String?)
+                    ?: "crate-pin-y00ly"
+            buildConfigField("String", "FIREBASE_TENANT_ID", "\"$tenantId\"")
+            buildConfigField("String", "FIREBASE_AUTH_TENANT_ID", "\"$tenantId\"")
+            val databaseId = (project.findProperty("FIRESTORE_DATABASE_ID") as String?) ?: "crate-pin"
+            buildConfigField("String", "FIRESTORE_DATABASE_ID", "\"$databaseId\"")
         }
     }
 

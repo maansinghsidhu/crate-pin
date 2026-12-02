@@ -38,6 +38,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.cratepin.domain.export.InsuranceReportCalculator
 import io.appfactory.cratepin.domain.export.LabelSheetPaginator
@@ -90,6 +91,7 @@ fun LabelSheetDesignerCard(state: CratePinUiState, viewModel: CratePinViewModel)
                     description = "Export 30-up, 10-up, 6-up Avery or 4×6 thermal sticker PDFs with bin contents & " +
                         "slot offset so partial sticker sheets are never wasted.",
                     onUnlockProPreview = { viewModel.setAppTier(AppTier.PRO) },
+                    onComparePlans = viewModel::openSubscription,
                 )
             } else {
                 LabelSheetDesignerControls(
@@ -157,12 +159,17 @@ private fun LabelSheetDesignerControls(
         }
     }
     val pages = LabelSheetPaginator.pageCount(template, selectedBins.size, state.studioState.startSlotOffset)
+    val pageUnit = if (pages == 1) "page" else "pages"
     Button(
         onClick = onExportPdf,
         enabled = !state.studioState.isBusy && selectedBins.isNotEmpty(),
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
     ) {
-        Text("Export QR Sheet PDF (${selectedBins.size} labels · $pages page)")
+        Text(
+            text = "Export QR Sheet PDF (${selectedBins.size} labels · $pages $pageUnit)",
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -275,6 +282,7 @@ fun InsuranceManifestCard(state: CratePinUiState, viewModel: CratePinViewModel) 
                     description = "Export an insurance-grade PDF dossier with category valuation charts, room " +
                         "totals, serial numbers, photo index, and electrical breaker schedule.",
                     onUnlockProPreview = { viewModel.setAppTier(AppTier.PRO) },
+                    onComparePlans = viewModel::openSubscription,
                 )
             } else {
                 InsuranceManifestControls(
@@ -308,7 +316,7 @@ private fun InsuranceManifestControls(
     Text(
         text = "Insured Total: $formattedTotal · ${summary.totalBins} bins · ${summary.totalItems} items",
         style = MonoCodeStyle,
-        color = MaterialTheme.colorScheme.onPrimaryContainer,
+        color = MaterialTheme.colorScheme.primary,
     )
     OutlinedTextField(
         value = state.studioState.packetTitle,

@@ -1,13 +1,16 @@
 package io.appfactory.cratepin
 
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -34,6 +37,16 @@ class MainActivity : ComponentActivity() {
                     ThemePreference.LIGHT -> false
                     ThemePreference.DARK -> true
                 }
+            DisposableEffect(darkTheme) {
+                val style =
+                    if (darkTheme) {
+                        SystemBarStyle.dark(Color.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                    }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                onDispose {}
+            }
             AppFactoryTheme(
                 darkTheme = darkTheme,
                 dynamicColor = preferencesState.dynamicColor,

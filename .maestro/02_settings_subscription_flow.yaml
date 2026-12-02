@@ -1,0 +1,63 @@
+appId: io.appfactory.cratepin
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "CratePin"
+    timeout: 15000
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "CratePin Settings"
+    timeout: 10000
+- assertVisible: "CratePin Settings"
+- assertVisible: "Offline Device Vault"
+- scrollUntilVisible:
+    element: "Manage Plan & Compare Tiers"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Manage Plan & Compare Tiers"
+- extendedWaitUntil:
+    visible: "CratePin Plan & Pro Toolkit"
+    timeout: 10000
+- assertVisible: "CratePin Plan & Pro Toolkit"
+- assertVisible: "Free vs. CratePin Pro"
+- scrollUntilVisible:
+    element: "Activate Pro (Yearly · $19.99)"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Activate Pro (Yearly · $19.99)"
+- extendedWaitUntil:
+    visible: "Switch Back to Free Plan"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "CratePin Plan & Pro Toolkit"
+    direction: UP
+    timeout: 10000
+- tapOn: "^Back$"
+- extendedWaitUntil:
+    visible: "CratePin Settings"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Privacy Policy"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Privacy Policy"
+- extendedWaitUntil:
+    visible: "CratePin Privacy Policy"
+    timeout: 10000
+- assertVisible: "Close"
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible: "Privacy Policy"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Developer & Tier Preview"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Developer & Tier Preview"
+- scrollUntilVisible:
+    element: "PRO Preview"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "PRO Preview"
+- assertVisible: "FREE Tier"

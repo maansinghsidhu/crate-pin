@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import com.google.firebase.FirebaseApp
 import com.google.firebase.Timestamp
+import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FirebaseFirestore
 import io.appfactory.cratepin.BuildConfig
@@ -21,10 +22,12 @@ import java.io.File
 import java.util.Date
 
 /**
- * Play-flavor tenant-isolated Firestore sync strictly matching `firebase/wave-3/firestore.rules`.
- * All documents live exclusively under `/tenants/crate-pin/users/{uid}/(rooms|bins|breakers|stats)`
+ * Play-flavor tenant-isolated Firestore sync strictly scoped to Named Firestore DB `crate-pin`
+ * (`BuildConfig.FIRESTORE_DATABASE_ID`).
+ * Documents live exclusively under `/tenants/crate-pin/users/{uid}/(rooms|bins|breakers|stats)`
  * with immutable `tenantId = "crate-pin"` and `ownerUid = uid`, and zero PII or entitlement fields.
  */
+@Suppress("TooManyFunctions")
 class PlatformCloudSyncRepository(private val context: Context) : CloudSyncRepository {
     private val isRobolectric: Boolean =
         Build.FINGERPRINT.equals("robolectric", ignoreCase = true)
@@ -45,6 +48,7 @@ class PlatformCloudSyncRepository(private val context: Context) : CloudSyncRepos
         }
     }
 
+    @Suppress("TooGenericExceptionCaught")
     override suspend fun syncTenantMetadata(request: CloudSyncSnapshotRequest): Result<CloudSyncOutcome> =
         withContext(Dispatchers.IO) {
             try {
@@ -58,9 +62,63 @@ class PlatformCloudSyncRepository(private val context: Context) : CloudSyncRepos
             } catch (ce: CancellationException) {
                 throw ce
             } catch (err: Exception) {
-                Result.failure(err)
+                Result.failure(
+                    IllegalStateException(FirebaseErrorMapper.firestoreMessage(err, "Cloud sync failed.")),
+                )
             }
         }
+
+    @Suppress("TooGenericExceptionCaught")
+    override suspend fun deleteUserCloudData(uid: String): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            if (!hasLiveFirebase() || uid.startsWith("preview-")) {
+                deletePreviewSnapshot()
+                return@withContext Result.success(Unit)
+            }
+            val db = resolveFirestore()
+            val userRoot =
+                db.collection("tenants")
+                    .document(TenantConfig.APP_TENANT_ID)
+                    .collection("users")
+                    .document(uid)
+
+            val completed =
+                withTimeoutOrNull(SYNC_TIMEOUT_MS) {
+                    deleteCollectionDocs(userRoot.collection("rooms"))
+                    deleteCollectionDocs(userRoot.collection("bins"))
+                    deleteCollectionDocs(userRoot.collection("breakers"))
+                    deleteCollectionDocs(userRoot.collection("stats"))
+                    runCatching { userRoot.delete().await() }
+                    deletePreviewSnapshot()
+                    true
+                }
+            if (completed == true) {
+                Result.success(Unit)
+            } else {
+                Result.failure(IllegalStateException("Timed out removing cloud backup data."))
+            }
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (err: Exception) {
+            Result.failure(
+                IllegalStateException(
+                    FirebaseErrorMapper.firestoreMessage(err, "Could not remove cloud backup data."),
+                ),
+            )
+        }
+    }
+
+    private suspend fun deleteCollectionDocs(collection: CollectionReference) {
+        val snapshot = collection.get().await()
+        for (doc in snapshot.documents) {
+            doc.reference.delete().await()
+        }
+    }
+
+    private fun deletePreviewSnapshot() {
+        val file = File(File(context.filesDir, "tenant_preview"), "${TenantConfig.APP_TENANT_ID}-sync-preview.txt")
+        if (file.exists()) file.delete()
+    }
 
     private suspend fun syncLiveFirestore(
         uid: String,
@@ -92,7 +150,7 @@ class PlatformCloudSyncRepository(private val context: Context) : CloudSyncRepos
                 recordsSynced = totalRecords,
                 summary =
                 "Synced ${request.rooms.size} room(s), ${request.bins.size} bin(s), " +
-                    "${request.breakers.size} breaker(s) to tenant '${TenantConfig.APP_TENANT_ID}'.",
+                    "${request.breakers.size} breaker(s) to cloud vault.",
             ),
         )
     }
@@ -201,7 +259,7 @@ class PlatformCloudSyncRepository(private val context: Context) : CloudSyncRepos
 }
 
 /**
- * Pure payload builders matching `firebase/wave-3/firestore.rules` CratePin validators field-for-field.
+ * Pure payload builders matching CratePin Firestore rules validators field-for-field.
  */
 object CratePinFirestorePayloads {
     private val hexColorRegex = Regex("^#[0-9A-Fa-f]{6}$")

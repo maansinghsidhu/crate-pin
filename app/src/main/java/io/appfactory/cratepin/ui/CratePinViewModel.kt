@@ -32,8 +32,10 @@ import io.appfactory.cratepin.domain.vision.BinVisionTagger
 import io.appfactory.cratepin.domain.vision.VisionTagSuggestion
 import io.appfactory.cratepin.platform.AccountState
 import io.appfactory.cratepin.platform.AppTier
+import io.appfactory.cratepin.platform.AuthMethod
 import io.appfactory.cratepin.platform.CloudSyncSnapshotRequest
 import io.appfactory.cratepin.platform.CratePinShareHelper
+import io.appfactory.cratepin.platform.DeleteAccountResult
 import io.appfactory.cratepin.platform.ImageBitmapUtils
 import io.appfactory.cratepin.platform.InsurancePacketRequest
 import io.appfactory.cratepin.platform.LabelSheetRequest
@@ -75,10 +77,13 @@ class CratePinViewModel(
     private val entitlementRepo = container.entitlementRepository
     private val accountAuthRepo = container.accountAuthRepository
     private val cloudSyncRepo = container.cloudSyncRepository
+    private val accountCoordinator =
+        AccountSyncCoordinator(appContext, accountAuthRepo, cloudSyncRepo, preferencesRepo)
     private val pendingCameraCapture = AtomicBoolean(false)
 
     private data class UiLocalControlState(
         val activeTab: CratePinTab = CratePinTab.VAULT,
+        val subRoute: AppSubRoute = AppSubRoute.NONE,
         val searchQuery: String = "",
         val selectedRoomIdFilter: String? = null,
         val binFlagFilter: BinFlagFilter = BinFlagFilter.ALL,
@@ -88,6 +93,9 @@ class CratePinViewModel(
         val scanMode: ScanStudioMode = ScanStudioMode.QR_SCANNER,
         val scanState: ScanAnalysisState = ScanAnalysisState(),
         val studioState: StudioExportState = StudioExportState(),
+        val authUiState: AuthUiState = AuthUiState(),
+        val deleteAccountState: DeleteAccountUiState = DeleteAccountUiState(),
+        val selectedPlanCycle: BillingPlanCycle = BillingPlanCycle.YEARLY,
         val snackbarMessage: String? = null,
         val pendingNewBinTrigger: Boolean = false,
         val sharedPhotoUri: Uri? = null,
@@ -147,6 +155,7 @@ class CratePinViewModel(
             val resolvedPanelId = ctrl.activePanelId ?: data.panels.firstOrNull()?.id
             CratePinUiState(
                 activeTab = ctrl.activeTab,
+                subRoute = ctrl.subRoute,
                 rooms = data.rooms,
                 bins = data.bins,
                 items = data.items,
@@ -167,8 +176,12 @@ class CratePinViewModel(
                 appTier = platform.tier,
                 entitlementSource = platform.source,
                 accountState = platform.account,
+                supportsCloudAccounts = accountAuthRepo.supportsCloudAccounts,
                 isFirebaseConfigured = accountAuthRepo.isFirebaseConfigured,
                 isCloudSyncSupported = cloudSyncRepo.isCloudSyncSupported,
+                authUiState = ctrl.authUiState,
+                deleteAccountState = ctrl.deleteAccountState,
+                selectedPlanCycle = ctrl.selectedPlanCycle,
                 snackbarMessage = ctrl.snackbarMessage,
                 pendingNewBinTrigger = ctrl.pendingNewBinTrigger,
                 sharedPhotoUri = ctrl.sharedPhotoUri,
@@ -177,13 +190,41 @@ class CratePinViewModel(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000L),
             initialValue = CratePinUiState(
+                supportsCloudAccounts = accountAuthRepo.supportsCloudAccounts,
                 isFirebaseConfigured = accountAuthRepo.isFirebaseConfigured,
                 isCloudSyncSupported = cloudSyncRepo.isCloudSyncSupported,
             ),
         )
 
     fun selectTab(tab: CratePinTab) {
-        updatePersistedControl { it.copy(activeTab = tab) }
+        updatePersistedControl { it.copy(activeTab = tab, subRoute = AppSubRoute.NONE) }
+    }
+
+    fun openSettings() {
+        updatePersistedControl { it.copy(subRoute = AppSubRoute.SETTINGS) }
+    }
+
+    fun openAuth(mode: AuthScreenMode = AuthScreenMode.SIGN_IN) {
+        updatePersistedControl {
+            it.copy(
+                subRoute = AppSubRoute.AUTH,
+                authUiState = AuthUiState(mode = mode),
+            )
+        }
+    }
+
+    fun openSubscription() {
+        updatePersistedControl { it.copy(subRoute = AppSubRoute.SUBSCRIPTION) }
+    }
+
+    fun closeSubRoute() {
+        updatePersistedControl {
+            it.copy(
+                subRoute = AppSubRoute.NONE,
+                authUiState = AuthUiState(),
+                deleteAccountState = DeleteAccountUiState(),
+            )
+        }
     }
 
     fun consumeSnackbar() {
@@ -958,6 +999,18 @@ class CratePinViewModel(
         viewModelScope.launch { preferencesRepo.setDynamicColor(enabled) }
     }
 
+    fun setHapticsEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepo.setHapticsEnabled(enabled) }
+    }
+
+    fun setDefaultBreakerVoltage(voltage: Int) {
+        viewModelScope.launch { preferencesRepo.setDefaultBreakerVoltage(voltage) }
+    }
+
+    fun setDefaultBinCategory(category: String) {
+        viewModelScope.launch { preferencesRepo.setDefaultBinCategory(category) }
+    }
+
     fun setAppTier(tier: AppTier) {
         viewModelScope.launch {
             entitlementRepo.setPreviewTier(tier)
@@ -965,19 +1018,271 @@ class CratePinViewModel(
         }
     }
 
-    fun signInAccount(activity: Activity?) {
+    fun selectBillingPlanCycle(cycle: BillingPlanCycle) {
+        localControl.update { it.copy(selectedPlanCycle = cycle) }
+    }
+
+    fun upgradeToProPreview() {
         viewModelScope.launch {
-            accountAuthRepo
-                .signIn(activity)
-                .onSuccess { showSnackbar("Signed in as ${it.displayName}.") }
-                .onFailure { showSnackbar(it.message ?: "Sign-in cancelled.") }
+            entitlementRepo.setPreviewTier(AppTier.PRO)
+            showSnackbar("CratePin Pro unlocked.")
+        }
+    }
+
+    fun restorePurchases() {
+        viewModelScope.launch {
+            entitlementRepo.refreshEntitlements()
+            val tier = entitlementRepo.tier.value
+            val msg =
+                if (tier == AppTier.PRO) {
+                    "CratePin Pro entitlement is active."
+                } else {
+                    "No prior purchase found. You can preview Pro anytime."
+                }
+            showSnackbar(msg)
+        }
+    }
+
+    fun setAuthMode(mode: AuthScreenMode) {
+        localControl.update {
+            it.copy(authUiState = AuthUiState(mode = mode))
+        }
+    }
+
+    fun clearAuthMessages() {
+        localControl.update {
+            it.copy(authUiState = it.authUiState.copy(errorMessage = null, infoMessage = null))
+        }
+    }
+
+    fun signInAccount(activity: Activity?) {
+        signInWithGoogle(activity)
+    }
+
+    fun signInWithGoogle(activity: Activity?) {
+        viewModelScope.launch {
+            localControl.update {
+                it.copy(authUiState = it.authUiState.copy(isBusy = true, errorMessage = null, infoMessage = null))
+            }
+            accountCoordinator
+                .signInWithGoogle(activity)
+                .onSuccess { acct ->
+                    updatePersistedControl { ctrl ->
+                        val nextRoute = if (ctrl.subRoute == AppSubRoute.AUTH) AppSubRoute.SETTINGS else ctrl.subRoute
+                        ctrl.copy(
+                            subRoute = nextRoute,
+                            authUiState = AuthUiState(),
+                            snackbarMessage = "Signed in as ${acct.displayName}.",
+                        )
+                    }
+                }
+                .onFailure { err ->
+                    val message = err.message ?: "Google Sign-In could not complete."
+                    localControl.update {
+                        it.copy(
+                            authUiState = it.authUiState.copy(isBusy = false, errorMessage = message),
+                            snackbarMessage = if (it.subRoute != AppSubRoute.AUTH) message else null,
+                        )
+                    }
+                }
+        }
+    }
+
+    fun signInWithEmail(email: String, password: String) {
+        viewModelScope.launch {
+            localControl.update {
+                it.copy(authUiState = it.authUiState.copy(isBusy = true, errorMessage = null, infoMessage = null))
+            }
+            accountCoordinator
+                .signInWithEmail(email, password)
+                .onSuccess { acct ->
+                    updatePersistedControl { ctrl ->
+                        val nextRoute = if (ctrl.subRoute == AppSubRoute.AUTH) AppSubRoute.SETTINGS else ctrl.subRoute
+                        ctrl.copy(
+                            subRoute = nextRoute,
+                            authUiState = AuthUiState(),
+                            snackbarMessage = "Signed in as ${acct.displayName}.",
+                        )
+                    }
+                }
+                .onFailure { err ->
+                    localControl.update {
+                        it.copy(
+                            authUiState = it.authUiState.copy(
+                                isBusy = false,
+                                errorMessage = err.message ?: "Could not sign in.",
+                            ),
+                        )
+                    }
+                }
+        }
+    }
+
+    fun createAccountWithEmail(displayName: String, email: String, password: String) {
+        viewModelScope.launch {
+            localControl.update {
+                it.copy(authUiState = it.authUiState.copy(isBusy = true, errorMessage = null, infoMessage = null))
+            }
+            accountCoordinator
+                .createAccountWithEmail(displayName, email, password)
+                .onSuccess { acct ->
+                    updatePersistedControl { ctrl ->
+                        val nextRoute = if (ctrl.subRoute == AppSubRoute.AUTH) AppSubRoute.SETTINGS else ctrl.subRoute
+                        ctrl.copy(
+                            subRoute = nextRoute,
+                            authUiState = AuthUiState(),
+                            snackbarMessage = "Account created for ${acct.displayName}.",
+                        )
+                    }
+                }
+                .onFailure { err ->
+                    localControl.update {
+                        it.copy(
+                            authUiState = it.authUiState.copy(
+                                isBusy = false,
+                                errorMessage = err.message ?: "Could not create account.",
+                            ),
+                        )
+                    }
+                }
+        }
+    }
+
+    fun sendPasswordReset(email: String) {
+        viewModelScope.launch {
+            localControl.update {
+                it.copy(authUiState = it.authUiState.copy(isBusy = true, errorMessage = null, infoMessage = null))
+            }
+            accountCoordinator
+                .sendPasswordReset(email)
+                .onSuccess {
+                    localControl.update {
+                        it.copy(
+                            authUiState = it.authUiState.copy(
+                                isBusy = false,
+                                infoMessage = "Password reset link sent to ${email.trim()}. Check your inbox.",
+                            ),
+                        )
+                    }
+                }
+                .onFailure { err ->
+                    localControl.update {
+                        it.copy(
+                            authUiState = it.authUiState.copy(
+                                isBusy = false,
+                                errorMessage = err.message ?: "Could not send password reset email.",
+                            ),
+                        )
+                    }
+                }
         }
     }
 
     fun signOutAccount() {
         viewModelScope.launch {
-            accountAuthRepo.signOut()
-            showSnackbar("Signed out.")
+            accountCoordinator.signOut()
+            showSnackbar("Signed out. Your local vault stays safe on this device.")
+        }
+    }
+
+    fun requestDeleteAccount() {
+        localControl.update {
+            it.copy(deleteAccountState = DeleteAccountUiState(step = DeleteAccountStep.CONFIRM_WARNING))
+        }
+    }
+
+    fun advanceDeleteAccountConfirm() {
+        localControl.update {
+            it.copy(deleteAccountState = it.deleteAccountState.copy(step = DeleteAccountStep.CONFIRM_FINAL))
+        }
+    }
+
+    fun dismissDeleteAccount() {
+        localControl.update { it.copy(deleteAccountState = DeleteAccountUiState()) }
+    }
+
+    fun confirmDeleteAccount() {
+        viewModelScope.launch {
+            localControl.update {
+                it.copy(deleteAccountState = it.deleteAccountState.copy(isBusy = true, errorMessage = null))
+            }
+            runGuarded(
+                errorFallback = "Could not delete account right now.",
+                onError = { msg ->
+                    localControl.update {
+                        it.copy(deleteAccountState = it.deleteAccountState.copy(isBusy = false, errorMessage = msg))
+                    }
+                },
+            ) {
+                handleDeleteOutcome(accountCoordinator.executeDeleteAccount())
+            }
+        }
+    }
+
+    fun reauthenticateAndRetryDelete(activity: Activity?, password: String = "") {
+        val currentMethod = uiState.value.deleteAccountState.reauthMethod
+        viewModelScope.launch {
+            localControl.update {
+                it.copy(deleteAccountState = it.deleteAccountState.copy(isBusy = true, errorMessage = null))
+            }
+            runGuarded(
+                errorFallback = "Could not verify sign-in.",
+                onError = { msg ->
+                    localControl.update {
+                        it.copy(deleteAccountState = it.deleteAccountState.copy(isBusy = false, errorMessage = msg))
+                    }
+                },
+            ) {
+                handleDeleteOutcome(accountCoordinator.reauthenticateAndDelete(currentMethod, activity, password))
+            }
+        }
+    }
+
+    private fun handleDeleteOutcome(result: DeleteAccountResult) {
+        when (result) {
+            DeleteAccountResult.Deleted -> {
+                localControl.update {
+                    it.copy(
+                        deleteAccountState = DeleteAccountUiState(),
+                        snackbarMessage = "Account & cloud backups deleted. Local device vault preserved.",
+                    )
+                }
+            }
+            is DeleteAccountResult.RequiresRecentLogin -> {
+                localControl.update {
+                    it.copy(
+                        deleteAccountState = DeleteAccountUiState(
+                            step = DeleteAccountStep.REAUTH_REQUIRED,
+                            isBusy = false,
+                            reauthMethod = result.authMethod,
+                            errorMessage = result.message,
+                        ),
+                    )
+                }
+            }
+            is DeleteAccountResult.Failure -> {
+                localControl.update {
+                    it.copy(
+                        deleteAccountState = it.deleteAccountState.copy(
+                            isBusy = false,
+                            errorMessage = result.message,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    fun clearAppCache() {
+        viewModelScope.launch {
+            accountCoordinator
+                .clearTemporaryCache()
+                .onSuccess { removed ->
+                    showSnackbar("Cleared temporary cache ($removed item(s)). Vault photos and data untouched.")
+                }
+                .onFailure {
+                    showSnackbar("Could not clear all cache files.")
+                }
         }
     }
 
@@ -1073,6 +1378,7 @@ class CratePinViewModel(
 
     private fun restoreInitialControlState(): UiLocalControlState = UiLocalControlState(
         activeTab = restoreEnum(KEY_ACTIVE_TAB, CratePinTab.VAULT),
+        subRoute = restoreEnum(KEY_SUB_ROUTE, AppSubRoute.NONE),
         searchQuery = savedStateHandle.get<String>(KEY_SEARCH_QUERY).orEmpty(),
         selectedRoomIdFilter = savedStateHandle.get<String>(KEY_ROOM_FILTER),
         binFlagFilter = restoreEnum(KEY_BIN_FLAG_FILTER, BinFlagFilter.ALL),
@@ -1084,6 +1390,7 @@ class CratePinViewModel(
 
     private fun persistControlState(state: UiLocalControlState) {
         savedStateHandle[KEY_ACTIVE_TAB] = state.activeTab.name
+        savedStateHandle[KEY_SUB_ROUTE] = state.subRoute.name
         savedStateHandle[KEY_SEARCH_QUERY] = state.searchQuery
         savedStateHandle[KEY_ROOM_FILTER] = state.selectedRoomIdFilter
         savedStateHandle[KEY_BIN_FLAG_FILTER] = state.binFlagFilter.name
@@ -1134,6 +1441,7 @@ class CratePinViewModel(
     private companion object {
         const val MAX_RESTORE_BYTES = 50L * 1024L * 1024L
         const val KEY_ACTIVE_TAB = "active_tab"
+        const val KEY_SUB_ROUTE = "sub_route"
         const val KEY_SEARCH_QUERY = "search_query"
         const val KEY_ROOM_FILTER = "selected_room_id_filter"
         const val KEY_BIN_FLAG_FILTER = "bin_flag_filter"

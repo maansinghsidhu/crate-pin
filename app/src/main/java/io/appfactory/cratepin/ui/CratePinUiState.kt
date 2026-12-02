@@ -14,6 +14,7 @@ import io.appfactory.cratepin.domain.vision.BinVisionAnalysis
 import io.appfactory.cratepin.domain.vision.NameplateExtraction
 import io.appfactory.cratepin.platform.AccountState
 import io.appfactory.cratepin.platform.AppTier
+import io.appfactory.cratepin.platform.AuthMethod
 import io.appfactory.cratepin.platform.EntitlementSource
 
 enum class CratePinTab(val label: String) {
@@ -22,6 +23,50 @@ enum class CratePinTab(val label: String) {
     SCAN("Scan"),
     STUDIO("Studio"),
 }
+
+enum class AppSubRoute {
+    NONE,
+    SETTINGS,
+    AUTH,
+    SUBSCRIPTION,
+}
+
+enum class AuthScreenMode {
+    SIGN_IN,
+    CREATE_ACCOUNT,
+}
+
+enum class DeleteAccountStep {
+    NONE,
+    CONFIRM_WARNING,
+    CONFIRM_FINAL,
+    REAUTH_REQUIRED,
+}
+
+enum class BillingPlanCycle(
+    val title: String,
+    val price: String,
+    val periodNote: String,
+    val badge: String?,
+) {
+    MONTHLY("Monthly", "$2.99", "per month · cancel anytime", null),
+    YEARLY("Yearly", "$19.99", "per year · $1.67/mo", "SAVE 44%"),
+    LIFETIME("Lifetime", "$39.99", "one-time purchase · forever", "BEST VALUE"),
+}
+
+data class AuthUiState(
+    val mode: AuthScreenMode = AuthScreenMode.SIGN_IN,
+    val isBusy: Boolean = false,
+    val errorMessage: String? = null,
+    val infoMessage: String? = null,
+)
+
+data class DeleteAccountUiState(
+    val step: DeleteAccountStep = DeleteAccountStep.NONE,
+    val isBusy: Boolean = false,
+    val reauthMethod: AuthMethod = AuthMethod.EMAIL_PASSWORD,
+    val errorMessage: String? = null,
+)
 
 enum class BinFlagFilter(val label: String) {
     ALL("All"),
@@ -70,6 +115,7 @@ data class StudioExportState(
 
 data class CratePinUiState(
     val activeTab: CratePinTab = CratePinTab.VAULT,
+    val subRoute: AppSubRoute = AppSubRoute.NONE,
     val rooms: List<RoomZone> = emptyList(),
     val bins: List<StorageBin> = emptyList(),
     val items: List<InventoryItem> = emptyList(),
@@ -90,8 +136,12 @@ data class CratePinUiState(
     val appTier: AppTier = AppTier.FREE,
     val entitlementSource: EntitlementSource = EntitlementSource.DEFAULT_FREE,
     val accountState: AccountState = AccountState.SignedOut,
+    val supportsCloudAccounts: Boolean = false,
     val isFirebaseConfigured: Boolean = false,
     val isCloudSyncSupported: Boolean = false,
+    val authUiState: AuthUiState = AuthUiState(),
+    val deleteAccountState: DeleteAccountUiState = DeleteAccountUiState(),
+    val selectedPlanCycle: BillingPlanCycle = BillingPlanCycle.YEARLY,
     val snackbarMessage: String? = null,
     val pendingNewBinTrigger: Boolean = false,
     val sharedPhotoUri: Uri? = null,

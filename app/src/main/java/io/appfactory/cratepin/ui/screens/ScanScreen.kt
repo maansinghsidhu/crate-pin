@@ -84,8 +84,8 @@ fun ScanScreen(state: CratePinUiState, viewModel: CratePinViewModel, modifier: M
     var selectedTargetBinId by rememberSaveable { mutableStateOf(state.bins.firstOrNull()?.id.orEmpty()) }
 
     LaunchedEffect(state.bins) {
-        if (selectedTargetBinId.isBlank() && state.bins.isNotEmpty()) {
-            selectedTargetBinId = state.bins.first().id
+        if (selectedTargetBinId.isBlank() || state.bins.none { it.id == selectedTargetBinId }) {
+            selectedTargetBinId = state.bins.firstOrNull()?.id.orEmpty()
         }
     }
     LaunchedEffect(state.sharedPhotoUri) {
@@ -149,6 +149,7 @@ private fun ScanMainBody(
                     description = "Snap an open tote or appliance nameplate to extract item tags, brands, " +
                         "model numbers, and serials completely offline on-device.",
                     onUnlockProPreview = { viewModel.setAppTier(AppTier.PRO) },
+                    onComparePlans = viewModel::openSubscription,
                 )
             }
         } else {
@@ -697,6 +698,7 @@ fun ProUpgradePreviewCard(
     description: String,
     onUnlockProPreview: () -> Unit,
     modifier: Modifier = Modifier,
+    onComparePlans: (() -> Unit)? = null,
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -711,7 +713,12 @@ fun ProUpgradePreviewCard(
             }
             Text(description, style = MaterialTheme.typography.bodyMedium)
             Button(onClick = onUnlockProPreview, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text("Enable PRO Preview (Free Runtime Toggle)")
+                Text("Unlock CratePin Pro", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            if (onComparePlans != null) {
+                OutlinedButton(onClick = onComparePlans, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text("Compare Free vs Pro", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }

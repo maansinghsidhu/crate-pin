@@ -25,10 +25,12 @@ data class CloudSyncSnapshotRequest(
 
 /**
  * Optional tenant-isolated cloud sync strictly scoped to `/tenants/crate-pin/users/{uid}/...`
- * in Play builds, and 100% offline local-only in FOSS builds.
+ * in Play builds (Named Firestore Database `crate-pin`), and 100% offline local-only in FOSS builds.
  */
 interface CloudSyncRepository {
     val isCloudSyncSupported: Boolean
 
     suspend fun syncTenantMetadata(request: CloudSyncSnapshotRequest): Result<CloudSyncOutcome>
+
+    suspend fun deleteUserCloudData(uid: String): Result<Unit>
 }

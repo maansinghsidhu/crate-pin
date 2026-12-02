@@ -114,6 +114,7 @@ fun BreakerEditorDialog(
     nextSlotSuggestion: Int,
     rooms: List<RoomZone>,
     pinCoords: Pair<Float, Float>?,
+    defaultVoltage: Int = 120,
     onDismiss: () -> Unit,
     onDelete: (() -> Unit)? = null,
     onSave: (
@@ -134,7 +135,7 @@ fun BreakerEditorDialog(
     }
     var label by rememberSaveable(existing?.id) { mutableStateOf(existing?.label.orEmpty()) }
     var ampsText by rememberSaveable(existing?.id) { mutableStateOf((existing?.amperage ?: 20).toString()) }
-    var voltage by rememberSaveable(existing?.id) { mutableIntStateOf(existing?.voltage ?: 120) }
+    var voltage by rememberSaveable(existing?.id) { mutableIntStateOf(existing?.voltage ?: defaultVoltage) }
     var poles by rememberSaveable(existing?.id) { mutableIntStateOf(existing?.poleCount ?: 1) }
     var type by rememberSaveable(existing?.id) { mutableStateOf(existing?.breakerType ?: BreakerType.STANDARD) }
     var status by rememberSaveable(existing?.id) { mutableStateOf(existing?.status ?: BreakerStatus.ON) }
