@@ -37,6 +37,10 @@ appId: io.appfactory.cratepin
     timeout: 10000
 - back
 - extendedWaitUntil:
+    visible: "CratePin"
+    timeout: 10000
+- tapOn: "Settings"
+- extendedWaitUntil:
     visible: "CratePin Settings"
     timeout: 10000
 - scrollUntilVisible:
