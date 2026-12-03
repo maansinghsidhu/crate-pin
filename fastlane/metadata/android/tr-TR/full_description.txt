@@ -1,0 +1,27 @@
+KutuPin (CratePin), abonelik zorunluluğu ve eşya sınırı olmayan çevrimdışı bir ev envanteri uygulamasıdır. Saklama kutularınızı QR kodlarla takip edin, eşyaları ve şalterleri doğrudan fotoğrafların üzerine pinleyin ve sigorta panonuzu saniyeler içinde haritalayın.
+
+İster bodrumu düzenleyin, ister taşınma kolisi listesi hazırlayın ya da ev sigortası için değerli eşyalarınızı belgeleyin; KutuPin tüm ev planınızı cihazınızda güvende tutar — 100 eşya sınırı ve zorunlu bulut hesabı olmadan.
+
+SONSUZA DEK ÜCRETSİZ — SINIRSIZ TEMEL KASA
+• Sınırsız Oda, Kutu, Eşya ve Pano: Her saklama kutusunu, garaj rafını, tavan arası sandığını ve alt panoyu ödeme duvarı olmadan kaydedin.
+• Etkileşimli Fotoğraf Pinleme: Açık bir kutunun, alet panosunun veya sigorta kutusunun fotoğrafını çekin, yakınlaştırın ve sürüklenebilir numaralı pinleri eşyalara ya da şalterlere yerleştirin.
+• Sigorta Panosu Haritacısı: Yuva numaraları, amper (15A/20A/50A), voltaj, GFCI/AFCI/240V türleri, bağlı odalar ve AÇIK/KAPALI/ATMIŞ durumuyla çift sütunlu bir pano şeması oluşturun.
+• Çevrimdışı QR Tarayıcı ve Oluşturucu: ZXing ile kutu ve sigorta QR kodları oluşturun veya mevcut kendin-yap etiketleri ile barkodları tarayıp bağlayın.
+• Şifreli Yerel ZIP Yedeği: Fotoğraflar dahil tüm kasanızı parola korumalı AES-256-GCM (PBKDF2-HMAC-SHA256) ZIP arşivi veya düz JSON/ZIP olarak dışa aktarın ve geri yükleyin.
+
+PRO ARAÇ SETİ — %100 CİHAZ İÇİ YAPAY ZEKA VE PDF DIŞA AKTARIM
+• Cihaz İçi Yapay Zeka Kutu Etiketleyici ve Bilgi Etiketi OCR: Otomatik eşya etiketi önerileri için açık bir kutuyu tarayın veya cihaz ve el aleti bilgi etiketlerinden marka, model, seri no ve güç değerlerini tamamen çevrimdışı çıkarın.
+• Yazdırılabilir QR Etiket Sayfası PDF Tasarımcısı: Yarım kalmış sayfaları israf etmeyen başlangıç yuvası atlama ve içerik özetiyle Avery 5160 (30'lu), 5163 (10'lu), 5164 (6'lı) ve 4×6 Termal PDF'ler dışa aktarın.
+• Taşınma Listesi ve Sigorta Yenileme Değeri PDF'i: Kategori toplamları, yenileme maliyetleri, pano rehberi ve fotoğraf dizini içeren çok sayfalı PDF dosyası oluşturun.
+
+YEREL ANDROID GÜÇLERİ
+• Glance Ana Ekran Widget'ı: Kutu/sigorta sayıları, kritik devreler ve tek dokunuşla QR tarama.
+• Uygulama Kısayolları: Kutu QR Tara, Sigorta Haritası veya Yeni Kutu için simgeye uzun basın.
+• Paylaşım Alıcısı: Galerinizdeki herhangi bir fotoğrafı pinlemek veya OCR çalıştırmak için doğrudan KutuPin'e paylaşın.
+• Teknik Plan Tasarımı: Açık Parşömen modu, koyu Lacivert Plan modu, sabit genişlikli kodlar ve isteğe bağlı Material You.
+
+GİZLİLİK VE AÇIK KAYNAK SÖZÜ
+• Sıfır reklam, sıfır analitik, sıfır izleyici ve zorunlu kayıt yok.
+• %100 Önce Çevrimdışı: Uçak modunda bile envanter, QR, OCR, PDF ve şifreli yedekler çalışır.
+• Doğrulanabilir Açık Kaynak (Apache-2.0): FOSS sürümü INTERNET ve ACCESS_NETWORK_STATE izinlerini tamamen kaldırır, Tesseract 5 + ZXing kullanır.
+• İsteğe Bağlı Bulut Eşitleme (yalnızca Google Play): Stüdyo sekmesinde isteğe bağlı Google ile Giriş ve kiracı bazlı yalıtılmış meta veri yedeği.

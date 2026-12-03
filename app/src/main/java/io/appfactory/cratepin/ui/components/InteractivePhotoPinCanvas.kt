@@ -19,12 +19,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -61,11 +61,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import io.appfactory.cratepin.R
 import io.appfactory.cratepin.domain.model.PinPoint
 import io.appfactory.cratepin.domain.model.PinTone
 import io.appfactory.cratepin.ui.theme.CratePinExtendedColors
@@ -248,7 +250,7 @@ private fun PhotoOrBlueprintBackdrop(photoBitmap: Bitmap?, emptyHintTitle: Strin
     if (photoBitmap != null && !photoBitmap.isRecycled) {
         Image(
             bitmap = photoBitmap.asImageBitmap(),
-            contentDescription = "Annotated photo canvas",
+            contentDescription = stringResource(R.string.canvas_cd_annotated_photo),
             contentScale = ContentScale.FillBounds,
             modifier = Modifier.fillMaxSize(),
         )
@@ -272,7 +274,7 @@ private fun PhotoOrBlueprintBackdrop(photoBitmap: Bitmap?, emptyHintTitle: Strin
                 )
                 Text(text = emptyHintTitle, style = MaterialTheme.typography.titleSmall)
                 Text(
-                    text = "Tap 'Attach Photo' above or drop pins directly onto the drafting grid.",
+                    text = stringResource(R.string.canvas_empty_backdrop_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -333,7 +335,7 @@ private fun PinCanvasHudControls(
                     IconButton(onClick = onResetZoom, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = Icons.Rounded.CenterFocusStrong,
-                            contentDescription = "Reset canvas zoom",
+                            contentDescription = stringResource(R.string.canvas_cd_reset_zoom),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     }
@@ -357,12 +359,14 @@ private fun PinCanvasHudControls(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.AddPhotoAlternate,
-                        contentDescription = "Attach or change photo",
+                        contentDescription = stringResource(R.string.canvas_cd_attach_or_change_photo),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(16.dp),
                     )
                     Text(
-                        text = if (hasPhoto) "Change Photo" else "Attach Photo",
+                        text = stringResource(
+                            if (hasPhoto) R.string.canvas_change_photo else R.string.canvas_attach_photo,
+                        ),
                         style = MaterialTheme.typography.labelMedium,
                     )
                 }
@@ -387,7 +391,7 @@ private fun PinDropActiveBanner(modifier: Modifier = Modifier) {
                 modifier = Modifier.size(14.dp),
             )
             Text(
-                text = "PIN DROP ACTIVE · TAP ANY SPOT",
+                text = stringResource(R.string.canvas_pin_drop_active),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 color = extended.onLabelTapeAmber,
             )
@@ -436,12 +440,14 @@ private fun KeyedPinMarker(
         val yPx = (pin.y * canvasHeightPx + dragOffset.y - touchBoxPx / 2f).roundToInt()
         val scaleFactor = (if (pin.isSelected) 1.18f else 1f) * dropScale
 
+        val pinDesc = stringResource(R.string.canvas_cd_pin_semantics, pin.badgeText, pin.title)
+
         Box(
             modifier = Modifier
-                .offset { IntOffset(xPx, yPx) }
+                .absoluteOffset { IntOffset(xPx, yPx) }
                 .size(48.dp)
                 .semantics {
-                    contentDescription = "Pin ${pin.badgeText}: ${pin.title}. Drag to move or tap to inspect."
+                    contentDescription = pinDesc
                 }
                 .pointerInput(pin.id) { detectTapGestures { latestOnSelect() } }
                 .pointerInput(pin.id, canvasWidthPx, canvasHeightPx, zoomScale) {

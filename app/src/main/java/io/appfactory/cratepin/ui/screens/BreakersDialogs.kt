@@ -31,15 +31,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import io.appfactory.cratepin.R
 import io.appfactory.cratepin.domain.model.BreakerStatus
 import io.appfactory.cratepin.domain.model.BreakerType
 import io.appfactory.cratepin.domain.model.CircuitBreaker
 import io.appfactory.cratepin.domain.model.RoomZone
-import java.util.Locale
 
 @Composable
 fun CreatePanelDialog(
@@ -58,7 +59,7 @@ fun CreatePanelDialog(
             .padding(horizontal = 20.dp)
             .widthIn(max = 520.dp)
             .imePadding(),
-        title = { Text("New Circuit Breaker Panel") },
+        title = { Text(stringResource(R.string.dialog_panel_title)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -67,21 +68,21 @@ fun CreatePanelDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Panel Name (e.g. Main 200A Panel)") },
+                    label = { Text(stringResource(R.string.dialog_panel_name_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = location,
                     onValueChange = { location = it },
-                    label = { Text("Wall / Room Location") },
+                    label = { Text(stringResource(R.string.dialog_panel_location_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = ampsText,
                     onValueChange = { ampsText = it.filter(Char::isDigit) },
-                    label = { Text("Main Service Rating (Amps)") },
+                    label = { Text(stringResource(R.string.dialog_panel_amps_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -89,7 +90,7 @@ fun CreatePanelDialog(
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },
-                    label = { Text("Notes (Optional)") },
+                    label = { Text(stringResource(R.string.dialog_notes_optional_label)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -102,9 +103,9 @@ fun CreatePanelDialog(
                     onDismiss()
                 },
                 enabled = name.isNotBlank(),
-            ) { Text("Save Panel") }
+            ) { Text(stringResource(R.string.dialog_panel_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -143,11 +144,18 @@ fun BreakerEditorDialog(
     var isCritical by rememberSaveable(existing?.id) { mutableStateOf(existing?.isCritical ?: false) }
     var notes by rememberSaveable(existing?.id) { mutableStateOf(existing?.notes.orEmpty()) }
 
+    val baseTitle =
+        if (existing == null) {
+            stringResource(R.string.dialog_breaker_add_title)
+        } else {
+            stringResource(R.string.dialog_breaker_edit_title, existing.slotNumber)
+        }
     val titleText =
-        (if (existing == null) "Add Circuit Breaker" else "Edit Breaker #${existing.slotNumber}") +
-            pinCoords?.let {
-                " · Pin (${String.format(Locale.US, "%.2f, %.2f", it.first, it.second)})"
-            }.orEmpty()
+        if (pinCoords != null) {
+            stringResource(R.string.dialog_item_pin_suffix, baseTitle, pinCoords.first, pinCoords.second)
+        } else {
+            baseTitle
+        }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -193,7 +201,7 @@ fun BreakerEditorDialog(
                     onDismiss()
                 },
                 enabled = label.isNotBlank(),
-            ) { Text("Save Breaker") }
+            ) { Text(stringResource(R.string.dialog_breaker_save)) }
         },
         dismissButton = {
             BreakerDialogDismissButtons(onDelete = onDelete, onDismiss = onDismiss)
@@ -250,7 +258,7 @@ private fun BreakerEditorFormContent(
         OutlinedTextField(
             value = notes,
             onValueChange = onNotesChange,
-            label = { Text("Notes / Wire Gauge") },
+            label = { Text(stringResource(R.string.dialog_breaker_notes_label)) },
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -273,7 +281,7 @@ private fun CriticalCircuitCheckRow(isCritical: Boolean, onCheckedChange: (Boole
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Checkbox(checked = isCritical, onCheckedChange = null)
-        Text("Critical circuit (highlight on Glance widget)", style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.dialog_breaker_critical_check), style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -284,9 +292,9 @@ private fun BreakerDialogDismissButtons(onDelete: (() -> Unit)?, onDismiss: () -
             TextButton(onClick = {
                 onDelete()
                 onDismiss()
-            }) { Text("Delete") }
+            }) { Text(stringResource(R.string.action_delete)) }
         }
-        TextButton(onClick = onDismiss) { Text("Cancel") }
+        TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
     }
 }
 
@@ -303,7 +311,7 @@ private fun BreakerSlotAndLabelFields(
         OutlinedTextField(
             value = slotText,
             onValueChange = onSlotChange,
-            label = { Text("Slot #") },
+            label = { Text(stringResource(R.string.dialog_breaker_slot_label)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             modifier = Modifier.weight(0.4f),
@@ -311,7 +319,7 @@ private fun BreakerSlotAndLabelFields(
         OutlinedTextField(
             value = ampsText,
             onValueChange = onAmpsChange,
-            label = { Text("Amps") },
+            label = { Text(stringResource(R.string.dialog_breaker_amps_label)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             modifier = Modifier.weight(0.6f),
@@ -320,7 +328,7 @@ private fun BreakerSlotAndLabelFields(
     OutlinedTextField(
         value = label,
         onValueChange = onLabelChange,
-        label = { Text("Circuit Label (e.g. Kitchen Fridge)") },
+        label = { Text(stringResource(R.string.dialog_breaker_label_hint)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -337,29 +345,33 @@ private fun BreakerElectricalPickers(
     onSelectType: (BreakerType) -> Unit,
     onSelectStatus: (BreakerStatus) -> Unit,
 ) {
-    Text("Voltage & Poles", style = MaterialTheme.typography.labelLarge)
+    Text(stringResource(R.string.dialog_breaker_voltage_poles), style = MaterialTheme.typography.labelLarge)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(
             selected = voltage == 120 && poles == 1,
             onClick = { onSelectVoltagePoles(120, 1) },
-            label = { Text("120V · 1P") },
+            label = { Text(stringResource(R.string.dialog_breaker_120v_1p)) },
         )
         FilterChip(
             selected = voltage == 240 && poles == 2,
             onClick = { onSelectVoltagePoles(240, 2) },
-            label = { Text("240V · 2P") },
+            label = { Text(stringResource(R.string.dialog_breaker_240v_2p)) },
         )
     }
-    Text("Breaker Type", style = MaterialTheme.typography.labelLarge)
+    Text(stringResource(R.string.dialog_breaker_type), style = MaterialTheme.typography.labelLarge)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         BreakerType.entries.forEach { t ->
             FilterChip(selected = type == t, onClick = { onSelectType(t) }, label = { Text(t.shortLabel) })
         }
     }
-    Text("Current Status", style = MaterialTheme.typography.labelLarge)
+    Text(stringResource(R.string.dialog_breaker_status), style = MaterialTheme.typography.labelLarge)
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         BreakerStatus.entries.forEach { st ->
-            FilterChip(selected = status == st, onClick = { onSelectStatus(st) }, label = { Text(st.label) })
+            FilterChip(
+                selected = status == st,
+                onClick = { onSelectStatus(st) },
+                label = { Text(stringResource(st.labelRes)) },
+            )
         }
     }
 }
@@ -368,9 +380,13 @@ private fun BreakerElectricalPickers(
 @Composable
 private fun BreakerRoomPicker(rooms: List<RoomZone>, selectedRoomId: String?, onSelectRoom: (String?) -> Unit) {
     if (rooms.isEmpty()) return
-    Text("Serves Room (Optional)", style = MaterialTheme.typography.labelLarge)
+    Text(stringResource(R.string.dialog_breaker_serves_room), style = MaterialTheme.typography.labelLarge)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        FilterChip(selected = selectedRoomId == null, onClick = { onSelectRoom(null) }, label = { Text("Unassigned") })
+        FilterChip(
+            selected = selectedRoomId == null,
+            onClick = { onSelectRoom(null) },
+            label = { Text(stringResource(R.string.dialog_breaker_unassigned)) },
+        )
         rooms.forEach { r ->
             FilterChip(selected = selectedRoomId == r.id, onClick = { onSelectRoom(r.id) }, label = { Text(r.name) })
         }

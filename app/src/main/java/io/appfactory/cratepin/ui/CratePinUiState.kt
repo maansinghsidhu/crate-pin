@@ -1,6 +1,8 @@
 package io.appfactory.cratepin.ui
 
 import android.net.Uri
+import androidx.annotation.StringRes
+import io.appfactory.cratepin.R
 import io.appfactory.cratepin.data.preferences.UserPreferences
 import io.appfactory.cratepin.domain.export.LabelSheetTemplate
 import io.appfactory.cratepin.domain.model.BreakerPanel
@@ -22,6 +24,16 @@ enum class CratePinTab(val label: String) {
     BREAKERS("Breakers"),
     SCAN("Scan"),
     STUDIO("Studio"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() = when (this) {
+            VAULT -> R.string.nav_vault
+            BREAKERS -> R.string.nav_breakers
+            SCAN -> R.string.nav_scan
+            STUDIO -> R.string.nav_studio
+        }
 }
 
 enum class AppSubRoute {
@@ -43,15 +55,35 @@ enum class DeleteAccountStep {
     REAUTH_REQUIRED,
 }
 
-enum class BillingPlanCycle(
-    val title: String,
-    val price: String,
-    val periodNote: String,
-    val badge: String?,
-) {
+enum class BillingPlanCycle(val title: String, val price: String, val periodNote: String, val badge: String?) {
     MONTHLY("Monthly", "$2.99", "per month · cancel anytime", null),
     YEARLY("Yearly", "$19.99", "per year · $1.67/mo", "SAVE 44%"),
     LIFETIME("Lifetime", "$39.99", "one-time purchase · forever", "BEST VALUE"),
+    ;
+
+    @get:StringRes
+    val titleRes: Int
+        get() = when (this) {
+            MONTHLY -> R.string.plan_monthly_title
+            YEARLY -> R.string.plan_yearly_title
+            LIFETIME -> R.string.plan_lifetime_title
+        }
+
+    @get:StringRes
+    val periodNoteRes: Int
+        get() = when (this) {
+            MONTHLY -> R.string.plan_monthly_period
+            YEARLY -> R.string.plan_yearly_period
+            LIFETIME -> R.string.plan_lifetime_period
+        }
+
+    @get:StringRes
+    val badgeRes: Int?
+        get() = when (this) {
+            MONTHLY -> null
+            YEARLY -> R.string.plan_yearly_badge
+            LIFETIME -> R.string.plan_lifetime_badge
+        }
 }
 
 data class AuthUiState(
@@ -73,18 +105,46 @@ enum class BinFlagFilter(val label: String) {
     FRAGILE("Fragile"),
     SEASONAL("Seasonal"),
     PINNED("Widget Pinned"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() = when (this) {
+            ALL -> R.string.filter_all
+            FRAGILE -> R.string.filter_fragile
+            SEASONAL -> R.string.filter_seasonal
+            PINNED -> R.string.filter_pinned
+        }
 }
 
 enum class BreakerViewMode(val label: String) {
     PHOTO_MAP("Photo Pin Map"),
     LOAD_CENTER("Panel Diagram"),
     LIST("Circuit List"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() = when (this) {
+            PHOTO_MAP -> R.string.breaker_mode_photo_map
+            LOAD_CENTER -> R.string.breaker_mode_load_center
+            LIST -> R.string.breaker_mode_list
+        }
 }
 
 enum class ScanStudioMode(val label: String, val isPro: Boolean) {
     QR_SCANNER("QR Sticker", false),
     AI_BIN_TAGGER("AI Bin Tagger", true),
     NAMEPLATE_OCR("Serial OCR", true),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() = when (this) {
+            QR_SCANNER -> R.string.scan_mode_qr
+            AI_BIN_TAGGER -> R.string.scan_mode_ai_bin
+            NAMEPLATE_OCR -> R.string.scan_mode_nameplate
+        }
 }
 
 data class ScanAnalysisState(

@@ -1,0 +1,27 @@
+CassaPin è un'app offline per l'inventario domestico senza abbonamenti e senza limiti di oggetti. Traccia scatole e contenitori con codici QR, fissa oggetti e interruttori direttamente sulle foto e mappa il tuo quadro elettrico in pochi secondi.
+
+Che tu stia riordinando la cantina, preparando gli scatoloni del trasloco o documentando i beni per l'assicurazione casa, CassaPin conserva tutta la planimetria sul tuo dispositivo — senza il limite di 100 oggetti e senza account cloud obbligatori.
+
+GRATIS PER SEMPRE — ARCHIVIO ILLIMITATO
+• Stanze, Scatole, Oggetti e Quadri Illimitati: Cataloga ogni contenitore in cantina, scaffale in garage, baule in soffitta e quadro secondario senza paywall.
+• Pin Interattivi su Foto: Scatta una foto a un contenitore aperto, pannello attrezzi o quadro elettrico, fai pinch-to-zoom e posiziona pin numerati trascinabili su oggetti o interruttori.
+• Mappa del Quadro Elettrico: Crea uno schema a due colonne con numeri di slot, amperaggio (15A/20A/50A), tensione, tipi GFCI/AFCI/240V, stanze collegate e stato ON/OFF/SCATTATO.
+• Scanner e Generatore QR Offline: Genera codici QR per scatole e interruttori con ZXing, oppure scansiona e associa qualsiasi etichetta fai-da-te o codice a barre.
+• Backup Locale ZIP Cifrato: Esporta e ripristina l'intero archivio — foto incluse — in un file ZIP protetto da AES-256-GCM (PBKDF2-HMAC-SHA256) o JSON/ZIP semplice.
+
+KIT PRO — IA SU DISPOSITIVO ED ESPORTAZIONI PDF
+• Tagger Visivo IA e OCR Targhette: Inquadra una scatola aperta per suggerire tag e categorie, oppure scansiona le targhette degli elettrodomestici per estrarre marca, modello, seriale e potenza completamente offline.
+• Designer PDF per Fogli di Etichette QR: Esporta PDF stampabili Avery 5160 (30/foglio), Avery 5163 (10/foglio), Avery 5164 (6/foglio) ed etichette termiche 4×6 con salto celle già usate e riepilogo contenuti.
+• Lista Trasloco e Dossier PDF Assicurativo: Genera un PDF multipagina con totali per categoria, valori di rimpiazzo, elenco del quadro elettrico e indice fotografico.
+
+FUNZIONI NATIVE ANDROID
+• Widget Glance Schermata Home: Conteggio scatole/interruttori, circuiti critici e scansione QR in 1 tocco.
+• Scorciatoie App: Tieni premuta l'icona per aprire subito Scansiona QR, Mappa Quadro o Nuova Scatola.
+• Ricezione Condivisione: Condividi qualsiasi foto dalla galleria direttamente in CassaPin per aggiungere pin o eseguire l'OCR.
+• Design Blueprint Tecnico: Tema chiaro Carta da Disegno, tema scuro Blu Progetto, codici a larghezza fissa e colore dinamico Material You opzionale.
+
+PRIVACY E OPEN SOURCE
+• Zero pubblicità, zero analisi, zero tracciatori e nessuna registrazione obbligatoria.
+• 100% Offline-First: Inventario, QR, OCR, PDF e backup cifrati funzionano in modalità aereo.
+• Open Source Verificabile (Apache-2.0): La versione FOSS rimuove completamente INTERNET e ACCESS_NETWORK_STATE usando Tesseract 5 e ZXing.
+• Sincronizzazione Cloud Opzionale (Google Play): Accesso Google e backup dei metadati isolato per tenant strettamente opzionali nella scheda Studio.

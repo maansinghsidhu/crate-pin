@@ -1,0 +1,1 @@
+Prima release su Play Store e F-Droid di CassaPin: inventario casa offline, pin interattivi su foto, tracciatore di scatole QR e mappa del quadro elettrico senza limiti di oggetti, backup locali cifrati, tagging IA opzionale, PDF di etichette Avery/Termiche e Play Cloud Sync isolato.

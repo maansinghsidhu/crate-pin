@@ -1,5 +1,7 @@
 package io.appfactory.cratepin.domain.model
 
+import androidx.annotation.StringRes
+import io.appfactory.cratepin.R
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -17,6 +19,22 @@ enum class ZoneType(val firestoreKey: String, val label: String, val defaultColo
     OTHER("other", "Other", "#475569"),
     ;
 
+    @get:StringRes
+    val labelRes: Int
+        get() = when (this) {
+            GARAGE -> R.string.zone_garage
+            BASEMENT -> R.string.zone_basement
+            ATTIC -> R.string.zone_attic
+            CLOSET -> R.string.zone_closet
+            KITCHEN -> R.string.zone_kitchen
+            BEDROOM -> R.string.zone_bedroom
+            LIVING -> R.string.zone_living
+            OFFICE -> R.string.zone_office
+            SHED -> R.string.zone_shed
+            UTILITY -> R.string.zone_utility
+            OTHER -> R.string.zone_other
+        }
+
     companion object {
         fun fromKey(key: String?): ZoneType =
             entries.firstOrNull { it.firestoreKey.equals(key, ignoreCase = true) } ?: OTHER
@@ -33,6 +51,17 @@ enum class BreakerType(val firestoreKey: String, val shortLabel: String, val dis
     SUBPANEL("subpanel", "SUB", "Subpanel Feeder"),
     ;
 
+    @get:StringRes
+    val displayNameRes: Int
+        get() = when (this) {
+            STANDARD -> R.string.breaker_type_standard_name
+            GFCI -> R.string.breaker_type_gfci_name
+            AFCI -> R.string.breaker_type_afci_name
+            DUAL_FUNCTION -> R.string.breaker_type_dual_function_name
+            MAIN -> R.string.breaker_type_main_name
+            SUBPANEL -> R.string.breaker_type_subpanel_name
+        }
+
     companion object {
         fun fromKey(key: String?): BreakerType =
             entries.firstOrNull { it.firestoreKey.equals(key, ignoreCase = true) } ?: STANDARD
@@ -45,6 +74,14 @@ enum class BreakerStatus(val label: String) {
     OFF("OFF"),
     TRIPPED("TRIPPED"),
     ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() = when (this) {
+            ON -> R.string.breaker_status_on
+            OFF -> R.string.breaker_status_off
+            TRIPPED -> R.string.breaker_status_tripped
+        }
 
     fun nextCycle(): BreakerStatus = when (this) {
         ON -> OFF

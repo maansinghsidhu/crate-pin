@@ -48,9 +48,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.cratepin.R
 import io.appfactory.cratepin.domain.model.InventoryItem
 import io.appfactory.cratepin.domain.model.RoomZone
 import io.appfactory.cratepin.domain.model.StorageBin
@@ -208,7 +210,7 @@ private fun LazyListScope.searchResultsSection(state: CratePinUiState, viewModel
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    text = "No matching bins, items, or breakers for \"${state.searchQuery}\".",
+                    text = stringResource(R.string.vault_search_empty, state.searchQuery),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp),
@@ -263,11 +265,11 @@ private fun LazyListScope.binsBrowseSection(args: VaultBrowseArgs) {
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("No bins match this filter.", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.vault_no_bins_match), style = MaterialTheme.typography.titleSmall)
                     OutlinedButton(
                         onClick = args.onCreateBin,
                         modifier = Modifier.heightIn(min = 48.dp),
-                    ) { Text("+ Create Storage Bin") }
+                    ) { Text(stringResource(R.string.vault_create_storage_bin_cta)) }
                 }
             }
         }
@@ -288,12 +290,12 @@ private fun VaultSearchField(query: String, onQueryChange: (String) -> Unit) {
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
-        placeholder = { Text("Search bins, items, serials, or breakers...") },
-        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = "Search") },
+        placeholder = { Text(stringResource(R.string.vault_search_placeholder)) },
+        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.vault_cd_search)) },
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange("") }) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Clear search")
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.vault_cd_clear_search))
                 }
             }
         },
@@ -317,9 +319,9 @@ private fun VaultHeaderBanner(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                Text(text = "CratePin", style = MaterialTheme.typography.headlineMedium)
+                Text(text = stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    text = "Offline Home Inventory & Blueprint Vault",
+                    text = stringResource(R.string.vault_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
@@ -328,12 +330,12 @@ private fun VaultHeaderBanner(
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TactileSpecChip(
-                    text = "UNLIMITED FREE",
+                    text = stringResource(R.string.vault_badge_unlimited_free),
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 IconButton(onClick = onOpenSettings, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Rounded.Settings, contentDescription = "Settings")
+                    Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.vault_cd_settings))
                 }
             }
         }
@@ -346,17 +348,17 @@ private fun VaultHeaderBanner(
             Button(onClick = onNewBin, modifier = Modifier.heightIn(min = 48.dp)) {
                 Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("New Bin")
+                Text(stringResource(R.string.vault_action_new_bin))
             }
             OutlinedButton(onClick = onNewRoom, modifier = Modifier.heightIn(min = 48.dp)) {
                 Icon(Icons.Rounded.CreateNewFolder, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("New Room")
+                Text(stringResource(R.string.vault_action_new_room))
             }
             OutlinedButton(onClick = onQuickScan, modifier = Modifier.heightIn(min = 48.dp)) {
                 Icon(Icons.Rounded.QrCodeScanner, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Scan QR")
+                Text(stringResource(R.string.vault_action_scan_qr))
             }
         }
     }
@@ -376,11 +378,11 @@ private fun VaultTelemetryRibbon(state: CratePinUiState) {
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            MetricCell(label = "ROOMS", value = "${state.stats.totalRooms}")
-            MetricCell(label = "BINS", value = "${state.stats.totalBins}")
-            MetricCell(label = "ITEMS", value = "${state.stats.totalItems}")
+            MetricCell(label = stringResource(R.string.vault_metric_rooms), value = "${state.stats.totalRooms}")
+            MetricCell(label = stringResource(R.string.vault_metric_bins), value = "${state.stats.totalBins}")
+            MetricCell(label = stringResource(R.string.vault_metric_items), value = "${state.stats.totalItems}")
             MetricCell(
-                label = "INSURED",
+                label = stringResource(R.string.vault_metric_insured),
                 value = ValueFormatter.formatCurrencyCents(state.stats.totalInsuredValueCents),
                 modifier = Modifier.weight(1f, fill = false),
             )
@@ -432,24 +434,23 @@ private fun VaultEmptyBlueprintCard(onCreateFirstRoom: () -> Unit, onLoadDemoBlu
                     modifier = Modifier.size(30.dp),
                 )
                 Column {
-                    Text(text = "Start Your Home Blueprint", style = MaterialTheme.typography.titleLarge)
+                    Text(text = stringResource(R.string.vault_empty_title), style = MaterialTheme.typography.titleLarge)
                     Text(
-                        text = "Zero 100-item caps · 100% offline SQLite vault",
+                        text = stringResource(R.string.vault_empty_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
             Text(
-                text = "Map storage totes with interactive photo pins, attach DIY QR stickers, and document " +
-                    "every circuit breaker panel for emergencies or moving.",
+                text = stringResource(R.string.vault_empty_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Button(onClick = onCreateFirstRoom, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Create First Room & Storage Bin")
+                Text(stringResource(R.string.vault_empty_create_first))
             }
             OutlinedButton(
                 onClick = onLoadDemoBlueprint,
@@ -463,7 +464,7 @@ private fun VaultEmptyBlueprintCard(onCreateFirstRoom: () -> Unit, onLoadDemoBlu
                     modifier = Modifier.size(18.dp),
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Load Demo House (5 Bins + 200A Breaker Map)")
+                Text(stringResource(R.string.vault_empty_load_demo))
             }
         }
     }
@@ -487,7 +488,7 @@ private fun RoomAndFlagFilterBar(
             FilterChip(
                 selected = selectedRoomId == null,
                 onClick = { onSelectRoom(null) },
-                label = { Text("All Rooms") },
+                label = { Text(stringResource(R.string.vault_filter_all_rooms)) },
             )
             rooms.forEach { room ->
                 FilterChip(
@@ -507,7 +508,7 @@ private fun RoomAndFlagFilterBar(
                 FilterChip(
                     selected = selectedFlag == flag,
                     onClick = { onSelectFlag(flag) },
-                    label = { Text(flag.label) },
+                    label = { Text(stringResource(flag.labelRes)) },
                 )
             }
         }
@@ -544,7 +545,7 @@ private fun StorageBinCard(bin: StorageBin, room: RoomZone?, binItems: List<Inve
             )
             Text(
                 text = listOfNotNull(
-                    room?.name ?: ZoneType.OTHER.label,
+                    room?.name ?: stringResource(ZoneType.OTHER.labelRes),
                     bin.shelfPosition.takeIf { it.isNotBlank() },
                     bin.category.takeIf { it.isNotBlank() },
                 ).joinToString(" · "),
@@ -577,15 +578,15 @@ private fun BinCardTopRow(bin: StorageBin) {
         ) {
             if (bin.isFragile) {
                 TactileSpecChip(
-                    text = "FRAGILE",
+                    text = stringResource(R.string.vault_badge_fragile),
                     containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                     contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                 )
             }
-            if (bin.isSeasonal) TactileSpecChip(text = "SEASONAL")
+            if (bin.isSeasonal) TactileSpecChip(text = stringResource(R.string.vault_badge_seasonal))
             Icon(
                 imageVector = Icons.Rounded.QrCode2,
-                contentDescription = "QR sticker ready",
+                contentDescription = stringResource(R.string.vault_cd_qr_ready),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(18.dp),
             )
@@ -604,17 +605,17 @@ private fun BinCardFooterRow(itemCount: Int, hasPhoto: Boolean, pinnedCount: Int
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TactileSpecChip(text = "$itemCount items")
+            TactileSpecChip(text = stringResource(R.string.vault_bin_items_count, itemCount))
             if (hasPhoto) {
                 TactileSpecChip(
-                    text = "$pinnedCount pins",
+                    text = stringResource(R.string.vault_bin_pins_count, pinnedCount),
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             } else {
                 Icon(
                     imageVector = Icons.Rounded.PhotoCamera,
-                    contentDescription = "Add tote photo",
+                    contentDescription = stringResource(R.string.vault_cd_add_tote_photo),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp),
                 )
@@ -632,6 +633,27 @@ private fun BinCardFooterRow(itemCount: Int, hasPhoto: Boolean, pinnedCount: Int
 
 @Composable
 private fun SearchHitCard(hit: UnifiedSearchResult, onClick: () -> Unit) {
+    val localizedSubtitle =
+        when (hit) {
+            is UnifiedSearchResult.BinMatch ->
+                stringResource(R.string.vault_search_bin_subtitle, hit.roomName, hit.itemCount)
+            is UnifiedSearchResult.ItemMatch ->
+                listOfNotNull(
+                    hit.bin?.label,
+                    hit.roomName.takeIf { it.isNotBlank() },
+                    hit.item.modelNumber.takeIf { it.isNotBlank() }?.let {
+                        stringResource(R.string.vault_search_item_mod, it)
+                    },
+                ).joinToString(" · ")
+            is UnifiedSearchResult.BreakerMatch -> {
+                val base = stringResource(
+                    R.string.vault_search_breaker_subtitle,
+                    hit.breaker.panelName,
+                    hit.breaker.slotNumber,
+                )
+                if (hit.roomName.isNotBlank()) "$base · ${hit.roomName}" else base
+            }
+        }
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -650,9 +672,9 @@ private fun SearchHitCard(hit: UnifiedSearchResult, onClick: () -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = hit.title, style = MaterialTheme.typography.titleSmall)
-                if (hit.subtitle.isNotBlank()) {
+                if (localizedSubtitle.isNotBlank()) {
                     Text(
-                        text = hit.subtitle,
+                        text = localizedSubtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,

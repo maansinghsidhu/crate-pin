@@ -39,6 +39,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import io.appfactory.cratepin.CratePinApplication
 import io.appfactory.cratepin.MainActivity
+import io.appfactory.cratepin.R
 import io.appfactory.cratepin.data.repository.WidgetSnapshot
 import io.appfactory.cratepin.domain.model.BreakerStatus
 import io.appfactory.cratepin.domain.model.CircuitBreaker
@@ -115,21 +116,21 @@ private fun WidgetBody(context: Context, snapshot: WidgetSnapshot) {
             .padding(12.dp)
             .clickable(actionStartActivity(openVault)),
     ) {
-        WidgetHeaderRow(showScanButton = size.width >= 190.dp, openScan = openScan)
+        WidgetHeaderRow(context = context, showScanButton = size.width >= 190.dp, openScan = openScan)
         Spacer(GlanceModifier.height(6.dp))
-        WidgetMetricsRow(stats = snapshot.stats, openBreakers = openBreakers)
+        WidgetMetricsRow(context = context, stats = snapshot.stats, openBreakers = openBreakers)
         if (size.height >= 170.dp) {
             Spacer(GlanceModifier.height(8.dp))
-            WidgetSummaryList(snapshot = snapshot)
+            WidgetSummaryList(context = context, snapshot = snapshot)
         }
     }
 }
 
 @Composable
-private fun WidgetHeaderRow(showScanButton: Boolean, openScan: Intent) {
+private fun WidgetHeaderRow(context: Context, showScanButton: Boolean, openScan: Intent) {
     Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            text = "CratePin Vault",
+            text = context.getString(R.string.widget_header_title),
             style = TextStyle(color = GlanceTheme.colors.primary, fontWeight = FontWeight.Bold, fontSize = 13.sp),
             modifier = GlanceModifier.defaultWeight(),
         )
@@ -142,7 +143,7 @@ private fun WidgetHeaderRow(showScanButton: Boolean, openScan: Intent) {
                     .clickable(actionStartActivity(openScan)),
             ) {
                 Text(
-                    text = "Scan QR",
+                    text = context.getString(R.string.widget_scan_qr),
                     style = TextStyle(
                         color = GlanceTheme.colors.onSecondary,
                         fontWeight = FontWeight.Bold,
@@ -155,7 +156,7 @@ private fun WidgetHeaderRow(showScanButton: Boolean, openScan: Intent) {
 }
 
 @Composable
-private fun WidgetMetricsRow(stats: VaultSummaryStats, openBreakers: Intent) {
+private fun WidgetMetricsRow(context: Context, stats: VaultSummaryStats, openBreakers: Intent) {
     val tripped = stats.trippedBreakerCount
     val breakerColor = if (tripped > 0) GlanceTheme.colors.tertiary else GlanceTheme.colors.onSurface
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -163,14 +164,21 @@ private fun WidgetMetricsRow(stats: VaultSummaryStats, openBreakers: Intent) {
             text = "${stats.totalBins}",
             style = TextStyle(color = GlanceTheme.colors.primary, fontWeight = FontWeight.Bold, fontSize = 24.sp),
         )
-        Text(" bins", style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 12.sp))
+        Text(
+            text = context.getString(R.string.widget_bins_suffix),
+            style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 12.sp),
+        )
         Spacer(GlanceModifier.width(10.dp))
         Text(
             text = "${stats.totalBreakers}",
             style = TextStyle(color = breakerColor, fontWeight = FontWeight.Bold, fontSize = 24.sp),
         )
         Text(
-            text = if (tripped > 0) " brk ($tripped trip)" else " breakers",
+            text = if (tripped > 0) {
+                context.getString(R.string.widget_breakers_tripped_suffix, tripped)
+            } else {
+                context.getString(R.string.widget_breakers_suffix)
+            },
             style = TextStyle(color = breakerColor, fontSize = 12.sp),
             modifier = GlanceModifier.clickable(actionStartActivity(openBreakers)),
         )
@@ -178,7 +186,7 @@ private fun WidgetMetricsRow(stats: VaultSummaryStats, openBreakers: Intent) {
 }
 
 @Composable
-private fun WidgetSummaryList(snapshot: WidgetSnapshot) {
+private fun WidgetSummaryList(context: Context, snapshot: WidgetSnapshot) {
     val sortedBreakers =
         snapshot.breakers
             .sortedWith(
@@ -187,10 +195,11 @@ private fun WidgetSummaryList(snapshot: WidgetSnapshot) {
             )
             .take(3)
     val pinnedBins = snapshot.bins.sortedByDescending { it.isPinnedToWidget }.take(4)
+    val trippedTag = context.getString(R.string.widget_breaker_tripped_tag)
     val rows =
         buildList {
             sortedBreakers.forEach { br ->
-                val tag = if (br.status == BreakerStatus.TRIPPED) "[TRIPPED]" else "${br.amperage}A"
+                val tag = if (br.status == BreakerStatus.TRIPPED) trippedTag else "${br.amperage}A"
                 add("$tag #${br.slotNumber} ${br.label}")
             }
             pinnedBins.forEach { bin -> add("${bin.codeTag} · ${bin.label}") }
@@ -198,7 +207,7 @@ private fun WidgetSummaryList(snapshot: WidgetSnapshot) {
 
     if (rows.isEmpty()) {
         Text(
-            text = "Tap to add your first storage bin or breaker map.",
+            text = context.getString(R.string.widget_empty_hint),
             style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 12.sp),
         )
     } else {

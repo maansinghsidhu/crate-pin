@@ -54,9 +54,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import io.appfactory.cratepin.R
 import io.appfactory.cratepin.domain.model.StorageBin
 import io.appfactory.cratepin.domain.vision.NameplateExtraction
 import io.appfactory.cratepin.domain.vision.VisionTagSuggestion
@@ -145,9 +147,8 @@ private fun ScanMainBody(
         if (state.scanMode.isPro && state.appTier != AppTier.PRO) {
             item {
                 ProUpgradePreviewCard(
-                    title = "${state.scanMode.label} is a CratePin PRO Feature",
-                    description = "Snap an open tote or appliance nameplate to extract item tags, brands, " +
-                        "model numbers, and serials completely offline on-device.",
+                    title = stringResource(R.string.scan_pro_gate_title, stringResource(state.scanMode.labelRes)),
+                    description = stringResource(R.string.scan_pro_gate_desc),
                     onUnlockProPreview = { viewModel.setAppTier(AppTier.PRO) },
                     onComparePlans = viewModel::openSubscription,
                 )
@@ -248,6 +249,7 @@ private fun LazyListScope.scanModeBody(args: ScanBodyArgs) {
         }
         ScanStudioMode.NAMEPLATE_OCR -> {
             item {
+                val context = LocalContext.current
                 ApplianceNameplateOcrSection(
                     state = state,
                     manualSample = manualInput,
@@ -256,7 +258,13 @@ private fun LazyListScope.scanModeBody(args: ScanBodyArgs) {
                     onSelectBin = args.onSelectBin,
                     onRunSample = viewModel::runTextAnalysisSample,
                     onSaveExtractedItem = { ext ->
-                        saveExtractedNameplateItem(ext, selectedBinId, viewModel)
+                        val note =
+                            if (ext.electricalRating.isNotBlank()) {
+                                context.getString(R.string.scan_nameplate_electrical_note, ext.electricalRating)
+                            } else {
+                                ""
+                            }
+                        saveExtractedNameplateItem(ext, selectedBinId, note, viewModel)
                     },
                 )
             }
@@ -264,7 +272,12 @@ private fun LazyListScope.scanModeBody(args: ScanBodyArgs) {
     }
 }
 
-private fun saveExtractedNameplateItem(ext: NameplateExtraction, targetBinId: String, viewModel: CratePinViewModel) {
+private fun saveExtractedNameplateItem(
+    ext: NameplateExtraction,
+    targetBinId: String,
+    electricalNote: String,
+    viewModel: CratePinViewModel,
+) {
     if (targetBinId.isBlank()) return
     viewModel.saveItem(
         existingItem = null,
@@ -273,7 +286,7 @@ private fun saveExtractedNameplateItem(ext: NameplateExtraction, targetBinId: St
             binId = targetBinId,
             name = ext.suggestedItemName,
             category = ext.suggestedCategory,
-            notes = if (ext.electricalRating.isNotBlank()) "Electrical: ${ext.electricalRating}" else "",
+            notes = electricalNote,
         ),
         meta =
         ItemHardwareMeta(
@@ -295,14 +308,16 @@ private fun ScanScreenHeader(appTier: AppTier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text("QR & AI Inspection Lab", style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.scan_title), style = MaterialTheme.typography.headlineMedium)
             Text(
-                text = "Offline QR stickers, Bin Vision Tagger & Nameplate OCR",
+                text = stringResource(R.string.scan_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        TactileSpecChip(text = appTier.name)
+        TactileSpecChip(
+            text = stringResource(if (appTier == AppTier.PRO) R.string.tier_pro else R.string.tier_free),
+        )
     }
 }
 
@@ -310,7 +325,8 @@ private fun ScanScreenHeader(appTier: AppTier) {
 private fun ScanModeSelector(activeMode: ScanStudioMode, onSelectMode: (ScanStudioMode) -> Unit) {
     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
         ScanStudioMode.entries.forEachIndexed { idx, mode ->
-            val labelText = if (mode.isPro) "${mode.label} (PRO)" else mode.label
+            val modeLabel = stringResource(mode.labelRes)
+            val labelText = if (mode.isPro) stringResource(R.string.scan_mode_pro_suffix, modeLabel) else modeLabel
             SegmentedButton(
                 selected = activeMode == mode,
                 onClick = { onSelectMode(mode) },
@@ -333,7 +349,7 @@ private fun ScanStatusBanner(bannerText: String, engineName: String) {
             Text(bannerText, style = MaterialTheme.typography.titleSmall)
             if (engineName.isNotBlank()) {
                 Text(
-                    text = "Engine: $engineName",
+                    text = stringResource(R.string.scan_engine_label, engineName),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -386,7 +402,7 @@ private fun ScannerViewportCard(
                     ) {
                         Icon(
                             imageVector = if (torchEnabled) Icons.Rounded.FlashlightOn else Icons.Rounded.FlashlightOff,
-                            contentDescription = "Toggle flashlight",
+                            contentDescription = stringResource(R.string.scan_cd_toggle_flashlight),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     }
@@ -398,7 +414,7 @@ private fun ScannerViewportCard(
                     ) {
                         Icon(Icons.Rounded.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Capture & Analyze Frame")
+                        Text(stringResource(R.string.scan_capture_analyze))
                     }
                 }
             } else {
@@ -407,7 +423,7 @@ private fun ScannerViewportCard(
             OutlinedButton(onClick = onPickPhoto, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Inspect Existing Photo from Gallery")
+                Text(stringResource(R.string.scan_inspect_gallery))
             }
         }
     }
@@ -429,16 +445,14 @@ private fun CameraFallbackBanner(cameraUnavailable: Boolean, onRequestCamera: ()
             modifier = Modifier.size(30.dp),
         )
         Text(
-            text = if (cameraUnavailable) {
-                "No live camera detected on this device"
-            } else {
-                "Enable Camera for Live QR & OCR Scanning"
-            },
+            text = stringResource(
+                if (cameraUnavailable) R.string.scan_camera_unavailable else R.string.scan_camera_enable,
+            ),
             style = MaterialTheme.typography.titleSmall,
         )
         if (!cameraUnavailable) {
             Button(onClick = onRequestCamera, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("Grant Camera Access")
+                Text(stringResource(R.string.scan_grant_camera))
             }
         }
     }
@@ -463,11 +477,11 @@ private fun QrStickerScannerControls(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Scan or Enter DIY Sticker Payload", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.scan_qr_card_title), style = MaterialTheme.typography.titleSmall)
             OutlinedTextField(
                 value = manualInput,
                 onValueChange = onManualChange,
-                label = { Text("QR / Barcode Value (e.g. DIY-BOX-42)") },
+                label = { Text(stringResource(R.string.scan_qr_input_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -479,10 +493,12 @@ private fun QrStickerScannerControls(
                 ) {
                     Icon(Icons.Rounded.QrCodeScanner, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Resolve Sticker")
+                    Text(stringResource(R.string.scan_qr_resolve))
                 }
                 if (state.scanState.detectedQrPayload != null) {
-                    OutlinedButton(onClick = onClear, modifier = Modifier.heightIn(min = 48.dp)) { Text("Reset") }
+                    OutlinedButton(onClick = onClear, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.action_reset))
+                    }
                 }
             }
             val matchedBinId = state.scanState.matchedBinId
@@ -492,19 +508,22 @@ private fun QrStickerScannerControls(
                     onClick = { onOpenMatchedBin(matchedBinId) },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
-                    Text("Open Matched Bin")
+                    Text(stringResource(R.string.scan_qr_open_matched))
                 }
             } else if (scannedRaw != null) {
                 if (state.bins.isEmpty()) {
                     EmptyBinsHintCaption()
                 } else {
-                    Text("Bind '$scannedRaw' to Bin:", style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        text = stringResource(R.string.scan_qr_bind_label, scannedRaw),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
                     BinTargetChips(bins = state.bins, selectedId = selectedBindBinId, onSelect = onSelectBindBin)
                     Button(
                         onClick = { onBindSticker(scannedRaw) },
                         enabled = selectedBindBinId.isNotBlank(),
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    ) { Text("Bind DIY Sticker to Selected Bin") }
+                    ) { Text(stringResource(R.string.scan_qr_bind_button)) }
                 }
             }
         }
@@ -528,11 +547,11 @@ private fun AiBinVisionResultSection(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("On-Device Bin Vision & Label Tagger", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.scan_vision_title), style = MaterialTheme.typography.titleSmall)
             OutlinedTextField(
                 value = manualSample,
                 onValueChange = onSampleChange,
-                label = { Text("Paste tote label text or pick a photo above") },
+                label = { Text(stringResource(R.string.scan_vision_input_label)) },
                 modifier = Modifier.fillMaxWidth(),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -543,12 +562,12 @@ private fun AiBinVisionResultSection(
                         onRunSample(sample)
                     },
                     modifier = Modifier.heightIn(min = 48.dp),
-                ) { Text("Test Demo Tote") }
+                ) { Text(stringResource(R.string.scan_vision_test_demo)) }
                 Button(
                     onClick = { onRunSample(manualSample) },
                     enabled = manualSample.isNotBlank(),
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) { Text("Analyze Tags") }
+                ) { Text(stringResource(R.string.scan_vision_analyze)) }
             }
             state.scanState.binVisionAnalysis?.let { analysis ->
                 VisionAnalysisChipsAndSave(
@@ -579,7 +598,12 @@ private fun VisionAnalysisChipsAndSave(
     }
     suggestions.forEach { sug ->
         Text(
-            text = "• ${sug.label} (${sug.category}) · ${(sug.confidence * 100).toInt()}% conf",
+            text = stringResource(
+                R.string.scan_vision_suggestion_row,
+                sug.label,
+                sug.category,
+                (sug.confidence * 100).toInt(),
+            ),
             style = MaterialTheme.typography.bodySmall,
         )
     }
@@ -591,7 +615,7 @@ private fun VisionAnalysisChipsAndSave(
             onClick = { onAddAllToBin(suggestions) },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         ) {
-            Text("Add ${suggestions.size} Suggested Item(s) to Bin")
+            Text(stringResource(R.string.scan_vision_add_all, suggestions.size))
         }
     }
 }
@@ -613,11 +637,11 @@ private fun ApplianceNameplateOcrSection(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Appliance Serial & Model OCR", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.scan_nameplate_title), style = MaterialTheme.typography.titleSmall)
             OutlinedTextField(
                 value = manualSample,
                 onValueChange = onSampleChange,
-                label = { Text("OCR / Nameplate Text") },
+                label = { Text(stringResource(R.string.scan_nameplate_input_label)) },
                 modifier = Modifier.fillMaxWidth(),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -628,12 +652,12 @@ private fun ApplianceNameplateOcrSection(
                         onRunSample(sample)
                     },
                     modifier = Modifier.heightIn(min = 48.dp),
-                ) { Text("Test Nameplate") }
+                ) { Text(stringResource(R.string.scan_nameplate_test)) }
                 Button(
                     onClick = { onRunSample(manualSample) },
                     enabled = manualSample.isNotBlank(),
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) { Text("Extract Fields") }
+                ) { Text(stringResource(R.string.scan_nameplate_extract)) }
             }
             state.scanState.nameplateExtraction?.takeIf { it.confidence > 0f }?.let { ext ->
                 ExtractedNameplatePreviewBox(ext = ext)
@@ -644,7 +668,7 @@ private fun ApplianceNameplateOcrSection(
                     Button(
                         onClick = { onSaveExtractedItem(ext) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    ) { Text("Save Extracted Appliance to Bin") }
+                    ) { Text(stringResource(R.string.scan_nameplate_save)) }
                 }
             }
         }
@@ -654,7 +678,7 @@ private fun ApplianceNameplateOcrSection(
 @Composable
 private fun EmptyBinsHintCaption() {
     Text(
-        text = "Create a bin in Vault first to attach stickers or items.",
+        text = stringResource(R.string.scan_empty_bins_hint),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -668,11 +692,23 @@ private fun ExtractedNameplatePreviewBox(ext: NameplateExtraction) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Brand: ${ext.brand.ifBlank { "—" }}", style = MaterialTheme.typography.bodyMedium)
-            Text("Model: ${ext.modelNumber.ifBlank { "—" }}", style = MaterialTheme.typography.labelLarge)
-            Text("Serial: ${ext.serialNumber.ifBlank { "—" }}", style = MaterialTheme.typography.labelLarge)
+            Text(
+                text = stringResource(R.string.scan_nameplate_brand, ext.brand.ifBlank { "—" }),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                text = stringResource(R.string.scan_nameplate_model, ext.modelNumber.ifBlank { "—" }),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Text(
+                text = stringResource(R.string.scan_nameplate_serial, ext.serialNumber.ifBlank { "—" }),
+                style = MaterialTheme.typography.labelLarge,
+            )
             if (ext.electricalRating.isNotBlank()) {
-                Text("Rating: ${ext.electricalRating}", style = MaterialTheme.typography.bodySmall)
+                Text(
+                    text = stringResource(R.string.scan_nameplate_rating, ext.electricalRating),
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
         }
     }
@@ -713,11 +749,15 @@ fun ProUpgradePreviewCard(
             }
             Text(description, style = MaterialTheme.typography.bodyMedium)
             Button(onClick = onUnlockProPreview, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text("Unlock CratePin Pro", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.scan_pro_unlock_cta), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (onComparePlans != null) {
                 OutlinedButton(onClick = onComparePlans, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                    Text("Compare Free vs Pro", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.scan_pro_compare_cta),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }

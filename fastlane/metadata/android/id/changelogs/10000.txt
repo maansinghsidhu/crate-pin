@@ -1,0 +1,1 @@
+Rilis perdana CratePin di Play Store dan F-Droid: inventaris rumah offline tanpa batas barang, pin foto interaktif, pelacak kotak QR, peta panel pemutus sirkuit, cadangan lokal terenkripsi, penandaan AI di perangkat, PDF label QR Avery/Termal, dan sinkronisasi Play Cloud terisolasi.

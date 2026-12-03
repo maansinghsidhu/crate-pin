@@ -1,12 +1,23 @@
 package io.appfactory.cratepin.platform
 
 import android.app.Activity
+import androidx.annotation.StringRes
+import io.appfactory.cratepin.R
 import kotlinx.coroutines.flow.StateFlow
 
 enum class AuthMethod(val label: String) {
     GOOGLE("Google"),
     EMAIL_PASSWORD("Email & Password"),
     LOCAL("Local Profile"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() = when (this) {
+            GOOGLE -> R.string.auth_method_google
+            EMAIL_PASSWORD -> R.string.auth_method_email_password
+            LOCAL -> R.string.auth_method_local
+        }
 }
 
 sealed interface AccountState {

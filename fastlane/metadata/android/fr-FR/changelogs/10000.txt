@@ -1,0 +1,1 @@
+Sortie initiale sur Play Store et F-Droid de CaissePin : inventaire maison hors ligne, épinglage photo interactif, suivi de bacs par QR et carte de tableau électrique sans limite d'objets, sauvegardes locales chiffrées, étiquetage IA optionnel, PDF d'étiquettes Avery/Thermiques et synchro Cloud Play isolée.

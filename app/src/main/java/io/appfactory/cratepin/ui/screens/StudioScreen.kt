@@ -37,9 +37,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.cratepin.R
 import io.appfactory.cratepin.platform.AccountState
 import io.appfactory.cratepin.platform.AppTier
 import io.appfactory.cratepin.platform.CratePinShareHelper
@@ -74,12 +76,13 @@ fun StudioScreen(state: CratePinUiState, viewModel: CratePinViewModel, modifier:
                 passphrase = backupPassphrase,
                 onPassphraseChange = { backupPassphrase = it },
                 onExportBackup = {
+                    val chooserTitle = context.getString(R.string.studio_backup_chooser)
                     viewModel.exportEncryptedBackup(backupPassphrase) { zipFile ->
                         CratePinShareHelper.shareFile(
                             context,
                             zipFile,
                             "application/zip",
-                            "Export CratePin Encrypted Vault",
+                            chooserTitle,
                         )
                     }
                 },
@@ -107,13 +110,13 @@ private fun StudioHeader(onOpenSettings: () -> Unit) {
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
             Text(
-                text = "Labels, Reports & Vault Studio",
+                text = stringResource(R.string.studio_title),
                 style = MaterialTheme.typography.headlineMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "PDF label sheets, insurance packets, encrypted ZIP backups & settings",
+                text = stringResource(R.string.studio_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
@@ -121,7 +124,7 @@ private fun StudioHeader(onOpenSettings: () -> Unit) {
             )
         }
         IconButton(onClick = onOpenSettings, modifier = Modifier.size(48.dp)) {
-            Icon(Icons.Rounded.Settings, contentDescription = "Settings")
+            Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.vault_cd_settings))
         }
     }
 }
@@ -164,36 +167,39 @@ private fun EncryptedBackupCard(
                 ) {
                     Icon(Icons.Rounded.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Text(
-                        text = "Encrypted Local ZIP / JSON Backup",
+                        text = stringResource(R.string.studio_backup_title),
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                TactileSpecChip(text = "FREE")
+                TactileSpecChip(text = stringResource(R.string.tier_free))
             }
             Text(
-                text = "Enter a passphrase for AES-256-GCM encryption (PBKDF2-HMAC-SHA256) with embedded photos, " +
-                    "or leave blank for plain JSON inside ZIP.",
+                text = stringResource(R.string.studio_backup_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedTextField(
                 value = passphrase,
                 onValueChange = onPassphraseChange,
-                label = { Text("Backup Passphrase (Optional)") },
+                label = { Text(stringResource(R.string.studio_backup_passphrase_label)) },
                 visualTransformation = PasswordVisualTransformation(),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(onClick = onExportBackup, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text("Export Backup", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.studio_backup_export),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 OutlinedButton(onClick = onRestoreBackup, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Icon(Icons.Rounded.Restore, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Restore", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.action_restore), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -211,11 +217,11 @@ private fun StudioSettingsHubCard(
         when (val acct = state.accountState) {
             AccountState.SignedOut ->
                 if (state.supportsCloudAccounts) {
-                    "Offline Mode · Optional Cloud Sync available"
+                    stringResource(R.string.studio_hub_offline_cloud)
                 } else {
-                    "100% Offline (FOSS)"
+                    stringResource(R.string.studio_hub_offline_foss)
                 }
-            is AccountState.SignedIn -> "Signed in as ${acct.displayName}"
+            is AccountState.SignedIn -> stringResource(R.string.studio_hub_signed_in, acct.displayName)
         }
     Surface(
         shape = MaterialTheme.shapes.medium,
@@ -224,26 +230,7 @@ private fun StudioSettingsHubCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.weight(1f).padding(end = 8.dp),
-                ) {
-                    Icon(Icons.Rounded.Settings, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Text(
-                        text = "Settings, Plan & Account",
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                EmbossedLabelTapeBadge(codeText = if (state.appTier == AppTier.PRO) "PRO" else "FREE")
-            }
+            StudioHubHeaderRow(appTier = state.appTier)
             Text(
                 text = "$accountLabel · ${DistributionInfo.CHANNEL}",
                 style = MaterialTheme.typography.bodySmall,
@@ -253,12 +240,20 @@ private fun StudioSettingsHubCard(
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(onClick = onOpenSettings, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text("Open Settings", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.studio_hub_open_settings),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 OutlinedButton(onClick = onOpenSubscription, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Icon(Icons.Rounded.WorkspacePremium, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("CratePin Pro", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.studio_hub_cratepin_pro),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
             if (state.supportsCloudAccounts && state.accountState is AccountState.SignedOut) {
@@ -266,10 +261,39 @@ private fun StudioSettingsHubCard(
                     onClick = onOpenAuth,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
-                    Text("Sign In / Create Cloud Account", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.studio_hub_sign_in_cloud),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun StudioHubHeaderRow(appTier: AppTier) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.weight(1f).padding(end = 8.dp),
+        ) {
+            Icon(Icons.Rounded.Settings, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Text(
+                text = stringResource(R.string.studio_hub_title),
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        val tierRes = if (appTier == AppTier.PRO) R.string.tier_pro else R.string.tier_free
+        EmbossedLabelTapeBadge(codeText = stringResource(tierRes))
     }
 }
 
@@ -284,12 +308,10 @@ private fun NativeSuperpowersInfoCard() {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Rounded.Widgets, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Text("Android Home Widget & Shortcuts", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.studio_superpowers_title), style = MaterialTheme.typography.titleSmall)
             }
             Text(
-                text = "• Add 'Quick Box & Breaker Lookup' Glance widget to your home screen for tripped circuit " +
-                    "alerts & 1-tap QR scanning.\n" +
-                    "• Long-press the CratePin app icon for 'Scan Bin QR', 'Breaker Map', and 'New Bin' shortcuts.",
+                text = stringResource(R.string.studio_superpowers_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

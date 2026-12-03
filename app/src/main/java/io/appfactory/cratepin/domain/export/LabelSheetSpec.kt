@@ -1,5 +1,8 @@
 package io.appfactory.cratepin.domain.export
 
+import androidx.annotation.StringRes
+import io.appfactory.cratepin.R
+
 data class SheetGrid(val columns: Int, val rows: Int)
 
 data class SheetPageFrame(val widthPt: Int, val heightPt: Int, val marginLeftPt: Float, val marginTopPt: Float)
@@ -59,6 +62,24 @@ enum class LabelSheetTemplate(
     val horizontalGapPt: Float get() = cell.horizontalGapPt
     val verticalGapPt: Float get() = cell.verticalGapPt
     val labelsPerPage: Int get() = columns * rows
+
+    @get:StringRes
+    val displayNameRes: Int
+        get() = when (this) {
+            AVERY_5160 -> R.string.template_avery_5160_name
+            AVERY_5163 -> R.string.template_avery_5163_name
+            AVERY_5164 -> R.string.template_avery_5164_name
+            THERMAL_4X6 -> R.string.template_thermal_4x6_name
+        }
+
+    @get:StringRes
+    val subtitleRes: Int
+        get() = when (this) {
+            AVERY_5160 -> R.string.template_avery_5160_subtitle
+            AVERY_5163 -> R.string.template_avery_5163_subtitle
+            AVERY_5164 -> R.string.template_avery_5164_subtitle
+            THERMAL_4X6 -> R.string.template_thermal_4x6_subtitle
+        }
 }
 
 data class LabelSlotPlacement(

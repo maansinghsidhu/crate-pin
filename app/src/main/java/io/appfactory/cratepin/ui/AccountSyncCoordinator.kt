@@ -2,6 +2,7 @@ package io.appfactory.cratepin.ui
 
 import android.app.Activity
 import android.content.Context
+import io.appfactory.cratepin.R
 import io.appfactory.cratepin.data.preferences.UserPreferencesRepository
 import io.appfactory.cratepin.platform.AccountAuthRepository
 import io.appfactory.cratepin.platform.AccountState
@@ -62,7 +63,8 @@ internal class AccountSyncCoordinator(
         return if (reauthResult.isFailure) {
             DeleteAccountResult.RequiresRecentLogin(
                 authMethod = method,
-                message = reauthResult.exceptionOrNull()?.message ?: "Could not verify sign-in.",
+                message = reauthResult.exceptionOrNull()?.message
+                    ?: appContext.getString(R.string.msg_err_verify_signin),
             )
         } else {
             executeDeleteAccount()

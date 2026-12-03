@@ -1,0 +1,27 @@
+CaissePin est une application d'inventaire domestique hors ligne, sans abonnement ni plafond d'objets. Suivez vos bacs de rangement par QR code, placez des repères directement sur vos photos et cartographiez votre tableau électrique en quelques secondes.
+
+Que vous rangiez une cave, prépariez des cartons de déménagement ou documentiez vos biens pour l'assurance habitation, CaissePin garde tout le plan de votre maison sur votre appareil — sans limite de 100 articles ni compte cloud imposé.
+
+GRATUIT POUR TOUJOURS — COFFRE CENTRAL ILLIMITÉ
+• Pièces, Bacs, Objets et Tableaux Illimités : Répertoriez chaque bac du sous-sol, étagère du garage, malle du grenier et tableau secondaire sans restriction.
+• Épinglage Photo Interactif : Photographiez un bac ouvert, un panneau d'outils ou un coffret électrique, zoomez et déposez des repères numérotés déplaçables sur les objets ou disjoncteurs.
+• Carte du Tableau Électrique : Créez un schéma à deux colonnes avec numéros d'emplacements, ampérage (15A/20A/50A), tension, types différentiels GFCI/AFCI/240V, pièces associées et état ON/OFF/DÉCLENCHÉ.
+• Scanner et Générateur QR Hors Ligne : Générez des QR codes pour vos bacs et disjoncteurs avec ZXing, ou scannez et associez n'importe quelle étiquette maison ou code-barres.
+• Sauvegarde ZIP Chiffrée Locale : Exportez et restaurez tout votre coffre — photos incluses — dans une archive ZIP chiffrée AES-256-GCM (PBKDF2-HMAC-SHA256) ou JSON/ZIP simple.
+
+BOÎTE À OUTILS PRO — IA EMBARQUÉE ET EXPORTS PDF
+• Étiquetage Visuel IA et OCR de Plaques Signalétiques : Visez un bac ouvert pour suggérer automatiquement des étiquettes et catégories, ou scannez les plaques d'appareils pour extraire marque, modèle, numéro de série et puissance hors ligne.
+• Concepteur PDF de Planches QR : Exportez des planches imprimables Avery 5160 (30/page), Avery 5163 (10/page), Avery 5164 (6/page) et thermique 4×6 avec décalage des cases déjà utilisées et résumé du contenu.
+• Inventaire de Déménagement et Dossier PDF d'Assurance : Générez un rapport multipage avec totaux par catégorie, valeurs de remplacement, annuaire électrique et index photo.
+
+ATOUTS NATIFS ANDROID
+• Widget Glance d'Accueil : Compteurs de bacs/disjoncteurs, circuits critiques et scan QR en un geste.
+• Raccourcis d'Icône : Appui long pour ouvrir Scanner QR, Carte Disjoncteurs ou Nouveau Bac.
+• Réception par Partage : Partagez une photo depuis votre galerie vers CaissePin pour annoter ou lancer l'OCR.
+• Esthétique Plan d'Architecte : Mode clair Vélin, mode sombre Bleu Marine, codes à chasse fixe et couleurs dynamiques Material You en option.
+
+VIE PRIVÉE ET CODE SOURCE OUVERT
+• Zéro publicité, zéro analytique, zéro traceur et aucune inscription obligatoire.
+• 100 % Hors Ligne d'Abord : Inventaire, QR, OCR, PDF et sauvegardes chiffrées fonctionnent en mode avion.
+• Open Source Vérifiable (Apache-2.0) : La version FOSS retire totalement INTERNET et ACCESS_NETWORK_STATE et utilise Tesseract 5 + ZXing.
+• Synchro Cloud Optionnelle (Google Play) : Connexion Google et sauvegarde de métadonnées isolée par locataire strictement optionnelles dans Studio.

@@ -38,6 +38,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -166,11 +167,12 @@ private object NoOpHapticFeedback : HapticFeedback {
 private fun CratePinBottomNav(activeTab: CratePinTab, onSelectTab: (CratePinTab) -> Unit) {
     NavigationBar {
         CratePinTab.entries.forEach { tab ->
+            val label = stringResource(tab.labelRes)
             NavigationBarItem(
                 selected = activeTab == tab,
                 onClick = { onSelectTab(tab) },
-                icon = { Icon(imageVector = tabIcon(tab), contentDescription = tab.label) },
-                label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                icon = { Icon(imageVector = tabIcon(tab), contentDescription = label) },
+                label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }
@@ -180,11 +182,12 @@ private fun CratePinBottomNav(activeTab: CratePinTab, onSelectTab: (CratePinTab)
 private fun CratePinSideRail(activeTab: CratePinTab, onSelectTab: (CratePinTab) -> Unit) {
     NavigationRail {
         CratePinTab.entries.forEach { tab ->
+            val label = stringResource(tab.labelRes)
             NavigationRailItem(
                 selected = activeTab == tab,
                 onClick = { onSelectTab(tab) },
-                icon = { Icon(imageVector = tabIcon(tab), contentDescription = tab.label) },
-                label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                icon = { Icon(imageVector = tabIcon(tab), contentDescription = label) },
+                label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }

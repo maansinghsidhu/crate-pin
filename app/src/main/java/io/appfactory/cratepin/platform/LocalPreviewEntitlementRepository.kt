@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.IOException
 
 private val Context.entitlementDataStore by preferencesDataStore(name = "entitlements")
@@ -47,8 +48,10 @@ class LocalPreviewEntitlementRepository(
     }
 
     override suspend fun setPreviewTier(tier: AppTier) {
-        dataStore.edit { prefs ->
-            prefs[tierKey] = tier.name
+        withContext(Dispatchers.IO) {
+            dataStore.edit { prefs ->
+                prefs[tierKey] = tier.name
+            }
         }
         applyTier(tier)
     }

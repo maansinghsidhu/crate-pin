@@ -1,0 +1,27 @@
+CaixaPin é um aplicativo de inventário residencial offline, sem assinatura obrigatória e sem limite de itens. Organize caixas organizadoras com códigos QR, fixe itens e disjuntores diretamente em fotos e mapeie seu quadro de distribuição em segundos.
+
+Seja para organizar o porão, preparar caixas de mudança ou documentar bens para o seguro residencial, o CaixaPin mantém toda a planta da sua casa no seu dispositivo — sem limite de 100 itens e sem conta na nuvem forçada.
+
+GRÁTIS PARA SEMPRE — COFRE PRINCIPAL ILIMITADO
+• Cômodos, Caixas, Itens e Quadros Ilimitados: Catalogue cada caixa, prateleira da garagem, baú do sótão e subpainel elétrico sem barreiras ou limites.
+• Pinos Interativos em Fotos: Tire foto de uma caixa aberta, painel de ferramentas ou quadro elétrico, dê zoom com pinça e arraste pinos numerados sobre itens ou disjuntores.
+• Mapeador de Quadro Elétrico: Monte um diagrama em duas colunas com número da posição, amperagem (15A/20A/50A), tensão, tipos GFCI/AFCI/240V, cômodos vinculados e status LIGADO/DESLIGADO/DESARMADO.
+• Leitor e Gerador QR Offline: Gere códigos QR para caixas e disjuntores com ZXing ou leia e vincule qualquer adesivo caseiro ou código de barras.
+• Backup Local ZIP Criptografado: Exporte e restaure todo o cofre — com fotos — em arquivo ZIP protegido com AES-256-GCM (PBKDF2-HMAC-SHA256) ou JSON/ZIP simples.
+
+KIT PRO — IA NO DISPOSITIVO E PDFS DE IMPRESSÃO
+• Marcador Visual IA e OCR de Placas: Aponte a câmera para uma caixa aberta para sugerir etiquetas e categorias, ou escaneie placas de eletrodomésticos e ferramentas para extrair marca, modelo, número de série e potência totalmente offline.
+• Designer PDF de Folhas de Etiquetas QR: Exporte PDFs para Avery 5160 (30/folha), Avery 5163 (10/folha), Avery 5164 (6/folha) e etiquetas térmicas 4×6 com deslocamento inicial de células e resumo do conteúdo.
+• Lista de Mudança e Dossiê PDF para Seguro: Gere um PDF multipáginas com totais por categoria, valores de reposição, diretório do quadro elétrico e índice de fotos.
+
+RECURSOS NATIVOS ANDROID
+• Widget Glance na Tela Inicial: Contagem de caixas, alertas de disjuntores críticos e leitura de QR em 1 toque.
+• Atalhos do App: Pressione e segure o ícone para ir direto a Ler QR, Mapa de Disjuntores ou Nova Caixa.
+• Recebimento via Compartilhar: Compartilhe qualquer foto da galeria direto no CaixaPin para marcar itens ou ler placas via OCR.
+• Design de Planta Técnica: Modo claro Papel Vegetal, modo escuro Azul Planta, códigos monoespaçados e cores dinâmicas Material You opcionais.
+
+PRIVACIDADE E CÓDIGO ABERTO
+• Zero anúncios, zero análises, zero rastreadores e sem cadastro obrigatório.
+• 100% Offline-First: Inventário, QR, OCR, PDF e backups criptografados funcionam no modo avião.
+• Código Aberto Verificável (Apache-2.0): A versão FOSS remove totalmente INTERNET e ACCESS_NETWORK_STATE, usando Tesseract 5 e ZXing.
+• Sincronização em Nuvem Opcional (Google Play): Login opcional com Google e backup de metadados isolado por locatário na aba Estúdio.

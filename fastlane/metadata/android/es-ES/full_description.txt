@@ -1,0 +1,27 @@
+CajaPin es una aplicación de inventario del hogar sin conexión, sin suscripciones obligatorias y sin límite de artículos. Registra cajas de almacenamiento con códigos QR, fija artículos e interruptores directamente sobre fotos y documenta tu cuadro eléctrico en segundos.
+
+Ya sea para organizar el sótano, preparar cajas de mudanza o documentar objetos de valor para el seguro del hogar, CajaPin guarda todo el plano de tu vivienda en tu dispositivo, sin límite de 100 artículos ni cuentas obligatorias.
+
+GRATIS PARA SIEMPRE — BÓVEDA PRINCIPAL ILIMITADA
+• Habitaciones, Cajas, Artículos y Cuadros Ilimitados: Cataloga cada caja del sótano, estante del garaje, baúl del ático y subpanel eléctrico sin muros de pago ni topes.
+• Pines Interactivos sobre Fotos: Haz una foto a una caja abierta, tablero de herramientas o cuadro eléctrico, haz zoom con los dedos y coloca pines numerados arrastrables sobre cada objeto o interruptor.
+• Mapa del Cuadro de Disyuntores: Construye un esquema de doble columna con números de ranura, amperaje (15A/20A/50A), voltaje, etiquetas GFCI/AFCI/240V, estancias vinculadas y estado ON/OFF/DISPARADO.
+• Escáner y Generador QR sin Conexión: Crea códigos QR escaneables para cajas y disyuntores con ZXing, o escanea y vincula cualquier etiqueta casera o código de barras comercial.
+• Copia de Seguridad ZIP Cifrada: Exporta y restaura toda tu bóveda —incluidas las fotos— en un archivo ZIP protegido con AES-256-GCM (PBKDF2-HMAC-SHA256) o JSON/ZIP sin cifrar.
+
+KIT PRO — IA EN EL DISPOSITIVO Y EXPORTACIÓN PDF
+• Etiquetador Visual IA y OCR de Placas: Apunta la cámara a una caja abierta para sugerir etiquetas y categorías, o escanea placas de electrodomésticos y herramientas para extraer marca, modelo, número de serie y potencia sin conexión.
+• Diseñador PDF de Hojas de Etiquetas QR: Exporta PDF imprimibles para Avery 5160 (30/hoja), Avery 5163 (10/hoja), Avery 5164 (6/hoja) y etiquetas térmicas 4×6 con desplazamiento inicial de celdas y resumen de contenido.
+• Manifiesto de Mudanza y PDF de Valoración para Seguros: Genera un dossier PDF multipágina con totales por categoría, costes de reposición, directorio del cuadro eléctrico e índice fotográfico.
+
+FUNCIONES NATIVAS DE ANDROID
+• Widget Glance de Pantalla de Inicio: Consulta al instante cajas, disyuntores críticos y escanea códigos QR en un toque.
+• Accesos Directos de App: Mantén pulsado el icono para ir directo a Escanear QR, Mapa Eléctrico o Nueva Caja.
+• Receptor de Compartir: Comparte cualquier foto desde tu galería directamente a CajaPin para añadir pines o ejecutar OCR.
+• Diseño de Plano Técnico: Modo claro Papel Vitela, modo oscuro Azul Plano, códigos monoespaciados y color dinámico Material You opcional.
+
+PRIVACIDAD Y CÓDIGO ABIERTO
+• Cero anuncios, cero analíticas, cero rastreadores y sin registro obligatorio.
+• 100% Offline-First: Inventario, QR, OCR, PDF y copias cifradas funcionan en modo avión.
+• Código Abierto Verificable (Apache-2.0): La edición FOSS elimina por completo INTERNET y ACCESS_NETWORK_STATE usando Tesseract 5 y ZXing.
+• Sincronización en la Nube Opcional (Google Play): Inicio de sesión opcional con Google y copia de metadatos aislada por inquilino en la pestaña Estudio.

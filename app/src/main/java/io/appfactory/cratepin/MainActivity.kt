@@ -1,5 +1,6 @@
 package io.appfactory.cratepin
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
@@ -16,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.appfactory.cratepin.data.preferences.ThemePreference
 import io.appfactory.cratepin.data.preferences.UserPreferences
+import io.appfactory.cratepin.platform.AppLocaleManager
 import io.appfactory.cratepin.ui.AppRoot
 import io.appfactory.cratepin.ui.theme.AppFactoryTheme
 
@@ -23,6 +25,10 @@ class MainActivity : ComponentActivity() {
     private var launchAction by mutableStateOf<String?>(null)
     private var sharedPhotoUri by mutableStateOf<Uri?>(null)
     private var preferencesState by mutableStateOf(UserPreferences())
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocaleManager.wrapContext(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

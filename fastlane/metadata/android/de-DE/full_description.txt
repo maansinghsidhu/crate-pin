@@ -1,0 +1,27 @@
+KistePin ist eine Offline-Hausinventar-App ohne Abo-Zwang und ohne Artikellimit. Verwalte Aufbewahrungsboxen per QR-Code, pinne Gegenstände und Schalter direkt auf Fotos und dokumentiere deinen Sicherungskasten in Sekunden.
+
+Ob Kelleraufräumen, Umzugskisten-Checkliste oder Wertsachen-Nachweis für die Hausratversicherung: KistePin hält deinen gesamten Haus-Bauplan lokal auf deinem Gerät — ohne 100-Artikel-Grenze und ohne Konto-Zwang.
+
+FÜR IMMER KOSTENLOS — UNBEGRENZTER TRESOR
+• Unbegrenzte Räume, Boxen, Artikel & Verteiler: Erfasse jede Kellerkiste, jedes Garagenregal, jede Dachbodenbox und jeden Unterverteiler ohne Paywall.
+• Interaktives Foto-Pinning: Fotografiere offene Boxen, Werkzeugwände oder den Sicherungskasten, zoome hinein und setze verschiebbare, nummerierte Pins direkt auf Gegenstände oder Schalter.
+• Sicherungskasten-Planer: Erstelle ein zweispaltiges Schaltbild mit Platznummern, Stromstärke (15A/20A/50A), Spannung, FI/AFDD/240V-Typen, zugeordneten Räumen und EIN/AUS/AUSGELÖST-Status.
+• Offline-QR-Scanner & -Generator: Erstelle scanbare Box- & Sicherungs-QR-Codes mit ZXing oder scanne und verknüpfe beliebige DIY-Aufkleber und Barcodes.
+• Verschlüsseltes lokales ZIP-Backup: Exportiere und wiederherstelle deinen gesamten Tresor inkl. Fotos als AES-256-GCM-geschütztes ZIP-Archiv (PBKDF2-HMAC-SHA256) oder als einfaches JSON/ZIP.
+
+PRO-TOOLKIT — 100 % ON-DEVICE-KI & PDF-EXPORTE
+• On-Device-KI-Boxen-Tagger & Typenschild-OCR: Richte die Kamera auf eine offene Box für automatische Artikelvorschläge oder scanne Geräteschilder für Marke, Modell, Seriennummer und Leistungsdaten komplett offline.
+• Druckfertige QR-Etikettenbogen als PDF: Exportiere Avery 5160 (30er), Avery 5163 (10er), Avery 5164 (6er) und 4×6-Thermorollen-PDFs mit Startfeld-Versatz und Inhaltsübersicht.
+• Umzugsliste & Versicherungs-PDF-Dossier: Erstelle mehrseitige PDF-Berichte mit Kategoriesummen, Wiederbeschaffungswerten, Sicherungsplan und Fotoindex.
+
+NATIVE ANDROID-FUNKTIONEN
+• Glance-Startbildschirm-Widget: Box- & Sicherungszähler, kritische Stromkreise und 1-Tap-QR-Scan auf einen Blick.
+• App-Verknüpfungen: App-Symbol gedrückt halten für QR-Scan, Sicherungsplan oder Neue Box.
+• Teilen-Empfänger: Teile jedes Foto aus deiner Galerie direkt in KistePin zum Pinnen oder für OCR.
+• Technisches Blueprint-Design: Heller Pergament-Modus, dunkler Blueprint-Marine-Modus, Festbreiten-Codes und optionales Material You.
+
+DATENSCHUTZ & OPEN-SOURCE-VERSPRECHEN
+• Keine Werbung, keine Analysen, keine Tracker und keine Registrierungspflicht.
+• 100 % Offline-First: Inventar, QR-Scan, OCR, PDF-Export und verschlüsselte Backups funktionieren auch im Flugmodus.
+• Verifizierbar Open Source (Apache-2.0): Die FOSS-Version entfernt INTERNET und ACCESS_NETWORK_STATE vollständig und nutzt Tesseract 5 + ZXing.
+• Optionaler Cloud-Sync (nur Google Play): Optionale Google-Anmeldung und mandantengetrenntes Metadaten-Backup im Studio-Tab.

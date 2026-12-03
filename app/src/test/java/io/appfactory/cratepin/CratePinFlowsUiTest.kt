@@ -239,7 +239,10 @@ class CratePinFlowsUiTest {
 
         composeRule.scrollToText("Navy")
         composeRule.onNodeWithText("Navy").performClick()
-        composeRule.waitUntil(timeoutMillis = 10_000L) { latestTheme == ThemePreference.DARK }
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            composeRule.onAllNodesWithText("Navy").fetchSemanticsNodes()
+            latestTheme == ThemePreference.DARK
+        }
         assertEquals(ThemePreference.DARK, latestTheme)
         assertEquals(
             ThemePreference.DARK,

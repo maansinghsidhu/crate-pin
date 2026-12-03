@@ -1,0 +1,1 @@
+Erste Play Store- und F-Droid-Veröffentlichung von KistePin: Offline-Hausinventar, interaktives Foto-Pinning, QR-Boxen-Tracker und Sicherungskasten-Planer ohne Artikellimit, verschlüsselte lokale Backups, optionales KI-Tagging, Avery-/Thermo-QR-PDFs und isolierter Play Cloud Sync.

@@ -1,0 +1,27 @@
+CratePin adalah aplikasi inventaris rumah offline tanpa langganan dan tanpa batas jumlah barang. Lacak kotak penyimpanan dengan kode QR, sematkan barang dan sakelar langsung di foto, dan petakan panel pemutus sirkuit Anda dalam hitungan detik.
+
+Baik saat menata ruang bawah tanah, menyiapkan daftar kotak pindahan, atau mendokumentasikan barang berharga untuk asuransi rumah, CratePin menyimpan seluruh cetak biru rumah Anda di perangkat — tanpa batas 100 barang dan tanpa akun cloud wajib.
+
+GRATIS SELAMANYA — BRANKAS INTI TANPA BATAS
+• Ruangan, Kotak, Barang & Panel Tanpa Batas: Katalogkan setiap kotak penyimpanan, rak garasi, peti loteng, dan subpanel listrik tanpa paywall atau batas jumlah.
+• Pin Foto Interaktif: Foto kotak terbuka, papan perkakas, atau kotak sekring, cubit untuk memperbesar, lalu letakkan pin bernomor yang dapat diseret langsung ke barang atau sakelar.
+• Pemeta Panel Pemutus Sirkuit: Buat diagram dua kolom dengan nomor slot, ampere (15A/20A/50A), tegangan, jenis GFCI/AFCI/240V, ruangan terhubung, dan status ON/OFF/TRIP.
+• Pemindai & Pembuat QR Offline: Buat kode QR untuk kotak dan sekring dengan ZXing, atau pindai dan tautkan stiker buatan sendiri maupun kode batang ritel.
+• Cadangan ZIP Lokal Terenkripsi: Ekspor dan pulihkan seluruh brankas — termasuk foto — dalam arsip ZIP berpelindung kata sandi AES-256-GCM (PBKDF2-HMAC-SHA256) atau JSON/ZIP biasa.
+
+TOOLKIT PRO — AI DI PERANGKAT & EKSPOR PDF
+• Penanda Visi AI & OCR Pelat Nama: Arahkan kamera ke kotak terbuka untuk saran tag otomatis, atau pindai pelat nama peralatan dan perkakas untuk mengekstrak merek, model, nomor seri, dan daya listrik secara offline.
+• Desainer PDF Lembar Stiker QR: Ekspor PDF cetak untuk Avery 5160 (30-up), Avery 5163 (10-up), Avery 5164 (6-up), dan label termal 4×6 dengan lewati slot terpakai agar kertas sisa tidak terbuang.
+• Daftar Pindahan & PDF Nilai Penggantian Asuransi: Buat berkas PDF multi-halaman berisi total kategori, biaya penggantian, direktori panel listrik, dan indeks foto.
+
+KEUNGGULAN ANDROID NATIF
+• Widget Layar Utama Glance: Jumlah kotak & sekring, sirkuit penting, dan pindai QR 1 ketuk.
+• Pintasan Aplikasi: Tekan lama ikon aplikasi untuk langsung membuka Pindai QR Kotak, Peta Sekring, atau Kotak Baru.
+• Penerima Menu Bagikan: Bagikan foto apa saja dari galeri langsung ke CratePin untuk menyematkan barang atau OCR.
+• Desain Cetak Biru Arsitektural: Mode terang Vellum, mode gelap Navy, kode monospace, dan warna dinamis Material You opsional.
+
+JANJI PRIVASI & SUMBER TERBUKA
+• Nol iklan, nol analitik, nol pelacak pihak ketiga, dan tanpa pendaftaran wajib.
+• 100% Offline-First: Inventaris, QR, OCR, PDF, dan cadangan terenkripsi bekerja dalam mode pesawat.
+• Sumber Terbuka Terverifikasi (Apache-2.0): Varian FOSS menghapus izin INTERNET dan ACCESS_NETWORK_STATE sepenuhnya dengan Tesseract 5 + ZXing.
+• Sinkronisasi Cloud Opsional (khusus Google Play): Login Google dan cadangan metadata terisolasi per penyewa bersifat opsional di tab Studio.

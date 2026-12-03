@@ -12,9 +12,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-internal class FakeAccountAuthRepository(
-    private val callLog: MutableList<String> = mutableListOf(),
-) : AccountAuthRepository {
+internal class FakeAccountAuthRepository(private val callLog: MutableList<String> = mutableListOf()) :
+    AccountAuthRepository {
     private val _accountState = MutableStateFlow<AccountState>(AccountState.SignedOut)
     override val accountState: StateFlow<AccountState> = _accountState.asStateFlow()
     override val isFirebaseConfigured: Boolean = true
@@ -95,12 +94,14 @@ internal class FakeAccountAuthRepository(
 
     override suspend fun reauthenticateWithEmail(password: String): Result<Unit> {
         callLog.add("auth:reauthEmail")
-        reauthError?.let { return Result.failure(IllegalStateException(it)) }
-        if (password.isBlank()) {
-            return Result.failure(IllegalArgumentException("Enter your password to verify."))
+        return when {
+            reauthError != null -> Result.failure(IllegalStateException(reauthError))
+            password.isBlank() -> Result.failure(IllegalArgumentException("Enter your password to verify."))
+            else -> {
+                requireRecentLoginBeforeDelete = false
+                Result.success(Unit)
+            }
         }
-        requireRecentLoginBeforeDelete = false
-        return Result.success(Unit)
     }
 
     override suspend fun signOut() {
@@ -111,30 +112,35 @@ internal class FakeAccountAuthRepository(
     override suspend fun deleteAccount(
         onBeforeDeleteAuthUser: suspend (uid: String) -> Result<Unit>,
     ): DeleteAccountResult {
-        val current = _accountState.value as? AccountState.SignedIn ?: return DeleteAccountResult.Deleted
-        if (requireRecentLoginBeforeDelete) {
-            callLog.add("auth:deleteRequiresReauth:${current.uid}")
-            return DeleteAccountResult.RequiresRecentLogin(
-                authMethod = current.authMethod,
-                message = "Please verify your ${current.authMethod.label} sign-in before deleting your account.",
-            )
-        }
-        val cloudCleanup = onBeforeDeleteAuthUser(current.uid)
-        if (cloudCleanup.isFailure) {
-            return DeleteAccountResult.Failure(
-                cloudCleanup.exceptionOrNull()?.message ?: "Cloud cleanup failed.",
-            )
-        }
-        callLog.add("auth:deleteUser:${current.uid}")
-        deletedAuthUids.add(current.uid)
-        _accountState.value = AccountState.SignedOut
-        return DeleteAccountResult.Deleted
+        val current = _accountState.value as? AccountState.SignedIn
+        val outcome: DeleteAccountResult =
+            if (current == null) {
+                DeleteAccountResult.Deleted
+            } else if (requireRecentLoginBeforeDelete) {
+                callLog.add("auth:deleteRequiresReauth:${current.uid}")
+                DeleteAccountResult.RequiresRecentLogin(
+                    authMethod = current.authMethod,
+                    message = "Please verify your ${current.authMethod.label} sign-in before deleting your account.",
+                )
+            } else {
+                val cloudCleanup = onBeforeDeleteAuthUser(current.uid)
+                if (cloudCleanup.isFailure) {
+                    DeleteAccountResult.Failure(
+                        cloudCleanup.exceptionOrNull()?.message ?: "Cloud cleanup failed.",
+                    )
+                } else {
+                    callLog.add("auth:deleteUser:${current.uid}")
+                    deletedAuthUids.add(current.uid)
+                    _accountState.value = AccountState.SignedOut
+                    DeleteAccountResult.Deleted
+                }
+            }
+        return outcome
     }
 }
 
-internal class FakeCloudSyncRepository(
-    private val callLog: MutableList<String> = mutableListOf(),
-) : CloudSyncRepository {
+internal class FakeCloudSyncRepository(private val callLog: MutableList<String> = mutableListOf()) :
+    CloudSyncRepository {
     override val isCloudSyncSupported: Boolean = true
     val deletedUids: MutableList<String> = mutableListOf()
     var deleteCloudError: String? = null

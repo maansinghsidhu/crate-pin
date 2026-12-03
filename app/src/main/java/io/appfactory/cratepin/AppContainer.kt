@@ -14,6 +14,8 @@ import io.appfactory.cratepin.platform.LocalPreviewEntitlementRepository
 import io.appfactory.cratepin.platform.VisionEngine
 import java.io.File
 
+// Optional dependency overrides are exposed with defaults for isolated Robolectric & JVM tests.
+@Suppress("LongParameterList")
 class AppContainer(
     context: Context,
     prefsDataStore: DataStore<Preferences>? = null,

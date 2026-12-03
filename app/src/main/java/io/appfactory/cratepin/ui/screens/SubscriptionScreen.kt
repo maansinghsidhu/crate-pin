@@ -17,9 +17,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Button
@@ -38,9 +38,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.cratepin.R
 import io.appfactory.cratepin.platform.AppTier
 import io.appfactory.cratepin.platform.CratePinShareHelper
 import io.appfactory.cratepin.platform.DistributionInfo
@@ -102,15 +104,15 @@ fun SubscriptionScreen(state: CratePinUiState, viewModel: CratePinViewModel, mod
 
     if (showPrivacy) {
         LegalSectionDialog(
-            title = "CratePin Privacy Policy",
-            sections = CratePinLegalCopy.PRIVACY_POLICY_SECTIONS,
+            title = stringResource(R.string.legal_privacy_dialog_title),
+            sections = CratePinLegalCopy.privacyPolicySections(),
             onDismiss = { showPrivacy = false },
         )
     }
     if (showTerms) {
         LegalSectionDialog(
-            title = "CratePin Terms of Service",
-            sections = CratePinLegalCopy.TERMS_OF_SERVICE_SECTIONS,
+            title = stringResource(R.string.legal_terms_dialog_title),
+            sections = CratePinLegalCopy.termsOfServiceSections(),
             onDismiss = { showTerms = false },
         )
     }
@@ -124,17 +126,17 @@ private fun SubscriptionTopBar(onBack: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.action_back))
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "CratePin Plan & Pro Toolkit",
+                text = stringResource(R.string.sub_title),
                 style = MaterialTheme.typography.titleLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "Unlimited core vault forever · Optional Pro toolkit",
+                text = stringResource(R.string.sub_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -174,21 +176,19 @@ private fun CurrentPlanStatusCard(appTier: AppTier) {
                         tint = if (isPro) extended.circuitEmerald else MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        text = if (isPro) "CratePin Pro Active" else "CratePin Free Plan",
+                        text = stringResource(
+                            if (isPro) R.string.sub_status_pro_title else R.string.sub_status_free_title,
+                        ),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
                 }
-                EmbossedLabelTapeBadge(codeText = if (isPro) "PRO" else "FREE")
+                EmbossedLabelTapeBadge(
+                    codeText = stringResource(if (isPro) R.string.tier_pro else R.string.tier_free),
+                )
             }
             Text(
-                text = if (isPro) {
-                    "All on-device AI tagging, Nameplate Serial OCR, multi-up Avery/Thermal PDFs, " +
-                        "and Insurance Valuation Packets are unlocked."
-                } else {
-                    "You have unlimited rooms, bins, items, photo pins, breaker maps, QR codes, and " +
-                        "AES-256 backups. Upgrade anytime for on-device AI & PDF exports."
-                },
+                text = stringResource(if (isPro) R.string.sub_status_pro_desc else R.string.sub_status_free_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -200,17 +200,17 @@ private fun CurrentPlanStatusCard(appTier: AppTier) {
 private fun TierComparisonCard() {
     val extended = LocalCratePinColors.current
     val freeFeatures = listOf(
-        "Unlimited rooms, bins, items & panels",
-        "Interactive 1x–4x photo pinning canvas",
-        "Dual-column electrical breaker schematic",
-        "Offline QR label generator & scanner",
-        "AES-256-GCM encrypted ZIP backups",
+        stringResource(R.string.sub_free_feat_1),
+        stringResource(R.string.sub_free_feat_2),
+        stringResource(R.string.sub_free_feat_3),
+        stringResource(R.string.sub_free_feat_4),
+        stringResource(R.string.sub_free_feat_5),
     )
     val proFeatures = listOf(
-        "On-device AI Bin Vision Tagger",
-        "Appliance & Tool Nameplate Serial OCR",
-        "Avery (5160/5163/5164) & 4x6 Thermal QR PDFs",
-        "Home Insurance Replacement-Value PDF Dossier",
+        stringResource(R.string.sub_pro_feat_1),
+        stringResource(R.string.sub_pro_feat_2),
+        stringResource(R.string.sub_pro_feat_3),
+        stringResource(R.string.sub_pro_feat_4),
     )
     Surface(
         shape = MaterialTheme.shapes.medium,
@@ -219,9 +219,9 @@ private fun TierComparisonCard() {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Free vs. CratePin Pro", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.sub_compare_title), style = MaterialTheme.typography.titleMedium)
             Text(
-                text = "FREE FOREVER",
+                text = stringResource(R.string.sub_free_forever),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -230,7 +230,7 @@ private fun TierComparisonCard() {
             }
             Spacer(modifier = Modifier.size(2.dp))
             Text(
-                text = "PRO TOOLKIT (ON-DEVICE AI & PRINT PDF)",
+                text = stringResource(R.string.sub_pro_toolkit_header),
                 style = MaterialTheme.typography.labelMedium,
                 color = extended.circuitEmerald,
             )
@@ -252,7 +252,7 @@ private fun FeatureRow(text: String, tint: androidx.compose.ui.graphics.Color) {
 @Composable
 private fun PricingPreviewSection(selectedCycle: BillingPlanCycle, onSelectCycle: (BillingPlanCycle) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Choose Your Plan", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.sub_choose_plan), style = MaterialTheme.typography.titleMedium)
         BillingPlanCycle.entries.forEach { cycle ->
             val selected = cycle == selectedCycle
             Surface(
@@ -284,11 +284,15 @@ private fun PricingPreviewSection(selectedCycle: BillingPlanCycle, onSelectCycle
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Text(cycle.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                            cycle.badge?.let { TactileSpecChip(text = it) }
+                            Text(
+                                stringResource(cycle.titleRes),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            cycle.badgeRes?.let { TactileSpecChip(text = stringResource(it)) }
                         }
                         Text(
-                            text = cycle.periodNote,
+                            text = stringResource(cycle.periodNoteRes),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -328,8 +332,9 @@ private fun SubscriptionActionsCard(
                     onClick = onUpgrade,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
+                    val cycleTitle = stringResource(selectedCycle.titleRes)
                     Text(
-                        text = "Activate Pro (${selectedCycle.title} · ${selectedCycle.price})",
+                        text = stringResource(R.string.sub_activate_pro, cycleTitle, selectedCycle.price),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -339,7 +344,11 @@ private fun SubscriptionActionsCard(
                     onClick = onSwitchToFree,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
-                    Text("Switch Back to Free Plan", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.sub_switch_free),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -349,16 +358,20 @@ private fun SubscriptionActionsCard(
                 ) {
                     Icon(Icons.Rounded.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Restore", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.action_restore), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (!DistributionInfo.IS_FOSS) {
                     OutlinedButton(
                         onClick = onManagePlaySub,
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     ) {
-                        Icon(Icons.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(
+                            Icons.AutoMirrored.Rounded.OpenInNew,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Manage", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(stringResource(R.string.sub_manage), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -366,8 +379,8 @@ private fun SubscriptionActionsCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
-                TextButton(onClick = onOpenTerms) { Text("Terms of Service") }
-                TextButton(onClick = onOpenPrivacy) { Text("Privacy Policy") }
+                TextButton(onClick = onOpenTerms) { Text(stringResource(R.string.settings_terms_of_service)) }
+                TextButton(onClick = onOpenPrivacy) { Text(stringResource(R.string.settings_privacy_policy)) }
             }
         }
     }

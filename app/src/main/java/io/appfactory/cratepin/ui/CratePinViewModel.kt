@@ -14,6 +14,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import io.appfactory.cratepin.AppContainer
 import io.appfactory.cratepin.BuildConfig
 import io.appfactory.cratepin.MainActivity
+import io.appfactory.cratepin.R
 import io.appfactory.cratepin.data.preferences.ThemePreference
 import io.appfactory.cratepin.data.sample.SampleHomeBlueprint
 import io.appfactory.cratepin.domain.backup.EncryptedVaultCodec
@@ -32,7 +33,6 @@ import io.appfactory.cratepin.domain.vision.BinVisionTagger
 import io.appfactory.cratepin.domain.vision.VisionTagSuggestion
 import io.appfactory.cratepin.platform.AccountState
 import io.appfactory.cratepin.platform.AppTier
-import io.appfactory.cratepin.platform.AuthMethod
 import io.appfactory.cratepin.platform.CloudSyncSnapshotRequest
 import io.appfactory.cratepin.platform.CratePinShareHelper
 import io.appfactory.cratepin.platform.DeleteAccountResult
@@ -310,10 +310,10 @@ class CratePinViewModel(
 
     fun loadDemoBlueprint() {
         viewModelScope.launch(Dispatchers.IO) {
-            runGuarded(errorFallback = "Failed to load demo blueprint.") {
+            runGuarded(errorFallback = appContext.getString(R.string.msg_err_load_demo)) {
                 SampleHomeBlueprint.seedInto(repository, container.photosDir)
                 refreshWidgetSafe()
-                showSnackbar("Loaded Demo Home Blueprint (4 rooms, 5 bins, 200A panel).")
+                showSnackbar(appContext.getString(R.string.msg_demo_loaded))
             }
         }
     }
@@ -336,7 +336,7 @@ class CratePinViewModel(
             )
         viewModelScope.launch(Dispatchers.IO) {
             repository.upsertRoom(room)
-            showSnackbar("Added room '${room.name}'.")
+            showSnackbar(appContext.getString(R.string.msg_room_added, room.name))
         }
     }
 
@@ -344,7 +344,7 @@ class CratePinViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             repository.deleteRoom(roomId)
             refreshWidgetSafe()
-            showSnackbar("Room removed.")
+            showSnackbar(appContext.getString(R.string.msg_room_removed))
         }
     }
 
@@ -379,7 +379,7 @@ class CratePinViewModel(
             repository.upsertBin(bin)
             refreshWidgetSafe()
             updatePersistedControl { it.copy(activeBinId = bin.id) }
-            showSnackbar("Saved bin '${bin.label}' (${bin.codeTag}).")
+            showSnackbar(appContext.getString(R.string.msg_bin_saved, bin.label, bin.codeTag))
         }
     }
 
@@ -387,11 +387,15 @@ class CratePinViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val bitmap = ImageBitmapUtils.decodeOrientedBitmapFromUri(appContext, uri)
             if (bitmap == null) {
-                showSnackbar("Could not read selected image.")
+                showSnackbar(appContext.getString(R.string.msg_err_read_image))
                 return@launch
             }
             try {
-                saveAndAttachBinPhoto(bin.id, bitmap, "Updated photo for '${bin.label}'.")
+                saveAndAttachBinPhoto(
+                    bin.id,
+                    bitmap,
+                    appContext.getString(R.string.msg_bin_photo_updated, bin.label),
+                )
             } finally {
                 if (!bitmap.isRecycled) bitmap.recycle()
             }
@@ -400,12 +404,16 @@ class CratePinViewModel(
 
     fun attachBinPhotoBitmap(bin: StorageBin, bitmap: Bitmap) {
         viewModelScope.launch(Dispatchers.IO) {
-            saveAndAttachBinPhoto(bin.id, bitmap, "Saved photo for '${bin.label}'.")
+            saveAndAttachBinPhoto(
+                bin.id,
+                bitmap,
+                appContext.getString(R.string.msg_bin_photo_saved, bin.label),
+            )
         }
     }
 
     private suspend fun saveAndAttachBinPhoto(binId: String, bitmap: Bitmap, successMessage: String) {
-        runGuarded(errorFallback = "Could not save bin photo.") {
+        runGuarded(errorFallback = appContext.getString(R.string.msg_err_save_bin_photo)) {
             val fileName = "bin_${binId}_${System.currentTimeMillis()}.jpg"
             val savedPath = ImageBitmapUtils.saveBitmapToPhotosDir(container.photosDir, fileName, bitmap)
                 ?: return@runGuarded
@@ -427,7 +435,7 @@ class CratePinViewModel(
                 if (it.activeBinId == binId) it.copy(activeBinId = null) else it
             }
             refreshWidgetSafe()
-            showSnackbar("Deleted storage bin.")
+            showSnackbar(appContext.getString(R.string.msg_bin_deleted))
         }
     }
 
@@ -438,11 +446,11 @@ class CratePinViewModel(
                 it.copy(
                     scanState = it.scanState.copy(
                         matchedBinId = binId,
-                        statusBanner = "Bound QR sticker to bin.",
+                        statusBanner = appContext.getString(R.string.msg_qr_bound_banner),
                     ),
                 )
             }
-            showSnackbar("QR sticker linked to bin.")
+            showSnackbar(appContext.getString(R.string.msg_qr_linked_snackbar))
         }
     }
 
@@ -475,7 +483,7 @@ class CratePinViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             repository.upsertItem(item)
             refreshWidgetSafe()
-            showSnackbar("Saved '${item.name}'.")
+            showSnackbar(appContext.getString(R.string.msg_item_saved, item.name))
         }
     }
 
@@ -489,7 +497,7 @@ class CratePinViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             repository.deleteItem(itemId)
             refreshWidgetSafe()
-            showSnackbar("Item deleted.")
+            showSnackbar(appContext.getString(R.string.msg_item_deleted))
         }
     }
 
@@ -511,7 +519,7 @@ class CratePinViewModel(
             repository.upsertPanel(panel)
             updatePersistedControl { it.copy(activePanelId = panel.id) }
             refreshWidgetSafe()
-            showSnackbar("Added panel '${panel.name}'.")
+            showSnackbar(appContext.getString(R.string.msg_panel_added, panel.name))
         }
     }
 
@@ -519,11 +527,11 @@ class CratePinViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val bitmap = ImageBitmapUtils.decodeOrientedBitmapFromUri(appContext, uri)
             if (bitmap == null) {
-                showSnackbar("Could not load panel photo.")
+                showSnackbar(appContext.getString(R.string.msg_err_load_panel_photo))
                 return@launch
             }
             try {
-                runGuarded(errorFallback = "Could not save panel photo.") {
+                runGuarded(errorFallback = appContext.getString(R.string.msg_err_save_panel_photo)) {
                     val fileName = "panel_${panel.id}_${System.currentTimeMillis()}.jpg"
                     val path = ImageBitmapUtils.saveBitmapToPhotosDir(container.photosDir, fileName, bitmap)
                         ?: return@runGuarded
@@ -534,7 +542,7 @@ class CratePinViewModel(
                     }
                     repository.upsertPanel(latest.copy(photoPath = path, updatedAtMs = System.currentTimeMillis()))
                     deleteReplacedPhotoIfOwned(latest.photoPath, path)
-                    showSnackbar("Updated photo for '${latest.name}'.")
+                    showSnackbar(appContext.getString(R.string.msg_panel_photo_updated, latest.name))
                 }
             } finally {
                 if (!bitmap.isRecycled) bitmap.recycle()
@@ -574,7 +582,7 @@ class CratePinViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             repository.upsertBreaker(breaker)
             refreshWidgetSafe()
-            showSnackbar("Saved breaker #${breaker.slotNumber} (${breaker.label}).")
+            showSnackbar(appContext.getString(R.string.msg_breaker_saved, breaker.slotNumber, breaker.label))
         }
     }
 
@@ -595,7 +603,7 @@ class CratePinViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             repository.deleteBreaker(breakerId)
             refreshWidgetSafe()
-            showSnackbar("Removed circuit breaker.")
+            showSnackbar(appContext.getString(R.string.msg_breaker_removed))
         }
     }
 
@@ -634,9 +642,11 @@ class CratePinViewModel(
                     matchedBreakerId = matchedBreakerId,
                     statusBanner =
                     when {
-                        matchedBin != null -> "Matched ${matchedBin.codeTag} · ${matchedBin.label}"
-                        matchedBreakerId != null -> "Matched circuit breaker $matchedBreakerId"
-                        else -> "Unbound QR sticker detected — bind to any bin or create a new one!"
+                        matchedBin != null ->
+                            appContext.getString(R.string.msg_qr_matched_bin, matchedBin.codeTag, matchedBin.label)
+                        matchedBreakerId != null ->
+                            appContext.getString(R.string.msg_qr_matched_breaker, matchedBreakerId)
+                        else -> appContext.getString(R.string.msg_qr_unbound)
                     },
                 ),
             )
@@ -649,7 +659,7 @@ class CratePinViewModel(
             val bitmap = ImageBitmapUtils.decodeOrientedBitmapFromUri(appContext, uri)
             if (bitmap == null) {
                 localControl.update { it.copy(scanState = it.scanState.copy(isScanning = false)) }
-                showSnackbar("Could not decode image.")
+                showSnackbar(appContext.getString(R.string.msg_err_decode_image))
                 return@launch
             }
             try {
@@ -670,7 +680,7 @@ class CratePinViewModel(
         withContext(Dispatchers.IO) {
             localControl.update { it.copy(scanState = it.scanState.copy(isScanning = true)) }
             runGuarded(
-                errorFallback = "Failed to analyze image.",
+                errorFallback = appContext.getString(R.string.msg_err_analyze_image),
                 onError = { msg ->
                     localControl.update {
                         it.copy(scanState = it.scanState.copy(statusBanner = msg))
@@ -703,7 +713,7 @@ class CratePinViewModel(
                         it.copy(
                             scanState = it.scanState.copy(
                                 lastEngineName = output.engineName,
-                                statusBanner = "No QR code found in image. Try closer framing.",
+                                statusBanner = appContext.getString(R.string.msg_qr_not_found),
                             ),
                         )
                     }
@@ -726,9 +736,9 @@ class CratePinViewModel(
                 val nameplate = ApplianceNameplateParser.parse(output.rawText)
                 val banner =
                     if (nameplate.confidence > 0f) {
-                        "Extracted ${nameplate.suggestedItemName}"
+                        appContext.getString(R.string.msg_nameplate_extracted, nameplate.suggestedItemName)
                     } else {
-                        "No nameplate text detected — paste or test text below."
+                        appContext.getString(R.string.msg_nameplate_none)
                     }
                 localControl.update {
                     it.copy(
@@ -754,7 +764,10 @@ class CratePinViewModel(
                         lastEngineName = container.visionEngine.engineDisplayName,
                         rawOcrText = sampleOcrText,
                         nameplateExtraction = nameplate,
-                        statusBanner = "Parsed ${nameplate.suggestedItemName}",
+                        statusBanner = appContext.getString(
+                            R.string.msg_nameplate_parsed,
+                            nameplate.suggestedItemName,
+                        ),
                     ),
                 )
             }
@@ -798,7 +811,7 @@ class CratePinViewModel(
             }
             refreshWidgetSafe()
             updatePersistedControl { it.copy(activeTab = CratePinTab.VAULT, activeBinId = binId) }
-            showSnackbar("Added ${suggestions.size} AI-tagged item(s) to bin.")
+            showSnackbar(appContext.getString(R.string.msg_vision_added_items, suggestions.size))
         }
     }
 
@@ -811,11 +824,13 @@ class CratePinViewModel(
         val snap = uiState.value
         val roomName = snap.rooms.firstOrNull { it.id == bin.roomId }?.name.orEmpty()
         val items = snap.items.filter { it.binId == bin.id }
-        val summary = items.joinToString(", ") { "${it.quantity}x ${it.name}" }.ifBlank { "Empty storage bin" }
+        val summary = items
+            .joinToString(", ") { "${it.quantity}x ${it.name}" }
+            .ifBlank { appContext.getString(R.string.msg_empty_storage_bin) }
         viewModelScope.launch(Dispatchers.IO) {
             var bmp: Bitmap? = null
             runGuarded(
-                errorFallback = "Failed to generate QR sticker.",
+                errorFallback = appContext.getString(R.string.msg_err_qr_sticker),
                 onFinally = { if (bmp != null && bmp?.isRecycled == false) bmp?.recycle() },
             ) {
                 val rendered = QrBitmapGenerator.renderStickerCardBitmap(bin, roomName, summary)
@@ -878,10 +893,10 @@ class CratePinViewModel(
                 snap.bins.filter { it.id in snap.studioState.selectedLabelBinIds }
             }
         if (targetBins.isEmpty()) {
-            showSnackbar("Add at least one bin to print labels.")
+            showSnackbar(appContext.getString(R.string.msg_err_no_bins_labels))
             return
         }
-        launchStudioBusyTask("Failed to generate label sheet PDF.") {
+        launchStudioBusyTask(appContext.getString(R.string.msg_err_label_pdf)) {
             val file =
                 PdfExportEngine.generateLabelSheetPdf(
                     appContext,
@@ -894,13 +909,16 @@ class CratePinViewModel(
                         includeItemSummary = snap.studioState.includeItemSummaryOnLabels,
                     ),
                 )
+            val templateName = appContext.getString(snap.studioState.selectedTemplate.displayNameRes)
             localControl.update {
                 it.copy(
                     studioState = it.studioState.copy(
                         lastGeneratedFilePath = file.absolutePath,
-                        statusMessage =
-                        "Generated ${snap.studioState.selectedTemplate.displayName} PDF " +
-                            "(${targetBins.size} labels).",
+                        statusMessage = appContext.getString(
+                            R.string.msg_label_pdf_generated,
+                            templateName,
+                            targetBins.size,
+                        ),
                     ),
                 )
             }
@@ -911,10 +929,10 @@ class CratePinViewModel(
     fun generateInsurancePacketPdf(onReady: (File) -> Unit) {
         val snap = uiState.value
         if (snap.bins.isEmpty() && snap.breakers.isEmpty()) {
-            showSnackbar("Add inventory or breakers before generating a PDF packet.")
+            showSnackbar(appContext.getString(R.string.msg_err_no_inventory_pdf))
             return
         }
-        launchStudioBusyTask("Failed to generate insurance packet PDF.") {
+        launchStudioBusyTask(appContext.getString(R.string.msg_err_insurance_pdf)) {
             val file =
                 PdfExportEngine.generateInsurancePacketPdf(
                     appContext,
@@ -933,7 +951,10 @@ class CratePinViewModel(
                 it.copy(
                     studioState = it.studioState.copy(
                         lastGeneratedFilePath = file.absolutePath,
-                        statusMessage = "Generated '${snap.studioState.packetTitle}' PDF.",
+                        statusMessage = appContext.getString(
+                            R.string.msg_insurance_pdf_generated,
+                            snap.studioState.packetTitle,
+                        ),
                     ),
                 )
             }
@@ -942,22 +963,23 @@ class CratePinViewModel(
     }
 
     fun exportEncryptedBackup(passphrase: String, onReady: (File) -> Unit) {
-        launchStudioBusyTask("Failed to export backup.") {
+        launchStudioBusyTask(appContext.getString(R.string.msg_err_export_backup)) {
             val payload = repository.exportBackupPayload()
             val bytes = EncryptedVaultCodec.encodeZip(payload, passphrase)
             val outDir = File(appContext.filesDir, "backups").apply { mkdirs() }
             val file = File(outDir, "cratepin-vault-${System.currentTimeMillis()}.cratepin.zip")
             file.writeBytes(bytes)
             preferencesRepo.recordBackup(System.currentTimeMillis())
+            val sizeKb = bytes.size / 1024
             localControl.update {
                 it.copy(
                     studioState = it.studioState.copy(
                         lastGeneratedFilePath = file.absolutePath,
                         statusMessage =
                         if (passphrase.isNotBlank()) {
-                            "Exported AES-256-GCM encrypted ZIP (${bytes.size / 1024} KB)."
+                            appContext.getString(R.string.msg_backup_exported_encrypted, sizeKb)
                         } else {
-                            "Exported unencrypted ZIP backup (${bytes.size / 1024} KB)."
+                            appContext.getString(R.string.msg_backup_exported_plain, sizeKb)
                         },
                     ),
                 )
@@ -967,13 +989,13 @@ class CratePinViewModel(
     }
 
     fun restoreBackupFromUri(uri: Uri, passphrase: String) {
-        launchStudioBusyTask("Failed to restore backup.") {
+        launchStudioBusyTask(appContext.getString(R.string.msg_err_restore_backup)) {
             val bytes =
                 appContext.contentResolver.openInputStream(uri)?.use { stream ->
                     readStreamBounded(stream, MAX_RESTORE_BYTES)
                 }
             if (bytes == null || bytes.isEmpty()) {
-                showSnackbar("Could not read backup file.")
+                showSnackbar(appContext.getString(R.string.msg_err_read_backup))
                 return@launchStudioBusyTask
             }
             EncryptedVaultCodec.decode(bytes, passphrase)
@@ -981,12 +1003,16 @@ class CratePinViewModel(
                     repository.restoreBackupPayload(result.payload, replaceExisting = true)
                     refreshWidgetSafe()
                     showSnackbar(
-                        "Restored ${result.payload.rooms.size} rooms, ${result.payload.bins.size} bins, " +
-                            "${result.payload.items.size} items.",
+                        appContext.getString(
+                            R.string.msg_backup_restored,
+                            result.payload.rooms.size,
+                            result.payload.bins.size,
+                            result.payload.items.size,
+                        ),
                     )
                 }
                 .onFailure { err ->
-                    showSnackbar(err.message ?: "Failed to decrypt backup.")
+                    showSnackbar(err.message ?: appContext.getString(R.string.msg_err_decrypt_backup))
                 }
         }
     }
@@ -1014,7 +1040,7 @@ class CratePinViewModel(
     fun setAppTier(tier: AppTier) {
         viewModelScope.launch {
             entitlementRepo.setPreviewTier(tier)
-            showSnackbar("Switched tier preview to ${tier.name}.")
+            showSnackbar(appContext.getString(R.string.msg_tier_switched, tier.name))
         }
     }
 
@@ -1025,7 +1051,7 @@ class CratePinViewModel(
     fun upgradeToProPreview() {
         viewModelScope.launch {
             entitlementRepo.setPreviewTier(AppTier.PRO)
-            showSnackbar("CratePin Pro unlocked.")
+            showSnackbar(appContext.getString(R.string.msg_pro_unlocked))
         }
     }
 
@@ -1035,9 +1061,9 @@ class CratePinViewModel(
             val tier = entitlementRepo.tier.value
             val msg =
                 if (tier == AppTier.PRO) {
-                    "CratePin Pro entitlement is active."
+                    appContext.getString(R.string.msg_pro_active)
                 } else {
-                    "No prior purchase found. You can preview Pro anytime."
+                    appContext.getString(R.string.msg_no_prior_purchase)
                 }
             showSnackbar(msg)
         }
@@ -1072,12 +1098,12 @@ class CratePinViewModel(
                         ctrl.copy(
                             subRoute = nextRoute,
                             authUiState = AuthUiState(),
-                            snackbarMessage = "Signed in as ${acct.displayName}.",
+                            snackbarMessage = appContext.getString(R.string.msg_signed_in_as, acct.displayName),
                         )
                     }
                 }
                 .onFailure { err ->
-                    val message = err.message ?: "Google Sign-In could not complete."
+                    val message = err.message ?: appContext.getString(R.string.msg_err_google_signin)
                     localControl.update {
                         it.copy(
                             authUiState = it.authUiState.copy(isBusy = false, errorMessage = message),
@@ -1101,7 +1127,7 @@ class CratePinViewModel(
                         ctrl.copy(
                             subRoute = nextRoute,
                             authUiState = AuthUiState(),
-                            snackbarMessage = "Signed in as ${acct.displayName}.",
+                            snackbarMessage = appContext.getString(R.string.msg_signed_in_as, acct.displayName),
                         )
                     }
                 }
@@ -1110,7 +1136,7 @@ class CratePinViewModel(
                         it.copy(
                             authUiState = it.authUiState.copy(
                                 isBusy = false,
-                                errorMessage = err.message ?: "Could not sign in.",
+                                errorMessage = err.message ?: appContext.getString(R.string.msg_err_signin),
                             ),
                         )
                     }
@@ -1131,7 +1157,7 @@ class CratePinViewModel(
                         ctrl.copy(
                             subRoute = nextRoute,
                             authUiState = AuthUiState(),
-                            snackbarMessage = "Account created for ${acct.displayName}.",
+                            snackbarMessage = appContext.getString(R.string.msg_account_created, acct.displayName),
                         )
                     }
                 }
@@ -1140,7 +1166,7 @@ class CratePinViewModel(
                         it.copy(
                             authUiState = it.authUiState.copy(
                                 isBusy = false,
-                                errorMessage = err.message ?: "Could not create account.",
+                                errorMessage = err.message ?: appContext.getString(R.string.msg_err_create_account),
                             ),
                         )
                     }
@@ -1160,7 +1186,10 @@ class CratePinViewModel(
                         it.copy(
                             authUiState = it.authUiState.copy(
                                 isBusy = false,
-                                infoMessage = "Password reset link sent to ${email.trim()}. Check your inbox.",
+                                infoMessage = appContext.getString(
+                                    R.string.msg_password_reset_sent,
+                                    email.trim(),
+                                ),
                             ),
                         )
                     }
@@ -1170,7 +1199,7 @@ class CratePinViewModel(
                         it.copy(
                             authUiState = it.authUiState.copy(
                                 isBusy = false,
-                                errorMessage = err.message ?: "Could not send password reset email.",
+                                errorMessage = err.message ?: appContext.getString(R.string.msg_err_password_reset),
                             ),
                         )
                     }
@@ -1181,7 +1210,7 @@ class CratePinViewModel(
     fun signOutAccount() {
         viewModelScope.launch {
             accountCoordinator.signOut()
-            showSnackbar("Signed out. Your local vault stays safe on this device.")
+            showSnackbar(appContext.getString(R.string.msg_signed_out))
         }
     }
 
@@ -1207,7 +1236,7 @@ class CratePinViewModel(
                 it.copy(deleteAccountState = it.deleteAccountState.copy(isBusy = true, errorMessage = null))
             }
             runGuarded(
-                errorFallback = "Could not delete account right now.",
+                errorFallback = appContext.getString(R.string.msg_err_delete_account),
                 onError = { msg ->
                     localControl.update {
                         it.copy(deleteAccountState = it.deleteAccountState.copy(isBusy = false, errorMessage = msg))
@@ -1226,7 +1255,7 @@ class CratePinViewModel(
                 it.copy(deleteAccountState = it.deleteAccountState.copy(isBusy = true, errorMessage = null))
             }
             runGuarded(
-                errorFallback = "Could not verify sign-in.",
+                errorFallback = appContext.getString(R.string.msg_err_verify_signin),
                 onError = { msg ->
                     localControl.update {
                         it.copy(deleteAccountState = it.deleteAccountState.copy(isBusy = false, errorMessage = msg))
@@ -1244,7 +1273,7 @@ class CratePinViewModel(
                 localControl.update {
                     it.copy(
                         deleteAccountState = DeleteAccountUiState(),
-                        snackbarMessage = "Account & cloud backups deleted. Local device vault preserved.",
+                        snackbarMessage = appContext.getString(R.string.msg_account_deleted),
                     )
                 }
             }
@@ -1278,10 +1307,10 @@ class CratePinViewModel(
             accountCoordinator
                 .clearTemporaryCache()
                 .onSuccess { removed ->
-                    showSnackbar("Cleared temporary cache ($removed item(s)). Vault photos and data untouched.")
+                    showSnackbar(appContext.getString(R.string.msg_cache_cleared, removed))
                 }
                 .onFailure {
-                    showSnackbar("Could not clear all cache files.")
+                    showSnackbar(appContext.getString(R.string.msg_err_clear_cache))
                 }
         }
     }
@@ -1307,7 +1336,7 @@ class CratePinViewModel(
                     showSnackbar(outcome.summary)
                 }
                 .onFailure { err ->
-                    showSnackbar(err.message ?: "Tenant sync failed.")
+                    showSnackbar(err.message ?: appContext.getString(R.string.msg_err_tenant_sync))
                 }
         }
     }
@@ -1338,7 +1367,7 @@ class CratePinViewModel(
         } catch (err: Exception) {
             onError(err.message?.takeIf { it.isNotBlank() } ?: errorFallback)
         } catch (_: OutOfMemoryError) {
-            onError("Not enough memory to complete operation.")
+            onError(appContext.getString(R.string.msg_err_oom))
         } finally {
             onFinally()
         }

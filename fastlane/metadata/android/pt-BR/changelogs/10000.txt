@@ -1,0 +1,1 @@
+Lançamento inicial do CaixaPin na Play Store e F-Droid: inventário residencial offline, pinos interativos em fotos, rastreador de caixas QR e mapa de quadro elétrico sem limite de itens, backups locais criptografados, marcação IA opcional, PDFs de etiquetas Avery/Térmicas e Play Cloud Sync isolado.

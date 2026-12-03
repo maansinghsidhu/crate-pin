@@ -1,0 +1,1 @@
+Lanzamiento inicial en Play Store y F-Droid de CajaPin: inventario doméstico sin conexión, pines interactivos sobre fotos, seguimiento de cajas con QR y mapa del cuadro eléctrico sin límite de artículos, copias locales cifradas, etiquetado IA opcional, PDF Avery/Térmicos y sincronización en la nube aislada en Play.

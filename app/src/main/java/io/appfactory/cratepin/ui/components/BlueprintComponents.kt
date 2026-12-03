@@ -42,12 +42,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.cratepin.R
 import io.appfactory.cratepin.domain.model.BreakerStatus
 import io.appfactory.cratepin.domain.model.CircuitBreaker
 import io.appfactory.cratepin.ui.theme.LocalCratePinColors
@@ -245,7 +247,7 @@ private fun BreakerDetailsColumn(breaker: CircuitBreaker, roomName: String, modi
             if (breaker.isCritical) {
                 Icon(
                     imageVector = Icons.Rounded.WarningAmber,
-                    contentDescription = "Critical circuit",
+                    contentDescription = stringResource(R.string.breaker_cd_critical),
                     tint = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.size(16.dp),
                 )
@@ -288,8 +290,10 @@ private fun BreakerRockerSwitch(breaker: CircuitBreaker, statusColor: Color, onT
             BreakerStatus.TRIPPED -> extended.onBreakerCrimson
             BreakerStatus.OFF -> Color.White
         }
+    val statusLabel = stringResource(breaker.status.labelRes)
     val semanticsDesc =
-        "Breaker ${breaker.label}, slot ${breaker.slotNumber}, status ${breaker.status.label}. Tap to cycle."
+        stringResource(R.string.breaker_cd_rocker_semantics, breaker.label, breaker.slotNumber, statusLabel)
+    val toggleLabel = stringResource(R.string.breaker_action_toggle_status)
 
     Box(
         modifier = Modifier
@@ -299,7 +303,7 @@ private fun BreakerRockerSwitch(breaker: CircuitBreaker, statusColor: Color, onT
             .clip(RoundedCornerShape(8.dp))
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .border(1.2.dp, statusColor, RoundedCornerShape(8.dp))
-            .clickable(role = Role.Button, onClickLabel = "Toggle breaker status") {
+            .clickable(role = Role.Button, onClickLabel = toggleLabel) {
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 onToggleStatus()
             }.semantics { contentDescription = semanticsDesc }
@@ -330,7 +334,7 @@ private fun BreakerRockerSwitch(breaker: CircuitBreaker, statusColor: Color, onT
                         )
                     }
                     Text(
-                        text = breaker.status.label,
+                        text = statusLabel,
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                         color = statusContentColor,
                         maxLines = 1,

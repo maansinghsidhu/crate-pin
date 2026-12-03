@@ -1,6 +1,5 @@
 package io.appfactory.cratepin.ui.screens
 
-import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -54,6 +53,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -61,6 +61,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.cratepin.R
 import io.appfactory.cratepin.platform.CratePinShareHelper
 import io.appfactory.cratepin.ui.AuthScreenMode
 import io.appfactory.cratepin.ui.CratePinUiState
@@ -119,7 +120,11 @@ fun AuthScreen(state: CratePinUiState, viewModel: CratePinViewModel, modifier: M
                     onClick = viewModel::closeSubRoute,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
-                    Text("Continue Offline (Without Account)", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.auth_continue_offline_full),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
@@ -145,17 +150,17 @@ private fun AuthTopBar(onBack: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.action_back))
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "CratePin Cloud Account",
+                text = stringResource(R.string.auth_title),
                 style = MaterialTheme.typography.titleLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "Optional backup sync · 100% offline-first",
+                text = stringResource(R.string.auth_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -184,7 +189,9 @@ private fun BlueprintAuthHeroCard(supportsCloud: Boolean) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 EmbossedLabelTapeBadge(
-                    codeText = if (supportsCloud) "OPTIONAL CLOUD SYNC" else "OFFLINE VAULT",
+                    codeText = stringResource(
+                        if (supportsCloud) R.string.auth_badge_cloud else R.string.auth_badge_offline,
+                    ),
                 )
                 Icon(
                     imageVector = Icons.Rounded.CloudDone,
@@ -194,13 +201,12 @@ private fun BlueprintAuthHeroCard(supportsCloud: Boolean) {
             }
             BlueprintCrateHeroArtwork(modifier = Modifier.fillMaxWidth().height(112.dp))
             Text(
-                text = "Back Up Your Home Blueprint",
+                text = stringResource(R.string.auth_hero_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = "Sync room layouts, bin indexes, and electrical breaker schedules across devices. " +
-                    "Photos stay private on your device and you can stay offline anytime.",
+                text = stringResource(R.string.auth_hero_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -286,11 +292,10 @@ private fun FossOfflineAuthCard(onContinueOffline: () -> Unit) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Rounded.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Text("FOSS Builds Are 100% Offline", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.auth_foss_title), style = MaterialTheme.typography.titleMedium)
             }
             Text(
-                text = "This open-source build removes network permissions and cloud SDKs completely. " +
-                    "Use Encrypted Local ZIP Backups in Studio or Settings to transfer your vault.",
+                text = stringResource(R.string.auth_foss_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -298,7 +303,7 @@ private fun FossOfflineAuthCard(onContinueOffline: () -> Unit) {
                 onClick = onContinueOffline,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
-                Text("Continue Offline")
+                Text(stringResource(R.string.auth_continue_offline))
             }
         }
     }
@@ -345,83 +350,124 @@ private fun AuthActionCard(
                     Icon(Icons.Rounded.AccountCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Continue with Google", maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                HorizontalDivider(modifier = Modifier.weight(1f))
                 Text(
-                    text = "or with email",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    stringResource(R.string.auth_continue_google),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                HorizontalDivider(modifier = Modifier.weight(1f))
             }
 
+            AuthEmailDivider()
             AuthModeSelector(mode = mode, onSelectMode = onSelectMode)
-
             AuthStatusBanners(errorMessage = authState.errorMessage, infoMessage = authState.infoMessage)
 
-            if (mode == AuthScreenMode.CREATE_ACCOUNT) {
-                OutlinedTextField(
-                    value = displayName,
-                    onValueChange = onDisplayNameChange,
-                    label = { Text("Display Name") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            OutlinedTextField(
-                value = email,
-                onValueChange = onEmailChange,
-                label = { Text("Email Address") },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth(),
+            AuthCredentialsFields(
+                mode = mode,
+                displayName = displayName,
+                email = email,
+                password = password,
+                showPassword = showPassword,
+                isBusy = authState.isBusy,
+                onDisplayNameChange = onDisplayNameChange,
+                onEmailChange = onEmailChange,
+                onPasswordChange = onPasswordChange,
+                onTogglePassword = onTogglePassword,
+                onSubmitEmail = onSubmitEmail,
+                onForgotPassword = onForgotPassword,
             )
-            OutlinedTextField(
-                value = password,
-                onValueChange = onPasswordChange,
-                label = { Text("Password") },
-                singleLine = true,
-                visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { if (!authState.isBusy) onSubmitEmail() }),
-                trailingIcon = {
-                    IconButton(onClick = onTogglePassword) {
-                        Icon(
-                            imageVector = if (showPassword) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                            contentDescription = if (showPassword) "Hide password" else "Show password",
-                        )
-                    }
-                },
-                supportingText = if (mode == AuthScreenMode.CREATE_ACCOUNT) {
-                    { Text("At least 8 characters") }
-                } else {
-                    null
-                },
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            if (mode == AuthScreenMode.SIGN_IN) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = onForgotPassword, enabled = !authState.isBusy) {
-                        Text("Forgot Password?")
-                    }
-                }
-            }
 
             Button(
                 onClick = onSubmitEmail,
                 enabled = !authState.isBusy && email.isNotBlank() && password.isNotBlank(),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
-                Text(
-                    text = if (mode == AuthScreenMode.SIGN_IN) "Sign In with Email" else "Create Account",
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                val submitRes = if (mode == AuthScreenMode.SIGN_IN) {
+                    R.string.auth_submit_sign_in
+                } else {
+                    R.string.auth_mode_create_account
+                }
+                Text(text = stringResource(submitRes), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AuthEmailDivider() {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        HorizontalDivider(modifier = Modifier.weight(1f))
+        Text(
+            text = stringResource(R.string.auth_or_email),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        HorizontalDivider(modifier = Modifier.weight(1f))
+    }
+}
+
+@Suppress("LongParameterList")
+@Composable
+private fun AuthCredentialsFields(
+    mode: AuthScreenMode,
+    displayName: String,
+    email: String,
+    password: String,
+    showPassword: Boolean,
+    isBusy: Boolean,
+    onDisplayNameChange: (String) -> Unit,
+    onEmailChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onTogglePassword: () -> Unit,
+    onSubmitEmail: () -> Unit,
+    onForgotPassword: () -> Unit,
+) {
+    if (mode == AuthScreenMode.CREATE_ACCOUNT) {
+        OutlinedTextField(
+            value = displayName,
+            onValueChange = onDisplayNameChange,
+            label = { Text(stringResource(R.string.auth_display_name_label)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    OutlinedTextField(
+        value = email,
+        onValueChange = onEmailChange,
+        label = { Text(stringResource(R.string.auth_email_label)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+        modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+        value = password,
+        onValueChange = onPasswordChange,
+        label = { Text(stringResource(R.string.auth_password_label)) },
+        singleLine = true,
+        visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { if (!isBusy) onSubmitEmail() }),
+        trailingIcon = {
+            IconButton(onClick = onTogglePassword) {
+                Icon(
+                    imageVector = if (showPassword) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                    contentDescription = stringResource(
+                        if (showPassword) R.string.auth_cd_hide_password else R.string.auth_cd_show_password,
+                    ),
                 )
+            }
+        },
+        supportingText = if (mode == AuthScreenMode.CREATE_ACCOUNT) {
+            { Text(stringResource(R.string.auth_password_hint)) }
+        } else {
+            null
+        },
+        modifier = Modifier.fillMaxWidth(),
+    )
+    if (mode == AuthScreenMode.SIGN_IN) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            TextButton(onClick = onForgotPassword, enabled = !isBusy) {
+                Text(stringResource(R.string.auth_forgot_password))
             }
         }
     }
@@ -437,7 +483,13 @@ private fun AuthModeSelector(mode: AuthScreenMode, onSelectMode: (AuthScreenMode
                 shape = SegmentedButtonDefaults.itemShape(idx, AuthScreenMode.entries.size),
                 label = {
                     Text(
-                        text = if (entry == AuthScreenMode.SIGN_IN) "Sign In" else "Create Account",
+                        text = stringResource(
+                            if (entry == AuthScreenMode.SIGN_IN) {
+                                R.string.auth_mode_sign_in
+                            } else {
+                                R.string.auth_mode_create_account
+                            },
+                        ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -484,17 +536,17 @@ private fun ForgotPasswordDialog(initialEmail: String, onDismiss: () -> Unit, on
     var resetEmail by rememberSaveable { mutableStateOf(initialEmail) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Reset Password") },
+        title = { Text(stringResource(R.string.auth_reset_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Enter your account email and we will send a password reset link.",
+                    text = stringResource(R.string.auth_reset_body),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 OutlinedTextField(
                     value = resetEmail,
                     onValueChange = { resetEmail = it },
-                    label = { Text("Email Address") },
+                    label = { Text(stringResource(R.string.auth_email_label)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     modifier = Modifier.fillMaxWidth(),
@@ -506,11 +558,11 @@ private fun ForgotPasswordDialog(initialEmail: String, onDismiss: () -> Unit, on
                 onClick = { onSend(resetEmail) },
                 enabled = resetEmail.contains('@'),
             ) {
-                Text("Send Reset Link")
+                Text(stringResource(R.string.auth_reset_send))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }

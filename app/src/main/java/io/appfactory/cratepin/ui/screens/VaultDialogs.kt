@@ -30,10 +30,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import io.appfactory.cratepin.R
 import io.appfactory.cratepin.domain.model.InventoryItem
 import io.appfactory.cratepin.domain.model.RoomZone
 import io.appfactory.cratepin.domain.model.StorageBin
@@ -58,7 +60,7 @@ fun CreateRoomDialog(
             .padding(horizontal = 20.dp)
             .widthIn(max = 520.dp)
             .imePadding(),
-        title = { Text("New Storage Room / Zone") },
+        title = { Text(stringResource(R.string.dialog_room_title)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -67,30 +69,34 @@ fun CreateRoomDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Room Name (e.g. Garage East)") },
+                    label = { Text(stringResource(R.string.dialog_room_name_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Text("Zone Type", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.dialog_room_zone_type), style = MaterialTheme.typography.labelLarge)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     ZoneType.entries.take(8).forEach { z ->
-                        FilterChip(selected = zoneType == z, onClick = { zoneType = z }, label = { Text(z.label) })
+                        FilterChip(
+                            selected = zoneType == z,
+                            onClick = { zoneType = z },
+                            label = { Text(stringResource(z.labelRes)) },
+                        )
                     }
                 }
                 OutlinedTextField(
                     value = floor,
                     onValueChange = { floor = it },
-                    label = { Text("Floor / Level (Optional)") },
+                    label = { Text(stringResource(R.string.dialog_room_floor_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },
-                    label = { Text("Notes (Optional)") },
+                    label = { Text(stringResource(R.string.dialog_notes_optional_label)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -102,9 +108,9 @@ fun CreateRoomDialog(
                     onDismiss()
                 },
                 enabled = name.isNotBlank(),
-            ) { Text("Save Room") }
+            ) { Text(stringResource(R.string.dialog_room_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -145,7 +151,13 @@ fun BinEditorDialog(
             .padding(horizontal = 20.dp)
             .widthIn(max = 520.dp)
             .imePadding(),
-        title = { Text(if (existingBin == null) "New Storage Bin / Tote" else "Edit Storage Bin") },
+        title = {
+            Text(
+                stringResource(
+                    if (existingBin == null) R.string.dialog_bin_new_title else R.string.dialog_bin_edit_title,
+                ),
+            )
+        },
         text = {
             BinEditorFormContent(
                 rooms = rooms,
@@ -176,9 +188,9 @@ fun BinEditorDialog(
                     onDismiss()
                 },
                 enabled = label.isNotBlank() && selectedRoomId.isNotBlank(),
-            ) { Text("Save Bin") }
+            ) { Text(stringResource(R.string.dialog_bin_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -212,14 +224,14 @@ private fun BinEditorFormContent(
         OutlinedTextField(
             value = label,
             onValueChange = onLabelChange,
-            label = { Text("Bin / Tote Name") },
+            label = { Text(stringResource(R.string.dialog_bin_name_label)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(
             value = codeTag,
             onValueChange = onCodeTagChange,
-            label = { Text("Code Tag (auto if blank)") },
+            label = { Text(stringResource(R.string.dialog_bin_code_tag_label)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -227,25 +239,25 @@ private fun BinEditorFormContent(
             OutlinedTextField(
                 value = shelf,
                 onValueChange = onShelfChange,
-                label = { Text("Shelf / Bay") },
+                label = { Text(stringResource(R.string.dialog_bin_shelf_label)) },
                 singleLine = true,
                 modifier = Modifier.weight(1f),
             )
             OutlinedTextField(
                 value = category,
                 onValueChange = onCategoryChange,
-                label = { Text("Category") },
+                label = { Text(stringResource(R.string.dialog_category_label)) },
                 singleLine = true,
                 modifier = Modifier.weight(1f),
             )
         }
-        DialogCheckRow("Fragile contents", isFragile, onFragileChange)
-        DialogCheckRow("Seasonal rotation", isSeasonal, onSeasonalChange)
-        DialogCheckRow("Pin to Glance Home Widget", isPinned, onPinnedChange)
+        DialogCheckRow(stringResource(R.string.dialog_bin_fragile), isFragile, onFragileChange)
+        DialogCheckRow(stringResource(R.string.dialog_bin_seasonal), isSeasonal, onSeasonalChange)
+        DialogCheckRow(stringResource(R.string.dialog_bin_pin_widget), isPinned, onPinnedChange)
         OutlinedTextField(
             value = notes,
             onValueChange = onNotesChange,
-            label = { Text("Notes") },
+            label = { Text(stringResource(R.string.dialog_notes_label)) },
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -255,7 +267,7 @@ private fun BinEditorFormContent(
 @Composable
 private fun RoomPickerRow(rooms: List<RoomZone>, selectedRoomId: String, onSelect: (String) -> Unit) {
     if (rooms.isEmpty()) return
-    Text("Room / Location", style = MaterialTheme.typography.labelLarge)
+    Text(stringResource(R.string.dialog_bin_room_location), style = MaterialTheme.typography.labelLarge)
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -305,11 +317,14 @@ fun ItemEditorDialog(
     val parsedPrice = normalizedPrice.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
     val isPriceInvalid = normalizedPrice.isNotEmpty() && parsedPrice == null
 
+    val baseTitle =
+        stringResource(if (existingItem == null) R.string.dialog_item_add_title else R.string.dialog_item_edit_title)
     val dialogTitle =
-        (if (existingItem == null) "Add Item" else "Edit Item") +
-            pinCoords?.let {
-                " · Pin (${String.format(Locale.US, "%.2f, %.2f", it.first, it.second)})"
-            }.orEmpty()
+        if (pinCoords != null) {
+            stringResource(R.string.dialog_item_pin_suffix, baseTitle, pinCoords.first, pinCoords.second)
+        } else {
+            baseTitle
+        }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -351,9 +366,9 @@ fun ItemEditorDialog(
                     onDismiss()
                 },
                 enabled = name.isNotBlank() && !isPriceInvalid,
-            ) { Text("Save Item") }
+            ) { Text(stringResource(R.string.dialog_item_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -424,7 +439,7 @@ private fun ItemBasicFields(
     OutlinedTextField(
         value = name,
         onValueChange = onNameChange,
-        label = { Text("Item Name") },
+        label = { Text(stringResource(R.string.dialog_item_name_label)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -432,7 +447,7 @@ private fun ItemBasicFields(
         OutlinedTextField(
             value = qtyText,
             onValueChange = onQtyChange,
-            label = { Text("Qty") },
+            label = { Text(stringResource(R.string.dialog_item_qty_label)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             modifier = Modifier.weight(0.38f),
@@ -440,10 +455,10 @@ private fun ItemBasicFields(
         OutlinedTextField(
             value = valueText,
             onValueChange = onValueChange,
-            label = { Text("Replacement $") },
+            label = { Text(stringResource(R.string.dialog_item_price_label)) },
             isError = isPriceInvalid,
             supportingText = if (isPriceInvalid) {
-                { Text("Enter a valid amount (e.g. 49.99)") }
+                { Text(stringResource(R.string.dialog_item_price_error)) }
             } else {
                 null
             },
@@ -455,7 +470,7 @@ private fun ItemBasicFields(
     OutlinedTextField(
         value = category,
         onValueChange = onCategoryChange,
-        label = { Text("Category") },
+        label = { Text(stringResource(R.string.dialog_category_label)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -478,14 +493,14 @@ private fun ItemHardwareFields(
         OutlinedTextField(
             value = brand,
             onValueChange = onBrandChange,
-            label = { Text("Brand") },
+            label = { Text(stringResource(R.string.dialog_item_brand_label)) },
             singleLine = true,
             modifier = Modifier.weight(1f),
         )
         OutlinedTextField(
             value = model,
             onValueChange = onModelChange,
-            label = { Text("Model #") },
+            label = { Text(stringResource(R.string.dialog_item_model_label)) },
             singleLine = true,
             modifier = Modifier.weight(1f),
         )
@@ -493,21 +508,21 @@ private fun ItemHardwareFields(
     OutlinedTextField(
         value = serial,
         onValueChange = onSerialChange,
-        label = { Text("Serial Number") },
+        label = { Text(stringResource(R.string.dialog_item_serial_label)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
     OutlinedTextField(
         value = tags,
         onValueChange = onTagsChange,
-        label = { Text("Tags (comma separated)") },
+        label = { Text(stringResource(R.string.dialog_item_tags_label)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
     OutlinedTextField(
         value = notes,
         onValueChange = onNotesChange,
-        label = { Text("Notes") },
+        label = { Text(stringResource(R.string.dialog_notes_label)) },
         modifier = Modifier.fillMaxWidth(),
     )
 }

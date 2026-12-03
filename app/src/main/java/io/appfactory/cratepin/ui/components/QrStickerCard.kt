@@ -35,7 +35,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.appfactory.cratepin.R
 import io.appfactory.cratepin.domain.model.InventoryItem
 import io.appfactory.cratepin.domain.model.StorageBin
 import io.appfactory.cratepin.platform.QrBitmapGenerator
@@ -109,7 +111,7 @@ private fun QrStickerThumbnail(qrBitmap: Bitmap?, label: String) {
         if (qrBitmap != null && !qrBitmap.isRecycled) {
             Image(
                 bitmap = qrBitmap.asImageBitmap(),
-                contentDescription = "QR sticker for $label",
+                contentDescription = stringResource(R.string.qr_card_cd_sticker, label),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .background(Color.White)
@@ -123,7 +125,7 @@ private fun QrStickerThumbnail(qrBitmap: Bitmap?, label: String) {
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = "QR",
+                    text = stringResource(R.string.qr_card_placeholder),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -143,7 +145,7 @@ private fun StickerMetadataColumn(bin: StorageBin, roomName: String, itemCount: 
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            text = "$itemCount item(s) · ${bin.qrPayload}",
+            text = stringResource(R.string.qr_card_items_payload, itemCount, bin.qrPayload),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,
@@ -157,10 +159,10 @@ private fun StickerActionButtons(onSharePngSticker: () -> Unit, onBindCustomQr: 
         Button(onClick = onSharePngSticker, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
             Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.size(6.dp))
-            Text("Share QR Sticker")
+            Text(stringResource(R.string.qr_card_share_button))
         }
         OutlinedButton(onClick = onBindCustomQr, modifier = Modifier.heightIn(min = 48.dp)) {
-            Text("Edit QR Tag")
+            Text(stringResource(R.string.qr_card_edit_button))
         }
     }
 }

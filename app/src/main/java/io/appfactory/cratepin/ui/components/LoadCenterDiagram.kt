@@ -26,11 +26,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.cratepin.R
 import io.appfactory.cratepin.domain.model.BreakerPanel
 import io.appfactory.cratepin.domain.model.BreakerStatus
 import io.appfactory.cratepin.domain.model.CircuitBreaker
@@ -69,7 +71,7 @@ fun LoadCenterDiagram(
             PanelHeaderBus(panel = panel)
             if (sorted.isEmpty()) {
                 Text(
-                    text = "No breakers mapped in this panel yet. Tap + Breaker to add circuits.",
+                    text = stringResource(R.string.diagram_empty_panel),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 8.dp),
@@ -118,7 +120,7 @@ private fun PanelHeaderBus(panel: BreakerPanel) {
             }
             Surface(shape = RoundedCornerShape(6.dp), color = extended.labelTapeAmber) {
                 Text(
-                    text = "MAIN ${panel.mainAmperage}A",
+                    text = stringResource(R.string.diagram_main_amps, panel.mainAmperage),
                     style = MonoCodeStyle.copy(fontWeight = FontWeight.Bold),
                     color = extended.onLabelTapeAmber,
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -241,7 +243,7 @@ private fun SpareDiagramCell(modifier: Modifier = Modifier) {
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(
-                text = "SPARE",
+                text = stringResource(R.string.diagram_spare),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -251,8 +253,9 @@ private fun SpareDiagramCell(modifier: Modifier = Modifier) {
 
 @Composable
 private fun MiniBreakerHandle(breaker: CircuitBreaker, color: Color, contentColor: Color, onClick: () -> Unit) {
+    val statusLabel = stringResource(breaker.status.labelRes)
     val handleSemantics =
-        "Breaker #${breaker.slotNumber} ${breaker.label}, status ${breaker.status.label}. Tap to toggle."
+        stringResource(R.string.diagram_cd_mini_handle, breaker.slotNumber, breaker.label, statusLabel)
     Surface(
         modifier = Modifier
             .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
@@ -275,7 +278,7 @@ private fun MiniBreakerHandle(breaker: CircuitBreaker, color: Color, contentColo
                 )
             } else {
                 Text(
-                    text = breaker.status.label,
+                    text = statusLabel,
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                     color = contentColor,
                     maxLines = 1,

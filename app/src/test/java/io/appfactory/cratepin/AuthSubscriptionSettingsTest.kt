@@ -408,12 +408,10 @@ private fun runWithViewModel(
     }
 }
 
-private suspend fun awaitState(
-    vm: CratePinViewModel,
-    predicate: (CratePinUiState) -> Boolean,
-): CratePinUiState = withTimeout(5_000L) {
-    vm.uiState.first(predicate)
-}
+private suspend fun awaitState(vm: CratePinViewModel, predicate: (CratePinUiState) -> Boolean): CratePinUiState =
+    withTimeout(5_000L) {
+        vm.uiState.first(predicate)
+    }
 
 private fun ComposeContentTestRule.waitForText(text: String, timeoutMs: Long = 5_000L) {
     waitUntil(timeoutMillis = timeoutMs) {

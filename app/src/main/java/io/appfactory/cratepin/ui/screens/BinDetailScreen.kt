@@ -1,5 +1,6 @@
 package io.appfactory.cratepin.ui.screens
 
+import android.content.Context
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -53,7 +54,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.appfactory.cratepin.R
 import io.appfactory.cratepin.domain.model.InventoryItem
 import io.appfactory.cratepin.domain.model.PinPoint
 import io.appfactory.cratepin.domain.model.PinTone
@@ -88,8 +91,7 @@ fun BinDetailScreen(
     val context = LocalContext.current
     var isAddPinMode by rememberSaveable { mutableStateOf(false) }
     var selectedItemId by rememberSaveable { mutableStateOf<String?>(null) }
-    var pendingPinX by rememberSaveable { mutableStateOf<Float?>(null) }
-    var pendingPinY by rememberSaveable { mutableStateOf<Float?>(null) }
+    var pendingPinCoords by rememberSaveable { mutableStateOf<Pair<Float, Float>?>(null) }
     var editingItemId by rememberSaveable { mutableStateOf<String?>(null) }
     var showAddItem by rememberSaveable { mutableStateOf(false) }
     var showEditBin by rememberSaveable { mutableStateOf(false) }
@@ -106,8 +108,6 @@ fun BinDetailScreen(
     val editingItem = remember(items, editingItemId) {
         editingItemId?.let { id -> items.firstOrNull { it.id == id } }
     }
-    val pendingPinCoords =
-        if (pendingPinX != null && pendingPinY != null) pendingPinX!! to pendingPinY!! else null
 
     BinDetailFeed(
         bin = bin,
@@ -122,8 +122,7 @@ fun BinDetailScreen(
         onShowDeleteBin = { showDeleteBinConfirm = true },
         onTogglePinMode = { isAddPinMode = !isAddPinMode },
         onAddPinAt = { x, y ->
-            pendingPinX = x
-            pendingPinY = y
+            pendingPinCoords = x to y
             isAddPinMode = false
             showAddItem = true
         },
@@ -132,17 +131,12 @@ fun BinDetailScreen(
             photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         },
         onAddItem = {
-            pendingPinX = null
-            pendingPinY = null
+            pendingPinCoords = null
             showAddItem = true
         },
         onEditItem = { editingItemId = it.id },
         onClearSelection = { selectedItemId = null },
-        onShareSticker = {
-            viewModel.shareBinQrSticker(bin) { file ->
-                CratePinShareHelper.shareFile(context, file, "image/png", "Share CratePin QR Sticker")
-            }
-        },
+        onShareSticker = { shareBinSticker(context, bin, viewModel) },
         onBindCustomQr = { showCustomQrDialog = true },
         viewModel = viewModel,
     )
@@ -160,14 +154,20 @@ fun BinDetailScreen(
         onCloseItemDialog = {
             showAddItem = false
             editingItemId = null
-            pendingPinX = null
-            pendingPinY = null
+            pendingPinCoords = null
         },
         onCloseEditBin = { showEditBin = false },
         onCloseCustomQr = { showCustomQrDialog = false },
         onCloseDeleteConfirm = { showDeleteBinConfirm = false },
         viewModel = viewModel,
     )
+}
+
+private fun shareBinSticker(context: Context, bin: StorageBin, viewModel: CratePinViewModel) {
+    val chooserTitle = context.getString(R.string.bin_detail_share_sticker_chooser)
+    viewModel.shareBinQrSticker(bin) { file ->
+        CratePinShareHelper.shareFile(context, file, "image/png", chooserTitle)
+    }
 }
 
 @Composable
@@ -284,7 +284,7 @@ private fun BinPinCanvasSection(
             photoBitmap = photoBitmap,
             pins = pins,
             isAddPinMode = isAddPinMode,
-            emptyHintTitle = "Pin items inside $binLabel",
+            emptyHintTitle = stringResource(R.string.bin_detail_pin_empty_hint, binLabel),
             onAddPinAt = onAddPinAt,
             onSelectPin = onSelectPin,
             onMovePin = onMovePin,
@@ -336,7 +336,10 @@ private fun BinDetailTopBar(bin: StorageBin, onBack: () -> Unit, onEdit: () -> U
             modifier = Modifier.weight(1f),
         ) {
             IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back to vault")
+                Icon(
+                    Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = stringResource(R.string.bin_detail_cd_back),
+                )
             }
             Column {
                 EmbossedLabelTapeBadge(codeText = bin.codeTag)
@@ -346,10 +349,10 @@ private fun BinDetailTopBar(bin: StorageBin, onBack: () -> Unit, onEdit: () -> U
         }
         Row {
             IconButton(onClick = onEdit, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Rounded.Edit, contentDescription = "Edit bin")
+                Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.bin_detail_cd_edit))
             }
             IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Rounded.Delete, contentDescription = "Delete bin")
+                Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.bin_detail_cd_delete))
             }
         }
     }
@@ -362,12 +365,18 @@ private fun PinCanvasHeaderRow(isAddPinMode: Boolean, onToggle: () -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = "Interactive Tote Photo Pins", style = MaterialTheme.typography.titleMedium)
+        Text(text = stringResource(R.string.bin_detail_pin_header), style = MaterialTheme.typography.titleMedium)
         FilterChip(
             selected = isAddPinMode,
             onClick = onToggle,
             leadingIcon = { Icon(Icons.Rounded.PushPin, contentDescription = null, modifier = Modifier.size(16.dp)) },
-            label = { Text(if (isAddPinMode) "Done Pinning" else "Drop Pin") },
+            label = {
+                Text(
+                    stringResource(
+                        if (isAddPinMode) R.string.bin_detail_done_pinning else R.string.bin_detail_drop_pin,
+                    ),
+                )
+            },
         )
     }
 }
@@ -379,11 +388,14 @@ private fun StoredItemsHeader(count: Int, onAddItem: () -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = "Stored Items ($count)", style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = stringResource(R.string.bin_detail_stored_items_header, count),
+            style = MaterialTheme.typography.titleMedium,
+        )
         Button(onClick = onAddItem, modifier = Modifier.heightIn(min = 48.dp)) {
             Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Add Item")
+            Text(stringResource(R.string.bin_detail_add_item))
         }
     }
 }
@@ -397,7 +409,7 @@ private fun EmptyBinItemsCard() {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
-            text = "No items logged in this bin yet. Tap Drop Pin or + Add Item.",
+            text = stringResource(R.string.bin_detail_empty_items),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(16.dp),
@@ -473,15 +485,17 @@ private fun BinDetailModalDialogs(
     if (showDeleteBinConfirm) {
         AlertDialog(
             onDismissRequest = onCloseDeleteConfirm,
-            title = { Text("Delete '${bin.label}'?") },
-            text = { Text("This removes the bin and all $itemCount item(s) inside it.") },
+            title = { Text(stringResource(R.string.bin_detail_delete_title, bin.label)) },
+            text = { Text(stringResource(R.string.bin_detail_delete_message, itemCount)) },
             confirmButton = {
                 Button(onClick = {
                     onCloseDeleteConfirm()
                     viewModel.deleteBin(bin.id)
-                }) { Text("Delete") }
+                }) { Text(stringResource(R.string.action_delete)) }
             },
-            dismissButton = { TextButton(onClick = onCloseDeleteConfirm) { Text("Cancel") } },
+            dismissButton = {
+                TextButton(onClick = onCloseDeleteConfirm) { Text(stringResource(R.string.action_cancel)) }
+            },
         )
     }
 }
@@ -491,22 +505,22 @@ private fun BindCustomQrDialog(initialPayload: String, onDismiss: () -> Unit, on
     var customQrText by rememberSaveable(initialPayload) { mutableStateOf(initialPayload) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Bind Custom / DIY QR Sticker") },
+        title = { Text(stringResource(R.string.bin_detail_bind_qr_title)) },
         text = {
             OutlinedTextField(
                 value = customQrText,
                 onValueChange = { customQrText = it },
-                label = { Text("QR Code Payload") },
+                label = { Text(stringResource(R.string.bin_detail_qr_payload_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
         },
         confirmButton = {
             Button(onClick = { onSave(customQrText) }, enabled = customQrText.isNotBlank()) {
-                Text("Save QR Tag")
+                Text(stringResource(R.string.bin_detail_save_qr_tag))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -529,21 +543,34 @@ private fun PinInspectorCard(item: InventoryItem, onEdit: () -> Unit, onUnpin: (
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("PIN #${item.pinLabel} · ${item.name}", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = stringResource(R.string.bin_detail_pin_inspector_title, item.pinLabel, item.name),
+                    style = MaterialTheme.typography.titleSmall,
+                )
                 TactileSpecChip(text = ValueFormatter.formatCurrencyCents(item.totalValueCents))
             }
             val details =
                 listOfNotNull(
-                    "Qty ${item.quantity}",
+                    stringResource(R.string.bin_detail_pin_qty, item.quantity),
                     item.brand.takeIf { it.isNotBlank() },
-                    item.modelNumber.takeIf { it.isNotBlank() }?.let { "Model $it" },
-                    item.serialNumber.takeIf { it.isNotBlank() }?.let { "S/N $it" },
+                    item.modelNumber.takeIf { it.isNotBlank() }?.let {
+                        stringResource(R.string.bin_detail_pin_model, it)
+                    },
+                    item.serialNumber.takeIf { it.isNotBlank() }?.let {
+                        stringResource(R.string.bin_detail_pin_serial, it)
+                    },
                 ).joinToString(" · ")
             Text(details, style = MaterialTheme.typography.bodySmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onEdit, modifier = Modifier.heightIn(min = 48.dp)) { Text("Edit") }
-                OutlinedButton(onClick = onUnpin, modifier = Modifier.heightIn(min = 48.dp)) { Text("Unpin") }
-                TextButton(onClick = onDelete, modifier = Modifier.heightIn(min = 48.dp)) { Text("Delete") }
+                OutlinedButton(onClick = onEdit, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.action_edit))
+                }
+                OutlinedButton(onClick = onUnpin, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.action_unpin))
+                }
+                TextButton(onClick = onDelete, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.action_delete))
+                }
             }
         }
     }
@@ -571,7 +598,7 @@ private fun BinItemRow(item: InventoryItem, onClick: () -> Unit, onPinSelect: ()
                 Text(text = item.name, style = MaterialTheme.typography.titleSmall)
                 val meta =
                     listOfNotNull(
-                        "${item.quantity}×",
+                        stringResource(R.string.bin_detail_qty_multiplier, item.quantity),
                         item.category,
                         item.brand.takeIf { it.isNotBlank() },
                         item.modelNumber.takeIf { it.isNotBlank() },
@@ -587,7 +614,7 @@ private fun BinItemRow(item: InventoryItem, onClick: () -> Unit, onPinSelect: ()
                     IconButton(onClick = onPinSelect, modifier = Modifier.size(48.dp)) {
                         Icon(
                             Icons.Rounded.PushPin,
-                            contentDescription = "Inspect pin ${item.pinLabel}",
+                            contentDescription = stringResource(R.string.bin_detail_cd_inspect_pin, item.pinLabel),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     }
