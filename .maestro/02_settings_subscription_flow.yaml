@@ -11,6 +11,7 @@ appId: io.appfactory.cratepin
     timeout: 10000
 - assertVisible: "CratePin Settings"
 - assertVisible: "Offline Device Vault"
+- takeScreenshot: maestro-artifacts/03_settings_hub
 - scrollUntilVisible:
     element: "Manage Plan & Compare Tiers"
     direction: DOWN
@@ -21,6 +22,7 @@ appId: io.appfactory.cratepin
     timeout: 10000
 - assertVisible: "CratePin Plan & Pro Toolkit"
 - assertVisible: "Free vs. CratePin Pro"
+- takeScreenshot: maestro-artifacts/04_pro_plan
 - scrollUntilVisible:
     element: "Activate Pro (Yearly · $19.99)"
     direction: DOWN
@@ -33,7 +35,11 @@ appId: io.appfactory.cratepin
     element: "CratePin Plan & Pro Toolkit"
     direction: UP
     timeout: 10000
-- tapOn: "^Back$"
+- back
+- extendedWaitUntil:
+    visible: "CratePin"
+    timeout: 10000
+- tapOn: "Settings"
 - extendedWaitUntil:
     visible: "CratePin Settings"
     timeout: 10000

@@ -10,6 +10,7 @@ import io.appfactory.cratepin.platform.AccountAuthRepository
 import io.appfactory.cratepin.platform.CloudSyncRepository
 import io.appfactory.cratepin.platform.EntitlementRepository
 import io.appfactory.cratepin.platform.FlavorPlatformFactory
+import io.appfactory.cratepin.platform.InAppReviewHelper
 import io.appfactory.cratepin.platform.LocalPreviewEntitlementRepository
 import io.appfactory.cratepin.platform.VisionEngine
 import java.io.File
@@ -40,4 +41,5 @@ class AppContainer(
     val cloudSyncRepository: CloudSyncRepository =
         cloudSyncRepositoryOverride ?: FlavorPlatformFactory.createCloudSyncRepository(appContext)
     val visionEngine: VisionEngine by lazy { FlavorPlatformFactory.createVisionEngine(appContext) }
+    val inAppReviewHelper: InAppReviewHelper = FlavorPlatformFactory.createInAppReviewHelper()
 }

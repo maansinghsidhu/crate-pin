@@ -10,4 +10,6 @@ object FlavorPlatformFactory {
         PlatformCloudSyncRepository(context.applicationContext)
 
     fun createVisionEngine(context: Context): VisionEngine = PlayMlKitVisionEngine()
+
+    fun createInAppReviewHelper(): InAppReviewHelper = PlatformInAppReviewHelper()
 }
