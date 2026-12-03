@@ -1,3 +1,5 @@
+![CratePin Feature Graphic](fastlane/metadata/android/en-US/images/featureGraphic.png)
+
 # CratePin
 
 **Offline-first home inventory, interactive photo-pinning, QR storage bin tracker, and circuit breaker panel mapper for Android — with zero ads and zero item caps.**
@@ -9,7 +11,7 @@
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF.svg)](gradle/libs.versions.toml)
 [![FOSS](https://img.shields.io/badge/FOSS%20Flavor-Zero%20Internet%20Permission-0284C7.svg)](app/src/foss/AndroidManifest.xml)
 
-> Distribution targets: **F-Droid** · **IzzyOnDroid** · **GitHub Releases (FOSS APK)** · **Google Play (Play AAB)**
+> **App Page**: [Northfield Software — CratePin](https://maansinghsidhu.github.io/northfield-software-ltd/apps/crate-pin.html) · **Downloads**: [GitHub Releases (FOSS APK)](https://github.com/maansinghsidhu/crate-pin/releases) · **F-Droid** · **IzzyOnDroid** · **Google Play (Play AAB)**
 
 ---
 

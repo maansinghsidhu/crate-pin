@@ -215,7 +215,9 @@ private fun SettingsFeedColumn(
                     onOpenLicenses = onShowLicenses,
                 )
             }
-            item { CollapsibleDeveloperPreviewCard(appTier = state.appTier, onSelectTier = viewModel::setAppTier) }
+            if (BuildConfig.DEBUG || BuildConfig.FLAVOR == "foss") {
+                item { CollapsibleDeveloperPreviewCard(appTier = state.appTier, onSelectTier = viewModel::setAppTier) }
+            }
         }
     }
 }

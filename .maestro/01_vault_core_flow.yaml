@@ -14,6 +14,7 @@ appId: io.appfactory.cratepin
 - extendedWaitUntil:
     visible: "Basement Rack"
     timeout: 15000
+- takeScreenshot: maestro-artifacts/01_vault_home
 - scrollUntilVisible:
     element: "Camping & Trail Gear"
     direction: DOWN
@@ -24,6 +25,7 @@ appId: io.appfactory.cratepin
     visible: "Interactive Tote Photo Pins"
     timeout: 10000
 - assertVisible: "Interactive Tote Photo Pins"
+- takeScreenshot: maestro-artifacts/02_bin_photo_pins
 - scrollUntilVisible:
     element: "Stored Items (4)"
     direction: DOWN

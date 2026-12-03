@@ -26,6 +26,7 @@ appId: io.appfactory.cratepin
     visible: "MAIN 200A LOAD CENTER"
     timeout: 10000
 - assertVisible: "MAIN 200A LOAD CENTER"
+- takeScreenshot: maestro-artifacts/05_breaker_panel
 - tapOn: "Scan"
 - extendedWaitUntil:
     visible: "QR & AI Inspection Lab"
@@ -36,3 +37,4 @@ appId: io.appfactory.cratepin
     visible: "Labels, Reports & Vault Studio"
     timeout: 10000
 - assertVisible: "Labels, Reports & Vault Studio"
+- takeScreenshot: maestro-artifacts/06_studio_labels
