@@ -35,7 +35,7 @@ appId: io.appfactory.cratepin
     element: "CratePin Plan & Pro Toolkit"
     direction: UP
     timeout: 10000
-- tapOn: "^Back$"
+- back
 - extendedWaitUntil:
     visible: "CratePin Settings"
     timeout: 10000

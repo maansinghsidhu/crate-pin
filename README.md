@@ -1,5 +1,13 @@
 ![CratePin Feature Graphic](fastlane/metadata/android/en-US/images/featureGraphic.png)
 
+<!-- SCREENSHOTS:START -->
+## Screenshots
+
+| Screen 1 | Screen 2 | Screen 3 | Screen 4 |
+| :---: | :---: | :---: | :---: |
+| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="210" alt="crate-pin screenshot 1" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="210" alt="crate-pin screenshot 2" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="210" alt="crate-pin screenshot 3" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="210" alt="crate-pin screenshot 4" /> |
+<!-- SCREENSHOTS:END -->
+
 # CratePin
 
 **Offline-first home inventory, interactive photo-pinning, QR storage bin tracker, and circuit breaker panel mapper for Android — with zero ads and zero item caps.**
