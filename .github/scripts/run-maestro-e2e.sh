@@ -12,6 +12,11 @@ APK=$(find app/build/outputs/apk/foss/debug -name "*.apk" | head -n 1)
 echo "Installing $APK..."
 adb install -r "$APK"
 
+# Dismiss any emulator boot ANR dialog (e.g. "Pixel Launcher isn't responding")
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
+adb shell input keyevent KEYCODE_BACK || true
+sleep 2
+
 # Start background screen recording (max 180s) for PR visual review
 adb shell screenrecord --time-limit 180 /sdcard/maestro-run.mp4 &
 REC_PID=$!
