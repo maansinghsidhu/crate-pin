@@ -105,6 +105,7 @@ android {
             isReturnDefaultValues = true
             all {
                 it.maxHeapSize = "2048m"
+                it.forkEvery = 2
                 it.jvmArgs("-XX:+UseG1GC")
             }
         }
