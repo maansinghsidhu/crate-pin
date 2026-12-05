@@ -141,6 +141,7 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
         }
     }
 
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun performFirebaseEmailSignIn(email: String, password: String): Result<AccountState.SignedIn> =
         try {
             val authResult = tenantAuth().signInWithEmailAndPassword(email, password).await()
@@ -154,6 +155,9 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
         } catch (e: FirebaseException) {
             Log.w(TAG, "Email sign-in failed", e)
             Result.failure(IllegalStateException(FirebaseErrorMapper.authMessage(e, "Could not sign in.")))
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "Email sign-in runtime failure", e)
+            Result.failure(IllegalStateException("Could not sign in. Try again."))
         }
 
     override suspend fun createAccountWithEmail(
@@ -178,6 +182,7 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
         }
     }
 
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun performFirebaseCreateAccount(
         displayName: String,
         email: String,
@@ -198,8 +203,12 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
     } catch (e: FirebaseException) {
         Log.w(TAG, "Create account failed", e)
         Result.failure(IllegalStateException(FirebaseErrorMapper.authMessage(e, "Could not create account.")))
+    } catch (e: RuntimeException) {
+        Log.w(TAG, "Create account runtime failure", e)
+        Result.failure(IllegalStateException("Could not create account. Try again."))
     }
 
+    @Suppress("TooGenericExceptionCaught")
     override suspend fun sendPasswordReset(email: String): Result<Unit> {
         val cleanEmail = email.trim()
         return when {
@@ -216,13 +225,16 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
                     Result.failure(
                         IllegalStateException(FirebaseErrorMapper.authMessage(e, "Could not send reset email.")),
                     )
+                } catch (e: RuntimeException) {
+                    Log.w(TAG, "Password reset runtime failure", e)
+                    Result.failure(IllegalStateException("Could not send reset email. Try again."))
                 }
         }
     }
 
     @Suppress("TooGenericExceptionCaught")
     override suspend fun reauthenticateWithGoogle(activity: Activity?): Result<Unit> {
-        val user = if (isFirebaseConfigured) tenantAuth().currentUser else null
+        val user = if (isFirebaseConfigured) runCatching { tenantAuth().currentUser }.getOrNull() else null
         val webClientId = resolveWebClientId()
         return when {
             !isFirebaseConfigured || activity == null -> {
@@ -246,8 +258,9 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
         }
     }
 
+    @Suppress("TooGenericExceptionCaught")
     override suspend fun reauthenticateWithEmail(password: String): Result<Unit> {
-        val user = if (isFirebaseConfigured) tenantAuth().currentUser else null
+        val user = if (isFirebaseConfigured) runCatching { tenantAuth().currentUser }.getOrNull() else null
         val email = user?.email.orEmpty()
         return when {
             password.isBlank() -> Result.failure(IllegalArgumentException("Enter your password to verify."))
@@ -257,7 +270,15 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
             }
             user == null -> Result.failure(IllegalStateException("No active account session found."))
             email.isBlank() -> Result.failure(IllegalStateException("This account has no email password."))
-            else -> reauthenticateUser(user, EmailAuthProvider.getCredential(email, password))
+            else ->
+                try {
+                    reauthenticateUser(user, EmailAuthProvider.getCredential(email, password))
+                } catch (ce: CancellationException) {
+                    throw ce
+                } catch (e: RuntimeException) {
+                    Log.w(TAG, "Email reauthentication runtime failure", e)
+                    Result.failure(IllegalStateException("Could not verify your sign-in. Try again."))
+                }
         }
     }
 
@@ -269,20 +290,28 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
         _accountState.value = AccountState.SignedOut
     }
 
+    @Suppress("TooGenericExceptionCaught")
     override suspend fun deleteAccount(
         onBeforeDeleteAuthUser: suspend (uid: String) -> Result<Unit>,
     ): DeleteAccountResult {
         val current = _accountState.value as? AccountState.SignedIn
-        val liveUser = if (isFirebaseConfigured) tenantAuth().currentUser else null
-        return when {
-            current == null -> DeleteAccountResult.Deleted
-            current.isPreviewSession || !isFirebaseConfigured ->
-                deletePreviewSession(current.uid, onBeforeDeleteAuthUser)
-            liveUser == null -> {
-                _accountState.value = AccountState.SignedOut
-                DeleteAccountResult.Deleted
+        val liveUser = if (isFirebaseConfigured) runCatching { tenantAuth().currentUser }.getOrNull() else null
+        return try {
+            when {
+                current == null -> DeleteAccountResult.Deleted
+                current.isPreviewSession || !isFirebaseConfigured ->
+                    deletePreviewSession(current.uid, onBeforeDeleteAuthUser)
+                liveUser == null -> {
+                    _accountState.value = AccountState.SignedOut
+                    DeleteAccountResult.Deleted
+                }
+                else -> deleteLiveFirebaseAccount(liveUser, onBeforeDeleteAuthUser)
             }
-            else -> deleteLiveFirebaseAccount(liveUser, onBeforeDeleteAuthUser)
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "Account deletion runtime failure", e)
+            DeleteAccountResult.Failure("Could not delete account right now.")
         }
     }
 
@@ -322,6 +351,7 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
         }
     }
 
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun finishFirebaseUserDeletion(user: FirebaseUser, method: AuthMethod): DeleteAccountResult = try {
         user.delete().await()
         lastAuthEpochMs.set(0L)
@@ -338,8 +368,12 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
     } catch (e: FirebaseException) {
         Log.w(TAG, "Firebase user deletion failed", e)
         DeleteAccountResult.Failure(FirebaseErrorMapper.authMessage(e, "Could not delete account right now."))
+    } catch (e: RuntimeException) {
+        Log.w(TAG, "Firebase user deletion runtime failure", e)
+        DeleteAccountResult.Failure("Could not delete account right now.")
     }
 
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun reauthenticateUser(user: FirebaseUser, credential: AuthCredential): Result<Unit> = try {
         user.reauthenticate(credential).await()
         lastAuthEpochMs.set(System.currentTimeMillis())
@@ -349,6 +383,9 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
     } catch (e: FirebaseException) {
         Log.w(TAG, "Reauthentication failed", e)
         Result.failure(IllegalStateException(FirebaseErrorMapper.authMessage(e, "Could not verify your sign-in.")))
+    } catch (e: RuntimeException) {
+        Log.w(TAG, "Reauthentication runtime failure", e)
+        Result.failure(IllegalStateException("Could not verify your sign-in."))
     }
 
     private suspend fun requestGoogleIdCredential(activity: Activity, webClientId: String): GoogleIdTokenCredential {

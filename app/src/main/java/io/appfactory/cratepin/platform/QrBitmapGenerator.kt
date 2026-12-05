@@ -18,6 +18,9 @@ import io.appfactory.cratepin.domain.model.StorageBin
  */
 object QrBitmapGenerator {
     private const val MAX_QR_PAYLOAD_BYTES = 1800
+    private const val DEFAULT_QR_PAYLOAD = "cratepin://bin/empty"
+    private const val STICKER_SUMMARY_LINE_CHARS = 34
+    private const val STICKER_SUMMARY_MAX_LINES = 4
 
     fun generateQrBitmap(
         payload: String,
@@ -26,7 +29,9 @@ object QrBitmapGenerator {
         lightColor: Int = Color.WHITE,
     ): Bitmap? {
         if (sizePx <= 0) return null
-        val safePayload = truncateUtf8(payload.ifBlank { "cratepin://bin/empty" }, MAX_QR_PAYLOAD_BYTES)
+        val safePayload =
+            truncateUtf8(payload.ifBlank { DEFAULT_QR_PAYLOAD }, MAX_QR_PAYLOAD_BYTES)
+                .ifBlank { DEFAULT_QR_PAYLOAD }
         return encodeQrMatrix(safePayload, sizePx)?.let { matrix ->
             renderMatrixToBitmap(matrix, sizePx, darkColor, lightColor)
         }
@@ -63,14 +68,24 @@ object QrBitmapGenerator {
         null
     }
 
-    private fun truncateUtf8(input: String, maxBytes: Int): String {
-        val rawBytes = input.toByteArray(Charsets.UTF_8)
-        if (rawBytes.size <= maxBytes) return input
-        var end = input.length
-        while (end > 0 && input.substring(0, end).toByteArray(Charsets.UTF_8).size > maxBytes) {
-            end--
+    internal fun truncateUtf8(input: String, maxBytes: Int): String {
+        if (maxBytes <= 0 || input.isEmpty()) return ""
+        var byteCount = 0
+        var index = 0
+        while (index < input.length) {
+            val cp = input.codePointAt(index)
+            val cpBytes =
+                when {
+                    cp <= 0x7F -> 1
+                    cp <= 0x7FF -> 2
+                    cp <= 0xFFFF -> 3
+                    else -> 4
+                }
+            if (byteCount + cpBytes > maxBytes) break
+            byteCount += cpBytes
+            index += Character.charCount(cp)
         }
-        return input.substring(0, end).ifBlank { "cratepin://bin/empty" }
+        return if (index == input.length) input else input.substring(0, index)
     }
 
     fun renderStickerCardBitmap(bin: StorageBin, roomName: String, itemSummary: String): Bitmap {
@@ -145,7 +160,8 @@ object QrBitmapGenerator {
                 color = Color.rgb(30, 41, 59)
                 textSize = 21f
             }
-        itemSummary.chunked(34).take(4).forEachIndexed { idx, line ->
+        val cappedSummary = itemSummary.take(STICKER_SUMMARY_LINE_CHARS * STICKER_SUMMARY_MAX_LINES)
+        cappedSummary.chunked(STICKER_SUMMARY_LINE_CHARS).take(STICKER_SUMMARY_MAX_LINES).forEachIndexed { idx, line ->
             canvas.drawText(line, 386f, 250f + idx * 30f, bodyPaint)
         }
         return bmp

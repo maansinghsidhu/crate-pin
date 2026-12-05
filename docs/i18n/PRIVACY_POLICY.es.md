@@ -20,7 +20,8 @@ El inicio de sesión es estrictamente opcional. Si decides activarlo en la edici
 Conservas la propiedad y el control total de tus datos en todo momento:
 - Exporta y restaura toda tu bóveda (incluidas las fotos) como archivo ZIP cifrado con **AES-256-GCM + PBKDF2-HMAC-SHA256** o JSON/ZIP sin cifrar desde **Estudio** o **Ajustes**.
 - Borra miniaturas temporales y archivos PDF/etiquetas en caché con un toque.
-- Elimina permanentemente tu cuenta en la nube y tus datos sincronizados en cualquier momento desde **Ajustes -> Cuenta -> Eliminar cuenta**, manteniendo intacta tu bóveda local.
+- Elimina permanentemente tu cuenta en la nube y tus datos sincronizados en cualquier momento desde **Ajustes -> Cuenta -> Eliminar cuenta**, manteniendo intacta tu bóveda local, o mediante el [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#crate-pin).
+- Consulta la política oficial del editor: [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#crate-pin).
 
 ## 6. Aviso de Seguridad Eléctrica
 Los mapas de disyuntores y la documentación de cuadros eléctricos de CajaPin son solo registros de referencia personal. Respeta siempre la normativa eléctrica local, corta la corriente principal antes de intervenir un cuadro y verifica tensión cero con un comprobador homologado antes de tocar cualquier cable o componente.

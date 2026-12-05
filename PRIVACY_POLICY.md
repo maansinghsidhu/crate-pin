@@ -20,7 +20,8 @@ Account sign-in is strictly optional. If you opt in on the Google Play flavor vi
 You retain full ownership and control of your data at all times:
 - Export and restore your entire vault (including photos) as an **AES-256-GCM + PBKDF2-HMAC-SHA256** encrypted ZIP archive or plain JSON/ZIP directly from **Studio** or **Settings**.
 - Clear temporary thumbnails and exported PDF/sticker cache files with one tap.
-- Permanently delete your cloud account and synced cloud data anytime from **Settings -> Account -> Delete Account** while keeping your local device vault intact.
+- Permanently delete your cloud account and synced cloud data anytime from **Settings -> Account -> Delete Account** while keeping your local device vault intact, or submit a web deletion request via the [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#crate-pin).
+- View the publisher's official [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#crate-pin).
 
 ## 6. Electrical Safety Disclaimer
 CratePin breaker maps and electrical panel documentation are provided for personal reference logs only. Always follow local electrical codes, shut off main power before servicing panels, and verify zero voltage with an approved voltage tester before touching any wiring or components.

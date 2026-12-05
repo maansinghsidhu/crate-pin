@@ -205,6 +205,7 @@ data class CratePinUiState(
     val snackbarMessage: String? = null,
     val pendingNewBinTrigger: Boolean = false,
     val sharedPhotoUri: Uri? = null,
+    val isDataLoaded: Boolean = false,
 )
 
 data class BinDraft(

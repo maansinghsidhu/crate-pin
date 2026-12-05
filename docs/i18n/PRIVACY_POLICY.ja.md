@@ -20,7 +20,8 @@ F-Droid、IzzyOnDroid、GitHub Releases で配布されるオープンソース�
 お客様はご自身のデータの完全な所有権と管理権を常に保持します。
 - **スタジオ** または **設定** から、写真を含む保管庫全体を **AES-256-GCM + PBKDF2-HMAC-SHA256** 暗号化ZIPまたは平文JSON/ZIPとしてエクスポート・復元できます。
 - 一時サムネイルや出力済みPDF・ステッカーのキャッシュファイルをワンタップで消去できます。
-- 端末内のローカル保管庫を保持したまま、**設定 -> アカウント -> アカウントを削除** からいつでもクラウドアカウントと同期済みクラウドデータを完全に削除できます。
+- 端末内のローカル保管庫を保持したまま、**設定 -> アカウント -> アカウントを削除** からいつでもクラウドアカウントと同期済みクラウドデータを完全に削除できます（Web申請: [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#crate-pin)）。
+- 発行元の公式プライバシーポリシー: [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#crate-pin)
 
 ## 6. 電気安全に関する免責事項
 クレートピンのブレーカーマップおよび分電盤ドキュメントは、個人用参考記録としてのみ提供されます。地域の電気工事規程を必ず遵守し、作業前には主幹電源を遮断し、認可された検電器で無電圧を確認してから配線や部品に触れてください。

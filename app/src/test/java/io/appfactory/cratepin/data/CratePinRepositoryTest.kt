@@ -7,6 +7,7 @@ import io.appfactory.cratepin.data.local.CratePinDatabase
 import io.appfactory.cratepin.data.preferences.ThemePreference
 import io.appfactory.cratepin.data.preferences.UserPreferencesRepository
 import io.appfactory.cratepin.data.repository.CratePinRepository
+import io.appfactory.cratepin.domain.backup.VaultBackupPayload
 import io.appfactory.cratepin.domain.model.BreakerPanel
 import io.appfactory.cratepin.domain.model.BreakerStatus
 import io.appfactory.cratepin.domain.model.BreakerType
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -221,5 +223,119 @@ class CratePinRepositoryTest {
         assertEquals("Synced 5 records", stored.lastSyncSummary)
         assertEquals(67890L, stored.lastBackupAtMs)
         assertEquals("panel-main", stored.pinnedWidgetPanelId)
+    }
+
+    @Test
+    fun restoreBackupPayload_stripsUnremappedPhotoPaths() = runTest {
+        val maliciousPayload =
+            VaultBackupPayload(
+                exportedAtMs = 100L,
+                rooms = listOf(RoomZone("r1", "Garage", ZoneType.GARAGE, createdAtMs = 1L, updatedAtMs = 1L)),
+                bins = listOf(
+                    StorageBin(
+                        id = "b1",
+                        roomId = "r1",
+                        label = "Tote",
+                        codeTag = "BIN-01",
+                        photoPath = "/data/user/0/io.appfactory.cratepin/databases/cratepin.db",
+                        createdAtMs = 1L,
+                        updatedAtMs = 1L,
+                    ),
+                ),
+                items = listOf(
+                    InventoryItem(
+                        id = "i1",
+                        binId = "b1",
+                        name = "Wrench",
+                        photoPath = "/etc/hosts",
+                        createdAtMs = 1L,
+                        updatedAtMs = 1L,
+                    ),
+                ),
+                panels = listOf(
+                    BreakerPanel(
+                        id = "p1",
+                        name = "Main",
+                        photoPath = "/sdcard/private.jpg",
+                        createdAtMs = 1L,
+                        updatedAtMs = 1L,
+                    ),
+                ),
+                embeddedPhotosBase64 = emptyMap(),
+            )
+
+        repository.restoreBackupPayload(maliciousPayload, replaceExisting = true)
+
+        assertNull(repository.binsFlow.first().single().photoPath)
+        assertNull(repository.itemsFlow.first().single().photoPath)
+        assertNull(repository.panelsFlow.first().single().photoPath)
+    }
+
+    @Test
+    fun deleteBinRoomAndPanel_removesOwnedPhotoFilesFromPhotoStorageDir() = runTest {
+        val photosDir = File(tempDir, "photos").apply { mkdirs() }
+        val binPhoto = File(photosDir, "bin_1.jpg").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+        val roomBinPhoto = File(photosDir, "bin_2.jpg").apply { writeBytes(byteArrayOf(4, 5, 6)) }
+        val panelPhoto = File(photosDir, "panel_1.jpg").apply { writeBytes(byteArrayOf(7, 8, 9)) }
+
+        repository.upsertRoom(RoomZone("r1", "Garage", ZoneType.GARAGE, createdAtMs = 1L, updatedAtMs = 1L))
+        repository.upsertBin(
+            StorageBin(
+                id = "b1",
+                roomId = "r1",
+                label = "Bin 1",
+                codeTag = "BIN-01",
+                photoPath = binPhoto.absolutePath,
+                createdAtMs = 1L,
+                updatedAtMs = 1L,
+            ),
+        )
+        repository.upsertBin(
+            StorageBin(
+                id = "b2",
+                roomId = "r1",
+                label = "Bin 2",
+                codeTag = "BIN-02",
+                photoPath = roomBinPhoto.absolutePath,
+                createdAtMs = 1L,
+                updatedAtMs = 1L,
+            ),
+        )
+        repository.upsertPanel(
+            BreakerPanel(
+                id = "p1",
+                name = "Main Panel",
+                photoPath = panelPhoto.absolutePath,
+                createdAtMs = 1L,
+                updatedAtMs = 1L,
+            ),
+        )
+
+        repository.deleteBin("b1")
+        assertFalse(binPhoto.exists())
+        assertTrue(roomBinPhoto.exists())
+
+        repository.deleteRoom("r1")
+        assertFalse(roomBinPhoto.exists())
+
+        repository.deletePanel("p1")
+        assertFalse(panelPhoto.exists())
+    }
+
+    @Test
+    fun fts5DirtyFlag_forcesRebuildEvenWhenRowCountsMatch() = runTest {
+        repository.upsertRoom(RoomZone("r1", "Garage", ZoneType.GARAGE, createdAtMs = 1L, updatedAtMs = 1L))
+        repository.upsertBin(
+            StorageBin("b1", "r1", "Winter Tote", "BIN-01", createdAtMs = 1L, updatedAtMs = 1L),
+        )
+
+        // Simulate an FTS5 sync failure after an underlying Room row update (count stays 1)
+        val writableDb = database.openHelper.writableDatabase
+        writableDb.execSQL("UPDATE bins SET label = 'Summer Kayak Gear' WHERE id = 'b1'")
+        database.markFts5Dirty()
+
+        val hits = repository.searchUnified("Kayak")
+        assertTrue(hits.any { it is UnifiedSearchResult.BinMatch && it.bin.id == "b1" })
+        assertFalse(database.fts5Dirty)
     }
 }

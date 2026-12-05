@@ -2,6 +2,7 @@ package io.appfactory.cratepin.data.preferences
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -17,7 +18,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-private val Context.cratePinPrefsDataStore: DataStore<Preferences> by preferencesDataStore(name = "cratepin_prefs")
+private val Context.cratePinPrefsDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "cratepin_prefs",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
 
 enum class ThemePreference {
     SYSTEM,

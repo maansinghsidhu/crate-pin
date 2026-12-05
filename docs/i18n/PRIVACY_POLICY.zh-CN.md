@@ -20,7 +20,8 @@
 您始终拥有数据的完整所有权与控制权：
 - 直接在**工作室**或**设置**中，将整套保险库（含照片）导出或恢复为 **AES-256-GCM + PBKDF2-HMAC-SHA256** 加密 ZIP 归档或普通 JSON/ZIP。
 - 一键清除临时缩略图与导出的 PDF/贴纸缓存文件。
-- 随时在**设置 -> 账号 -> 删除账号**永久删除您的云端账号及同步的云端数据，同时完好保留本地设备保险库。
+- 随时在**设置 -> 账号 -> 删除账号**或通过 [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#crate-pin) 永久删除您的云端账号及同步的云端数据，同时完好保留本地设备保险库。
+- 查看发布者官方政策：[Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#crate-pin)。
 
 ## 6. 用电安全免责声明
 箱钉收纳的断路器地图与配电箱文档仅供参考记录使用。请务必遵守当地电气规范，检修配电箱前切断总电源，并在触碰任何电线或元件前使用经认证的验电笔确认零电压。

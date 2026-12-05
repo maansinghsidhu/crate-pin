@@ -269,9 +269,10 @@ private fun SettingsModalDialogs(
     )
     if (showPrivacy) {
         LegalSectionDialog(
-            stringResource(R.string.legal_privacy_dialog_title),
-            CratePinLegalCopy.privacyPolicySections(),
-            onDismissPrivacy,
+            title = stringResource(R.string.legal_privacy_dialog_title),
+            sections = CratePinLegalCopy.privacyPolicySections(),
+            onDismiss = onDismissPrivacy,
+            links = rememberPrivacyLinks(),
         )
     }
     if (showTerms) {
@@ -290,6 +291,20 @@ private fun SettingsModalDialogs(
     }
     if (showLanguageDialog) {
         LanguagePickerDialog(onDismiss = onDismissLanguage)
+    }
+}
+
+@Composable
+private fun rememberPrivacyLinks(): List<Pair<String, String>> = buildList {
+    add(
+        stringResource(R.string.legal_publisher_privacy_label) to
+            stringResource(R.string.legal_privacy_policy_url),
+    )
+    if (!DistributionInfo.IS_FOSS) {
+        add(
+            stringResource(R.string.legal_account_deletion_portal_label) to
+                stringResource(R.string.legal_account_deletion_url),
+        )
     }
 }
 
@@ -416,6 +431,8 @@ private fun PlayAccountSectionBody(
     onRequestLogout: () -> Unit,
     onRequestDelete: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val deletionPortalUrl = stringResource(R.string.legal_account_deletion_url)
     when (val acct = state.accountState) {
         AccountState.SignedOut -> {
             Text(
@@ -440,6 +457,18 @@ private fun PlayAccountSectionBody(
                 onSyncNow = onSyncNow,
                 onRequestLogout = onRequestLogout,
                 onRequestDelete = onRequestDelete,
+            )
+        }
+    }
+    if (!DistributionInfo.IS_FOSS) {
+        TextButton(
+            onClick = { openExternalLegalUrl(context, deletionPortalUrl) },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.legal_account_deletion_portal_label),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

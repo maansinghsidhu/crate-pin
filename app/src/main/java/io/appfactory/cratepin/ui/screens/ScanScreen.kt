@@ -86,8 +86,9 @@ fun ScanScreen(state: CratePinUiState, viewModel: CratePinViewModel, modifier: M
     var selectedTargetBinId by rememberSaveable { mutableStateOf(state.bins.firstOrNull()?.id.orEmpty()) }
 
     LaunchedEffect(state.bins) {
+        if (state.bins.isEmpty()) return@LaunchedEffect
         if (selectedTargetBinId.isBlank() || state.bins.none { it.id == selectedTargetBinId }) {
-            selectedTargetBinId = state.bins.firstOrNull()?.id.orEmpty()
+            selectedTargetBinId = state.bins.first().id
         }
     }
     LaunchedEffect(state.sharedPhotoUri) {

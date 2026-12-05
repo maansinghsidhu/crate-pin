@@ -34,8 +34,22 @@ abstract class CratePinDatabase : RoomDatabase() {
     @Volatile
     private var fts5Supported: Boolean? = null
 
+    @Volatile
+    internal var fts5Dirty: Boolean = false
+
     private fun isFts5Supported(db: SupportSQLiteDatabase): Boolean =
         fts5Supported ?: hasFts5CompileOption(db).also { fts5Supported = it }
+
+    fun markFts5Dirty() {
+        fts5Dirty = true
+        runCatching {
+            val db = openHelper.writableDatabase
+            if (isFts5Supported(db)) {
+                ensureFts5Table(db)
+                setFts5DirtyFlag(db, true)
+            }
+        }
+    }
 
     fun upsertFts5Doc(docType: String, docId: String, title: String, body: String, codeTag: String) {
         runCatching {
@@ -54,6 +68,8 @@ abstract class CratePinDatabase : RoomDatabase() {
                 stmt.bindString(5, codeTag)
                 stmt.executeInsert()
             }
+        }.onFailure {
+            markFts5Dirty()
         }
     }
 
@@ -66,6 +82,8 @@ abstract class CratePinDatabase : RoomDatabase() {
                 "DELETE FROM cratepin_fts5 WHERE doc_type = ? AND doc_id = ?",
                 arrayOf(docType, docId),
             )
+        }.onFailure {
+            markFts5Dirty()
         }
     }
 
@@ -82,7 +100,9 @@ abstract class CratePinDatabase : RoomDatabase() {
         if (startedLocalTx) db.beginTransaction()
         try {
             populateFts5Rows(db, rooms, bins, items, breakers)
+            setFts5DirtyFlag(db, false)
             if (startedLocalTx) db.setTransactionSuccessful()
+            fts5Dirty = false
         } finally {
             if (startedLocalTx) db.endTransaction()
         }
@@ -143,10 +163,19 @@ abstract class CratePinDatabase : RoomDatabase() {
      */
     fun queryFts5(matchExpr: String, limit: Int = DEFAULT_FTS_LIMIT): List<Pair<String, String>>? {
         val db = openHelper.readableDatabase
-        return when {
-            !isFts5Supported(db) -> null
-            matchExpr.isBlank() -> emptyList()
-            else -> executeFts5Query(db, matchExpr, limit)
+        if (!isFts5Supported(db)) return null
+        if (fts5Dirty) {
+            runCatching {
+                val writableDb = openHelper.writableDatabase
+                ensureFts5Table(writableDb)
+                reconcileFts5IfNeeded(writableDb, forceDirty = true)
+                fts5Dirty = false
+            }
+        }
+        return if (matchExpr.isBlank()) {
+            emptyList()
+        } else {
+            executeFts5Query(db, matchExpr, limit)
         }
     }
 
@@ -245,26 +274,51 @@ abstract class CratePinDatabase : RoomDatabase() {
                 )
                 """.trimIndent(),
             )
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS cratepin_fts5_meta (
+                    id INTEGER PRIMARY KEY CHECK (id = 1),
+                    dirty INTEGER NOT NULL DEFAULT 0
+                )
+                """.trimIndent(),
+            )
+            db.execSQL("INSERT OR IGNORE INTO cratepin_fts5_meta (id, dirty) VALUES (1, 0)")
         }
 
-        internal fun reconcileFts5IfNeeded(db: SupportSQLiteDatabase) {
+        internal fun setFts5DirtyFlag(db: SupportSQLiteDatabase, dirty: Boolean) {
+            db.execSQL(
+                "INSERT OR REPLACE INTO cratepin_fts5_meta (id, dirty) VALUES (1, ?)",
+                arrayOf(if (dirty) 1 else 0),
+            )
+        }
+
+        internal fun isFts5DirtyFlag(db: SupportSQLiteDatabase): Boolean = runCatching {
+            db.query("SELECT dirty FROM cratepin_fts5_meta WHERE id = 1").use { cursor ->
+                cursor.moveToFirst() && cursor.getInt(0) != 0
+            }
+        }.getOrDefault(false)
+
+        internal fun reconcileFts5IfNeeded(db: SupportSQLiteDatabase, forceDirty: Boolean = false) {
+            val isDirty = forceDirty || isFts5DirtyFlag(db)
             var expectedCount = 0L
             var ftsCount = 0L
-            db.query(
-                """
-                SELECT
-                    (SELECT COUNT(*) FROM bins) +
-                    (SELECT COUNT(*) FROM items) +
-                    (SELECT COUNT(*) FROM breakers),
-                    (SELECT COUNT(*) FROM cratepin_fts5)
-                """.trimIndent(),
-            ).use { cursor ->
-                if (cursor.moveToFirst()) {
-                    expectedCount = cursor.getLong(0)
-                    ftsCount = cursor.getLong(1)
+            if (!isDirty) {
+                db.query(
+                    """
+                    SELECT
+                        (SELECT COUNT(*) FROM bins) +
+                        (SELECT COUNT(*) FROM items) +
+                        (SELECT COUNT(*) FROM breakers),
+                        (SELECT COUNT(*) FROM cratepin_fts5)
+                    """.trimIndent(),
+                ).use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        expectedCount = cursor.getLong(0)
+                        ftsCount = cursor.getLong(1)
+                    }
                 }
             }
-            if (expectedCount != ftsCount) {
+            if (isDirty || expectedCount != ftsCount) {
                 db.beginTransaction()
                 try {
                     db.execSQL("DELETE FROM cratepin_fts5")
@@ -303,6 +357,7 @@ abstract class CratePinDatabase : RoomDatabase() {
                         LEFT JOIN rooms r ON r.id = br.roomId
                         """.trimIndent(),
                     )
+                    setFts5DirtyFlag(db, false)
                     db.setTransactionSuccessful()
                 } finally {
                     db.endTransaction()

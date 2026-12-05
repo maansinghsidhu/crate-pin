@@ -84,14 +84,31 @@ fun VaultScreen(state: CratePinUiState, viewModel: CratePinViewModel, modifier: 
     }
 
     val activeBin = state.bins.firstOrNull { it.id == state.activeBinId }
-    if (activeBin != null) {
+    val resolvedActiveBin =
+        activeBin ?: state.activeBinId?.takeIf { !state.isDataLoaded }?.let { pendingId ->
+            StorageBin(
+                id = pendingId,
+                roomId = "",
+                label = "",
+                codeTag = "",
+                createdAtMs = 0L,
+                updatedAtMs = 0L,
+            )
+        }
+    LaunchedEffect(state.isDataLoaded, state.activeBinId, activeBin) {
+        if (state.isDataLoaded && state.activeBinId != null && activeBin == null) {
+            viewModel.openBinDetail(null)
+        }
+    }
+    if (resolvedActiveBin != null) {
         BinDetailScreen(
-            bin = activeBin,
-            room = state.rooms.firstOrNull { it.id == activeBin.roomId },
+            bin = resolvedActiveBin,
+            room = state.rooms.firstOrNull { it.id == resolvedActiveBin.roomId },
             rooms = state.rooms,
-            items = state.items.filter { it.binId == activeBin.id },
+            items = state.items.filter { it.binId == resolvedActiveBin.id },
             viewModel = viewModel,
             onBack = { viewModel.openBinDetail(null) },
+            isDataLoaded = state.isDataLoaded,
         )
         return
     }

@@ -20,7 +20,8 @@ Eine Kontoanmeldung ist völlig optional. Wenn du dich in der Google-Play-Varian
 Du behältst jederzeit die volle Eigentümerschaft und Kontrolle über deine Daten:
 - Exportiere und wiederherstelle deinen gesamten Tresor (inklusive Fotos) als mit **AES-256-GCM + PBKDF2-HMAC-SHA256** verschlüsseltes ZIP-Archiv oder als einfaches JSON/ZIP über **Studio** oder **Einstellungen**.
 - Lösche temporäre Vorschaubilder sowie exportierte PDF-/Etiketten-Cachedateien mit einem Tipp.
-- Lösche dein Cloud-Konto und synchronisierte Cloud-Daten jederzeit dauerhaft unter **Einstellungen -> Konto -> Konto löschen**, während dein lokaler Gerätetresor erhalten bleibt.
+- Lösche dein Cloud-Konto und synchronisierte Cloud-Daten jederzeit dauerhaft unter **Einstellungen -> Konto -> Konto löschen**, während dein lokaler Gerätetresor erhalten bleibt, oder über das [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#crate-pin).
+- Lies die offizielle Datenschutzerklärung des Herausgebers: [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#crate-pin).
 
 ## 6. Hinweis zur elektrischen Sicherheit
 KistePin-Sicherungspläne und Verteilerdokumentationen dienen ausschließlich der persönlichen Übersicht. Befolge stets die örtlichen Elektrovorschriften, schalte vor Arbeiten am Verteiler die Hauptstromversorgung ab und prüfe mit einem zugelassenen Spannungsprüfer auf Spannungsfreiheit, bevor du Leitungen oder Bauteile berührst.

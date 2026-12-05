@@ -105,12 +105,24 @@ internal object PdfDrawPalette {
     }
 
     fun trimToWidth(text: String, paint: Paint, maxWidth: Float): String {
-        if (paint.measureText(text) <= maxWidth) return text
-        var end = text.length
-        while (end > 1 && paint.measureText(text.substring(0, end) + "…") > maxWidth) {
-            end--
+        val ellipsis = "…"
+        return when {
+            text.isEmpty() || maxWidth <= 0f -> ""
+            paint.measureText(text) <= maxWidth -> text
+            else -> {
+                val availableWidth = (maxWidth - paint.measureText(ellipsis)).coerceAtLeast(0f)
+                val count = paint.breakText(text, true, availableWidth, null)
+                when {
+                    count <= 0 -> ellipsis
+                    count >= text.length -> text
+                    else -> {
+                        val safeEnd =
+                            if (Character.isLowSurrogate(text[count])) (count - 1).coerceAtLeast(0) else count
+                        if (safeEnd <= 0) ellipsis else text.substring(0, safeEnd) + ellipsis
+                    }
+                }
+            }
         }
-        return text.substring(0, end) + "…"
     }
 }
 

@@ -35,6 +35,15 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         if (savedInstanceState == null) {
             consumeIntent(intent)
+        } else {
+            launchAction = savedInstanceState.getString(KEY_LAUNCH_ACTION)
+            sharedPhotoUri =
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    savedInstanceState.getParcelable(KEY_SHARED_PHOTO_URI, Uri::class.java)
+                } else {
+                    @Suppress("DEPRECATION")
+                    savedInstanceState.getParcelable(KEY_SHARED_PHOTO_URI)
+                }
         }
         setContent {
             val darkTheme =
@@ -64,10 +73,17 @@ class MainActivity : ComponentActivity() {
                     onIntentConsumed = {
                         launchAction = null
                         sharedPhotoUri = null
+                        setIntent(Intent(this, MainActivity::class.java))
                     },
                 )
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_LAUNCH_ACTION, launchAction)
+        outState.putParcelable(KEY_SHARED_PHOTO_URI, sharedPhotoUri)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -78,8 +94,14 @@ class MainActivity : ComponentActivity() {
 
     private fun consumeIntent(intent: Intent?) {
         if (intent == null) return
-        launchAction = intent.action
-        if (intent.action == Intent.ACTION_SEND && intent.type?.startsWith("image/") == true) {
+        val action = intent.action
+        val isKnownAction =
+            action == ACTION_SCAN_QR ||
+                action == ACTION_BREAKER_MAP ||
+                action == ACTION_NEW_BIN ||
+                action == ACTION_SEARCH_LOOKUP
+        launchAction = if (isKnownAction) action else null
+        if (action == Intent.ACTION_SEND && intent.type?.startsWith("image/") == true) {
             sharedPhotoUri =
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
@@ -95,5 +117,7 @@ class MainActivity : ComponentActivity() {
         const val ACTION_BREAKER_MAP = "io.appfactory.cratepin.action.BREAKER_MAP"
         const val ACTION_NEW_BIN = "io.appfactory.cratepin.action.NEW_BIN"
         const val ACTION_SEARCH_LOOKUP = "io.appfactory.cratepin.action.SEARCH_LOOKUP"
+        private const val KEY_LAUNCH_ACTION = "launch_action"
+        private const val KEY_SHARED_PHOTO_URI = "shared_photo_uri"
     }
 }

@@ -20,7 +20,8 @@ F-Droid, IzzyOnDroid 및 GitHub Releases를 통해 배포되는 오픈소스 `fo
 사용자는 언제나 자신의 데이터에 대한 완전한 소유권과 제어권을 가집니다.
 - **스튜디오** 또는 **설정**에서 사진이 포함된 전체 보관함을 **AES-256-GCM + PBKDF2-HMAC-SHA256** 암호화 ZIP 아카이브 또는 일반 JSON/ZIP으로 내보내고 복원할 수 있습니다.
 - 탭 한 번으로 임시 썸네일과 내보낸 PDF/스티커 캐시 파일을 삭제할 수 있습니다.
-- 기기의 로컬 보관함을 그대로 유지한 채 **설정 -> 계정 -> 계정 삭제**에서 언제든 클라우드 계정과 동기화된 클라우드 데이터를 영구 삭제할 수 있습니다.
+- 기기의 로컬 보관함을 그대로 유지한 채 **설정 -> 계정 -> 계정 삭제**에서 언제든 클라우드 계정과 동기화된 클라우드 데이터를 영구 삭제하거나 [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#crate-pin)을 통해 요청할 수 있습니다.
+- 게시자 공식 개인정보 처리방침: [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#crate-pin)
 
 ## 6. 전기 안전 고지
 크레이트핀의 차단기 지도와 분전함 문서는 개인 참고 기록 용도로만 제공됩니다. 항상 지역 전기 규정을 준수하고, 패널 점검 전 주 전원을 차단하며, 배선이나 부품을 만지기 전에 공인된 검전기로 무전압 상태를 반드시 확인하십시오.

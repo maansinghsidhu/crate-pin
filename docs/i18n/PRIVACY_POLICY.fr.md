@@ -20,7 +20,8 @@ La connexion à un compte est strictement optionnelle. Si vous l'activez dans la
 Vous conservez la pleine propriété et le contrôle total de vos données à tout moment :
 - Exportez et restaurez l'ensemble de votre coffre (photos incluses) sous forme d'archive ZIP chiffrée **AES-256-GCM + PBKDF2-HMAC-SHA256** ou JSON/ZIP simple depuis **Studio** ou **Paramètres**.
 - Effacez les miniatures temporaires et le cache PDF/étiquettes en un geste.
-- Supprimez définitivement votre compte cloud et vos données synchronisées à tout moment dans **Paramètres -> Compte -> Supprimer le compte** tout en conservant votre coffre local intact.
+- Supprimez définitivement votre compte cloud et vos données synchronisées à tout moment dans **Paramètres -> Compte -> Supprimer le compte** tout en conservant votre coffre local intact, ou via le [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#crate-pin).
+- Consultez la politique officielle de l'éditeur : [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#crate-pin).
 
 ## 6. Avertissement de Sécurité Électrique
 Les cartes de disjoncteurs et schémas électriques CaissePin sont fournis uniquement à titre de référence personnelle. Respectez toujours les normes électriques locales, coupez l'alimentation générale avant toute intervention et vérifiez l'absence de tension avec un vérificateur homologué avant de toucher un conducteur ou composant.

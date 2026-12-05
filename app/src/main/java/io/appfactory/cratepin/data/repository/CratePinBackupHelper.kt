@@ -9,6 +9,10 @@ import java.io.File
 import java.util.Base64
 
 internal object CratePinBackupHelper {
+    private const val MAX_PHOTO_BYTES = 8L * 1024L * 1024L
+    private const val MAX_TOTAL_PHOTO_BYTES = 36L * 1024L * 1024L
+    private const val MAX_PHOTO_BASE64_CHARS = 12 * 1024 * 1024
+
     suspend fun exportPayload(database: CratePinDatabase): VaultBackupPayload {
         val rooms = database.roomDao().snapshot().map { it.toDomain() }
         val bins = database.binDao().snapshot().map { it.toDomain() }
@@ -23,11 +27,17 @@ internal object CratePinBackupHelper {
         }
         val embeddedPhotos = LinkedHashMap<String, String>(photoPaths.size)
         val encoder = Base64.getEncoder()
+        var totalExportedBytes = 0L
         photoPaths.forEach { path ->
             runCatching {
                 val file = File(path)
-                if (file.isFile && file.canRead() && file.length() > 0L) {
-                    embeddedPhotos[path] = encoder.encodeToString(file.readBytes())
+                val size = file.length()
+                if (file.isFile && file.canRead() && size in 1L..MAX_PHOTO_BYTES) {
+                    if (totalExportedBytes + size <= MAX_TOTAL_PHOTO_BYTES) {
+                        val bytes = file.readBytes()
+                        totalExportedBytes += bytes.size.toLong()
+                        embeddedPhotos[path] = encoder.encodeToString(bytes)
+                    }
                 }
             }
         }
@@ -73,13 +83,13 @@ internal object CratePinBackupHelper {
     ): MappedBackupEntities = MappedBackupEntities(
         rooms = payload.rooms.map { it.toEntity() },
         bins = payload.bins.map { bin ->
-            bin.copy(photoPath = bin.photoPath?.let { remappedPhotos[it] ?: it }).toEntity()
+            bin.copy(photoPath = bin.photoPath?.let { remappedPhotos[it] }).toEntity()
         },
         items = payload.items.map { item ->
-            item.copy(photoPath = item.photoPath?.let { remappedPhotos[it] ?: it }).toEntity()
+            item.copy(photoPath = item.photoPath?.let { remappedPhotos[it] }).toEntity()
         },
         panels = payload.panels.map { panel ->
-            panel.copy(photoPath = panel.photoPath?.let { remappedPhotos[it] ?: it }).toEntity()
+            panel.copy(photoPath = panel.photoPath?.let { remappedPhotos[it] }).toEntity()
         },
         breakers = payload.breakers.map { it.toEntity() },
     )
@@ -149,14 +159,21 @@ internal object CratePinBackupHelper {
         val decoder = Base64.getDecoder()
         val remapped = LinkedHashMap<String, String>(embeddedPhotosBase64.size)
         val usedFileNames = HashSet<String>()
+        var totalRestoredBytes = 0L
         embeddedPhotosBase64.entries.forEachIndexed { index, (originalPath, encoded) ->
+            if (encoded.length > MAX_PHOTO_BASE64_CHARS) return@forEachIndexed
             runCatching {
                 val bytes = decoder.decode(encoded)
+                val size = bytes.size.toLong()
+                if (size <= 0L || size > MAX_PHOTO_BYTES || totalRestoredBytes + size > MAX_TOTAL_PHOTO_BYTES) {
+                    return@runCatching
+                }
                 val baseName = sanitizeFileName(File(originalPath).name, fallback = "photo_$index.jpg")
                 val uniqueName = ensureUniqueName(canonicalDir, baseName, usedFileNames)
                 val targetFile = File(canonicalDir, uniqueName).canonicalFile
                 if (targetFile.parentFile != canonicalDir) return@runCatching
                 targetFile.writeBytes(bytes)
+                totalRestoredBytes += size
                 remapped[originalPath] = targetFile.absolutePath
             }
         }

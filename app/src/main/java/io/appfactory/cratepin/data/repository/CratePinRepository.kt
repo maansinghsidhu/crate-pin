@@ -85,8 +85,20 @@ class CratePinRepository(private val database: CratePinDatabase, private val pho
     }
 
     suspend fun deleteRoom(roomId: String) {
+        val candidatePhotos = LinkedHashSet<String>()
         database.withTransaction {
             val binIds = binDao.findIdsByRoomId(roomId)
+            val binIdSet = binIds.toHashSet()
+            binDao.snapshot().forEach { bin ->
+                if (bin.id in binIdSet) {
+                    bin.photoPath?.takeIf(String::isNotBlank)?.let(candidatePhotos::add)
+                }
+            }
+            itemDao.snapshot().forEach { item ->
+                if (item.binId in binIdSet) {
+                    item.photoPath?.takeIf(String::isNotBlank)?.let(candidatePhotos::add)
+                }
+            }
             binIds.forEach { binId ->
                 itemDao.findIdsByBinId(binId).forEach { itemId ->
                     database.deleteFts5Doc(CratePinDatabase.DOC_TYPE_ITEM, itemId)
@@ -107,6 +119,7 @@ class CratePinRepository(private val database: CratePinDatabase, private val pho
             binDao.deleteByRoomId(roomId)
             roomDao.deleteById(roomId)
         }
+        deleteOwnedPhotosIfUnreferenced(candidatePhotos)
     }
 
     suspend fun findBinById(binId: String): StorageBin? = binDao.findById(binId)?.toDomain()
@@ -124,7 +137,14 @@ class CratePinRepository(private val database: CratePinDatabase, private val pho
     }
 
     suspend fun deleteBin(binId: String) {
+        val candidatePhotos = LinkedHashSet<String>()
         database.withTransaction {
+            binDao.findById(binId)?.photoPath?.takeIf(String::isNotBlank)?.let(candidatePhotos::add)
+            itemDao.snapshot().forEach { item ->
+                if (item.binId == binId) {
+                    item.photoPath?.takeIf(String::isNotBlank)?.let(candidatePhotos::add)
+                }
+            }
             itemDao.findIdsByBinId(binId).forEach { itemId ->
                 database.deleteFts5Doc(CratePinDatabase.DOC_TYPE_ITEM, itemId)
             }
@@ -132,6 +152,7 @@ class CratePinRepository(private val database: CratePinDatabase, private val pho
             binDao.deleteById(binId)
             database.deleteFts5Doc(CratePinDatabase.DOC_TYPE_BIN, binId)
         }
+        deleteOwnedPhotosIfUnreferenced(candidatePhotos)
     }
 
     suspend fun findBinByQr(rawPayload: String): StorageBin? {
@@ -171,11 +192,13 @@ class CratePinRepository(private val database: CratePinDatabase, private val pho
     }
 
     suspend fun updateItemPin(itemId: String, pinX: Float?, pinY: Float?) {
+        val safeX = pinX?.takeIf { it.isFinite() }?.coerceIn(0f, 1f)
+        val safeY = pinY?.takeIf { it.isFinite() }?.coerceIn(0f, 1f)
         database.withTransaction {
             val existing = itemDao.findById(itemId) ?: return@withTransaction
             val updated = existing.copy(
-                pinX = pinX,
-                pinY = pinY,
+                pinX = safeX,
+                pinY = safeY,
                 updatedAtMs = System.currentTimeMillis(),
             )
             itemDao.upsert(updated)
@@ -183,10 +206,13 @@ class CratePinRepository(private val database: CratePinDatabase, private val pho
     }
 
     suspend fun deleteItem(itemId: String) {
+        val candidatePhotos = LinkedHashSet<String>()
         database.withTransaction {
+            itemDao.findById(itemId)?.photoPath?.takeIf(String::isNotBlank)?.let(candidatePhotos::add)
             itemDao.deleteById(itemId)
             database.deleteFts5Doc(CratePinDatabase.DOC_TYPE_ITEM, itemId)
         }
+        deleteOwnedPhotosIfUnreferenced(candidatePhotos)
     }
 
     suspend fun findPanelById(panelId: String): BreakerPanel? = panelDao.findById(panelId)?.toDomain()
@@ -196,13 +222,16 @@ class CratePinRepository(private val database: CratePinDatabase, private val pho
     }
 
     suspend fun deletePanel(panelId: String) {
+        val candidatePhotos = LinkedHashSet<String>()
         database.withTransaction {
+            panelDao.findById(panelId)?.photoPath?.takeIf(String::isNotBlank)?.let(candidatePhotos::add)
             breakerDao.findIdsByPanelId(panelId).forEach { breakerId ->
                 database.deleteFts5Doc(CratePinDatabase.DOC_TYPE_BREAKER, breakerId)
             }
             breakerDao.deleteByPanelId(panelId)
             panelDao.deleteById(panelId)
         }
+        deleteOwnedPhotosIfUnreferenced(candidatePhotos)
     }
 
     suspend fun upsertBreaker(breaker: CircuitBreaker) {
@@ -215,11 +244,13 @@ class CratePinRepository(private val database: CratePinDatabase, private val pho
     }
 
     suspend fun updateBreakerPin(breakerId: String, pinX: Float?, pinY: Float?) {
+        val safeX = pinX?.takeIf { it.isFinite() }?.coerceIn(0f, 1f)
+        val safeY = pinY?.takeIf { it.isFinite() }?.coerceIn(0f, 1f)
         database.withTransaction {
             val existing = breakerDao.findById(breakerId) ?: return@withTransaction
             val updated = existing.copy(
-                pinX = pinX,
-                pinY = pinY,
+                pinX = safeX,
+                pinY = safeY,
                 updatedAtMs = System.currentTimeMillis(),
             )
             breakerDao.upsert(updated)
@@ -360,6 +391,38 @@ class CratePinRepository(private val database: CratePinDatabase, private val pho
             trippedBreakerCount = breakers.count { it.status == BreakerStatus.TRIPPED },
             lastActivityMs = lastActivity,
         )
+    }
+
+    private suspend fun deleteOwnedPhotosIfUnreferenced(candidatePaths: Set<String>) {
+        val dir = photoStorageDir ?: return
+        if (candidatePaths.isEmpty()) return
+        val canonicalDir = runCatching { dir.canonicalFile }.getOrNull() ?: return
+        val remainingCanonicalPaths = buildSet {
+            binDao.snapshot().forEach { bin ->
+                bin.photoPath?.takeIf(String::isNotBlank)?.let {
+                    runCatching { File(it).canonicalPath }.getOrNull()?.let(::add)
+                }
+            }
+            itemDao.snapshot().forEach { item ->
+                item.photoPath?.takeIf(String::isNotBlank)?.let {
+                    runCatching { File(it).canonicalPath }.getOrNull()?.let(::add)
+                }
+            }
+            panelDao.snapshot().forEach { panel ->
+                panel.photoPath?.takeIf(String::isNotBlank)?.let {
+                    runCatching { File(it).canonicalPath }.getOrNull()?.let(::add)
+                }
+            }
+        }
+        candidatePaths.forEach { rawPath ->
+            runCatching {
+                val candidate = File(rawPath).canonicalFile
+                val isOwned = candidate.toPath().startsWith(canonicalDir.toPath()) && candidate != canonicalDir
+                if (isOwned && candidate.path !in remainingCanonicalPaths && candidate.isFile) {
+                    candidate.delete()
+                }
+            }
+        }
     }
 
     private fun joinNonBlank(vararg parts: String?): String =

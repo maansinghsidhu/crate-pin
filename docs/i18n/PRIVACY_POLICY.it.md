@@ -20,7 +20,8 @@ L'accesso con account è strettamente facoltativo. Se scegli di attivarlo nella 
 Mantieni in ogni momento la piena proprietà e il controllo dei tuoi dati:
 - Esporta e ripristina l'intero archivio (foto incluse) come archivio ZIP cifrato **AES-256-GCM + PBKDF2-HMAC-SHA256** o JSON/ZIP semplice da **Studio** o **Impostazioni**.
 - Cancella miniature temporanee e file PDF/etichette in cache con un tocco.
-- Elimina definitivamente il tuo account cloud e i dati sincronizzati in qualsiasi momento da **Impostazioni -> Account -> Elimina Account**, mantenendo intatto il tuo archivio locale.
+- Elimina definitivamente il tuo account cloud e i dati sincronizzati in qualsiasi momento da **Impostazioni -> Account -> Elimina Account**, mantenendo intatto il tuo archivio locale, oppure tramite [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#crate-pin).
+- Consulta l'informativa ufficiale dell'editore: [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#crate-pin).
 
 ## 6. Avviso sulla Sicurezza Elettrica
 Le mappe degli interruttori e la documentazione dei quadri elettrici di CassaPin hanno scopo esclusivamente di riferimento personale. Rispetta sempre le normative elettriche locali, togli l'alimentazione generale prima di intervenire sui quadri e verifica l'assenza di tensione con un tester omologato prima di toccare cavi o componenti.

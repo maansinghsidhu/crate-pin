@@ -2,12 +2,14 @@ package io.appfactory.cratepin.platform
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.appfactory.cratepin.BuildConfig
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,7 +22,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-private val Context.entitlementDataStore by preferencesDataStore(name = "entitlements")
+private val Context.entitlementDataStore by preferencesDataStore(
+    name = "entitlements",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
 
 /**
  * Local DataStore-backed EntitlementRepository for pre-Play-Console builds and FOSS builds.
@@ -44,7 +49,17 @@ class LocalPreviewEntitlementRepository(
     override val isBillingLive: Boolean = BuildConfig.BILLING_ENABLED
 
     init {
-        scope.launch { refreshEntitlements() }
+        scope.launch {
+            try {
+                refreshEntitlements()
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: IOException) {
+                applyTier(AppTier.FREE)
+            } catch (_: IllegalStateException) {
+                applyTier(AppTier.FREE)
+            }
+        }
     }
 
     override suspend fun setPreviewTier(tier: AppTier) {

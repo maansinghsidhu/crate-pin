@@ -20,7 +20,8 @@ Login akun sepenuhnya opsional. Jika Anda memilih ikut serta pada varian Google 
 Anda memegang kepemilikan dan kendali penuh atas data Anda setiap saat:
 - Ekspor dan pulihkan seluruh brankas Anda (termasuk foto) sebagai arsip ZIP terenkripsi **AES-256-GCM + PBKDF2-HMAC-SHA256** atau JSON/ZIP biasa langsung dari **Studio** atau **Pengaturan**.
 - Bersihkan thumbnail sementara dan file cache PDF/stiker yang diekspor dengan satu ketukan.
-- Hapus akun cloud dan data cloud tersinkronisasi Anda secara permanen kapan saja dari **Pengaturan -> Akun -> Hapus Akun** sambil tetap menjaga brankas perangkat lokal tetap utuh.
+- Hapus akun cloud dan data cloud tersinkronisasi Anda secara permanen kapan saja dari **Pengaturan -> Akun -> Hapus Akun** sambil tetap menjaga brankas perangkat lokal tetap utuh, atau melalui [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#crate-pin).
+- Lihat kebijakan resmi penerbit: [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#crate-pin).
 
 ## 6. Penafian Keselamatan Listrik
 Peta sekring dan dokumentasi panel listrik CratePin disediakan hanya sebagai catatan referensi pribadi. Selalu patuhi peraturan kelistrikan setempat, matikan daya utama sebelum menyervis panel, dan verifikasi tegangan nol dengan penguji tegangan resmi sebelum menyentuh kabel atau komponen apa pun.

@@ -296,13 +296,15 @@ private fun ReticleAndPulseOverlay(lastDroppedCoord: Offset?, pulseProgress: Flo
             drawLine(tickColor, Offset(0f, yPos), Offset(8.dp.toPx(), yPos), 1.5f)
         }
         lastDroppedCoord?.let { norm ->
-            val center = Offset(norm.x * size.width, norm.y * size.height)
-            val radius = 10.dp.toPx() + (38.dp.toPx() * pulseProgress)
-            drawCircle(
-                color = cyan.copy(alpha = (1f - pulseProgress).coerceIn(0f, 1f)),
-                radius = radius,
-                center = center,
-            )
+            if (norm.x.isFinite() && norm.y.isFinite()) {
+                val center = Offset(norm.x * size.width, norm.y * size.height)
+                val radius = 10.dp.toPx() + (38.dp.toPx() * pulseProgress)
+                drawCircle(
+                    color = cyan.copy(alpha = (1f - pulseProgress).coerceIn(0f, 1f)),
+                    radius = radius,
+                    center = center,
+                )
+            }
         }
     }
 }
@@ -436,8 +438,15 @@ private fun KeyedPinMarker(
         var dragOffset by remember(pin.x, pin.y) { mutableStateOf(Offset.Zero) }
         val dropScale = rememberPinDropScale(pin.id)
         val (pinColor, contentColor) = pinColorsForTone(pin.tone, extended)
-        val xPx = (pin.x * canvasWidthPx + dragOffset.x - touchBoxPx / 2f).roundToInt()
-        val yPx = (pin.y * canvasHeightPx + dragOffset.y - touchBoxPx / 2f).roundToInt()
+        val safePinX = pin.x.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0.5f
+        val safePinY = pin.y.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0.5f
+        val safeWidth = canvasWidthPx.takeIf { it.isFinite() && it > 0f } ?: 1f
+        val safeHeight = canvasHeightPx.takeIf { it.isFinite() && it > 0f } ?: 1f
+        val safeTouchBox = touchBoxPx.takeIf { it.isFinite() && it >= 0f } ?: 0f
+        val rawXPx = safePinX * safeWidth + dragOffset.x - safeTouchBox / 2f
+        val rawYPx = safePinY * safeHeight + dragOffset.y - safeTouchBox / 2f
+        val xPx = if (rawXPx.isFinite()) rawXPx.roundToInt() else 0
+        val yPx = if (rawYPx.isFinite()) rawYPx.roundToInt() else 0
         val scaleFactor = (if (pin.isSelected) 1.18f else 1f) * dropScale
 
         val pinDesc = stringResource(R.string.canvas_cd_pin_semantics, pin.badgeText, pin.title)
@@ -450,41 +459,18 @@ private fun KeyedPinMarker(
                     contentDescription = pinDesc
                 }
                 .pointerInput(pin.id) { detectTapGestures { latestOnSelect() } }
-                .pointerInput(pin.id, canvasWidthPx, canvasHeightPx, zoomScale) {
-                    var lastTickDistance = 0f
-                    detectDragGestures(
-                        onDragStart = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            lastTickDistance = 0f
-                            latestOnDragCoordChange(Offset(pin.x, pin.y))
-                        },
-                        onDrag = { change, dragAmount ->
-                            change.consume()
-                            dragOffset += Offset(dragAmount.x / zoomScale, dragAmount.y / zoomScale)
-                            val dragX = ((pin.x * canvasWidthPx + dragOffset.x) / canvasWidthPx)
-                                .coerceIn(0.04f, 0.96f)
-                            val dragY = ((pin.y * canvasHeightPx + dragOffset.y) / canvasHeightPx)
-                                .coerceIn(0.06f, 0.94f)
-                            latestOnDragCoordChange(Offset(dragX, dragY))
-                            lastTickDistance += dragAmount.getDistance()
-                            if (lastTickDistance >= 42f) {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                lastTickDistance = 0f
-                            }
-                        },
-                        onDragEnd = {
-                            val rawX = (pin.x * canvasWidthPx + dragOffset.x) / canvasWidthPx
-                            val rawY = (pin.y * canvasHeightPx + dragOffset.y) / canvasHeightPx
-                            dragOffset = Offset.Zero
-                            latestOnDragCoordChange(null)
-                            latestOnMove(rawX.coerceIn(0.04f, 0.96f), rawY.coerceIn(0.06f, 0.94f))
-                        },
-                        onDragCancel = {
-                            dragOffset = Offset.Zero
-                            latestOnDragCoordChange(null)
-                        },
-                    )
-                },
+                .pinDragGestures(
+                    pinId = pin.id,
+                    safePinX = safePinX,
+                    safePinY = safePinY,
+                    safeWidth = safeWidth,
+                    safeHeight = safeHeight,
+                    zoomScale = zoomScale,
+                    getDragOffset = { dragOffset },
+                    onUpdateDragOffset = { dragOffset = it },
+                    onDragCoordChange = latestOnDragCoordChange,
+                    onMove = latestOnMove,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             PinDotBadge(
@@ -495,6 +481,68 @@ private fun KeyedPinMarker(
                 scaleFactor = scaleFactor,
             )
         }
+    }
+}
+
+@Suppress("LongParameterList")
+@Composable
+private fun Modifier.pinDragGestures(
+    pinId: String,
+    safePinX: Float,
+    safePinY: Float,
+    safeWidth: Float,
+    safeHeight: Float,
+    zoomScale: Float,
+    getDragOffset: () -> Offset,
+    onUpdateDragOffset: (Offset) -> Unit,
+    onDragCoordChange: (Offset?) -> Unit,
+    onMove: (Float, Float) -> Unit,
+): Modifier {
+    val haptic = LocalHapticFeedback.current
+    return pointerInput(pinId, safeWidth, safeHeight, zoomScale) {
+        var lastTickDistance = 0f
+        detectDragGestures(
+            onDragStart = {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                lastTickDistance = 0f
+                onDragCoordChange(Offset(safePinX, safePinY))
+            },
+            onDrag = { change, dragAmount ->
+                change.consume()
+                val safeZoom = zoomScale.takeIf { it.isFinite() && it > 0f } ?: 1f
+                val updatedOffset =
+                    if (dragAmount.x.isFinite() && dragAmount.y.isFinite()) {
+                        getDragOffset() + Offset(dragAmount.x / safeZoom, dragAmount.y / safeZoom)
+                    } else {
+                        getDragOffset()
+                    }
+                onUpdateDragOffset(updatedOffset)
+                val dragX = ((safePinX * safeWidth + updatedOffset.x) / safeWidth)
+                    .takeIf { it.isFinite() }?.coerceIn(0.04f, 0.96f) ?: safePinX
+                val dragY = ((safePinY * safeHeight + updatedOffset.y) / safeHeight)
+                    .takeIf { it.isFinite() }?.coerceIn(0.06f, 0.94f) ?: safePinY
+                onDragCoordChange(Offset(dragX, dragY))
+                lastTickDistance += dragAmount.getDistance()
+                if (lastTickDistance >= 42f) {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    lastTickDistance = 0f
+                }
+            },
+            onDragEnd = {
+                val offset = getDragOffset()
+                val rawX = (safePinX * safeWidth + offset.x) / safeWidth
+                val rawY = (safePinY * safeHeight + offset.y) / safeHeight
+                onUpdateDragOffset(Offset.Zero)
+                onDragCoordChange(null)
+                val finalX = rawX.takeIf { it.isFinite() }?.coerceIn(0.04f, 0.96f) ?: safePinX
+                val finalY = rawY.takeIf { it.isFinite() }?.coerceIn(0.06f, 0.94f) ?: safePinY
+                onMove(finalX, finalY)
+            },
+            onDragCancel = {
+                onUpdateDragOffset(Offset.Zero)
+                onDragCoordChange(null)
+            },
+        )
     }
 }
 

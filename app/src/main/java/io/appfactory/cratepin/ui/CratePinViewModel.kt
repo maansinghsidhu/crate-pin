@@ -33,9 +33,11 @@ import io.appfactory.cratepin.domain.vision.BinVisionTagger
 import io.appfactory.cratepin.domain.vision.VisionTagSuggestion
 import io.appfactory.cratepin.platform.AccountState
 import io.appfactory.cratepin.platform.AppTier
+import io.appfactory.cratepin.platform.AuthMethod
 import io.appfactory.cratepin.platform.CloudSyncSnapshotRequest
 import io.appfactory.cratepin.platform.CratePinShareHelper
 import io.appfactory.cratepin.platform.DeleteAccountResult
+import io.appfactory.cratepin.platform.EntitlementSource
 import io.appfactory.cratepin.platform.ImageBitmapUtils
 import io.appfactory.cratepin.platform.InsurancePacketRequest
 import io.appfactory.cratepin.platform.LabelSheetRequest
@@ -49,6 +51,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -121,6 +124,8 @@ class CratePinViewModel(
                         emit(withContext(Dispatchers.IO) { repository.searchUnified(query) })
                     }
                 }
+            }.catch {
+                emit(emptyList())
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
 
     private val dataSnapshotFlow =
@@ -131,7 +136,7 @@ class CratePinViewModel(
             repository.panelsFlow,
             repository.breakersFlow,
         ) { rooms, bins, items, panels, breakers ->
-            DataSnapshot(rooms, bins, items, panels, breakers)
+            DataSnapshot(rooms, bins, items, panels, breakers, isLoaded = true)
         }
 
     private val platformFlow =
@@ -152,49 +157,67 @@ class CratePinViewModel(
             searchResultsFlow,
             platformFlow,
         ) { ctrl, data, stats, searchHits, platform ->
-            val resolvedPanelId = ctrl.activePanelId ?: data.panels.firstOrNull()?.id
-            CratePinUiState(
-                activeTab = ctrl.activeTab,
-                subRoute = ctrl.subRoute,
-                rooms = data.rooms,
-                bins = data.bins,
-                items = data.items,
-                panels = data.panels,
-                breakers = data.breakers,
-                stats = stats,
-                searchQuery = ctrl.searchQuery,
-                searchResults = searchHits,
-                selectedRoomIdFilter = ctrl.selectedRoomIdFilter,
-                binFlagFilter = ctrl.binFlagFilter,
-                activeBinId = ctrl.activeBinId,
-                activePanelId = resolvedPanelId,
-                breakerViewMode = ctrl.breakerViewMode,
-                scanMode = ctrl.scanMode,
-                scanState = ctrl.scanState,
-                studioState = ctrl.studioState,
-                preferences = platform.prefs,
-                appTier = platform.tier,
-                entitlementSource = platform.source,
-                accountState = platform.account,
-                supportsCloudAccounts = accountAuthRepo.supportsCloudAccounts,
-                isFirebaseConfigured = accountAuthRepo.isFirebaseConfigured,
-                isCloudSyncSupported = cloudSyncRepo.isCloudSyncSupported,
-                authUiState = ctrl.authUiState,
-                deleteAccountState = ctrl.deleteAccountState,
-                selectedPlanCycle = ctrl.selectedPlanCycle,
-                snackbarMessage = ctrl.snackbarMessage,
-                pendingNewBinTrigger = ctrl.pendingNewBinTrigger,
-                sharedPhotoUri = ctrl.sharedPhotoUri,
-            )
+            buildUiState(ctrl, data, stats, searchHits, platform)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000L),
-            initialValue = CratePinUiState(
-                supportsCloudAccounts = accountAuthRepo.supportsCloudAccounts,
-                isFirebaseConfigured = accountAuthRepo.isFirebaseConfigured,
-                isCloudSyncSupported = cloudSyncRepo.isCloudSyncSupported,
+            initialValue = buildUiState(
+                ctrl = localControl.value,
+                data = DataSnapshot(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), isLoaded = false),
+                stats = io.appfactory.cratepin.domain.model.VaultSummaryStats(),
+                searchHits = emptyList(),
+                platform = PlatformSnapshot(
+                    prefs = io.appfactory.cratepin.data.preferences.UserPreferences(),
+                    tier = entitlementRepo.tier.value,
+                    source = entitlementRepo.source.value,
+                    account = accountAuthRepo.accountState.value,
+                ),
             ),
         )
+
+    private fun buildUiState(
+        ctrl: UiLocalControlState,
+        data: DataSnapshot,
+        stats: io.appfactory.cratepin.domain.model.VaultSummaryStats,
+        searchHits: List<UnifiedSearchResult>,
+        platform: PlatformSnapshot,
+    ): CratePinUiState {
+        val resolvedPanelId = ctrl.activePanelId ?: data.panels.firstOrNull()?.id
+        return CratePinUiState(
+            activeTab = ctrl.activeTab,
+            subRoute = ctrl.subRoute,
+            rooms = data.rooms,
+            bins = data.bins,
+            items = data.items,
+            panels = data.panels,
+            breakers = data.breakers,
+            stats = stats,
+            searchQuery = ctrl.searchQuery,
+            searchResults = searchHits,
+            selectedRoomIdFilter = ctrl.selectedRoomIdFilter,
+            binFlagFilter = ctrl.binFlagFilter,
+            activeBinId = ctrl.activeBinId,
+            activePanelId = resolvedPanelId,
+            breakerViewMode = ctrl.breakerViewMode,
+            scanMode = ctrl.scanMode,
+            scanState = ctrl.scanState,
+            studioState = ctrl.studioState,
+            preferences = platform.prefs,
+            appTier = platform.tier,
+            entitlementSource = platform.source,
+            accountState = platform.account,
+            supportsCloudAccounts = accountAuthRepo.supportsCloudAccounts,
+            isFirebaseConfigured = accountAuthRepo.isFirebaseConfigured,
+            isCloudSyncSupported = cloudSyncRepo.isCloudSyncSupported,
+            authUiState = ctrl.authUiState,
+            deleteAccountState = ctrl.deleteAccountState,
+            selectedPlanCycle = ctrl.selectedPlanCycle,
+            snackbarMessage = ctrl.snackbarMessage,
+            pendingNewBinTrigger = ctrl.pendingNewBinTrigger,
+            sharedPhotoUri = ctrl.sharedPhotoUri,
+            isDataLoaded = data.isLoaded,
+        )
+    }
 
     fun selectTab(tab: CratePinTab) {
         updatePersistedControl { it.copy(activeTab = tab, subRoute = AppSubRoute.NONE) }
@@ -232,11 +255,11 @@ class CratePinViewModel(
     }
 
     fun consumePendingNewBinTrigger() {
-        localControl.update { it.copy(pendingNewBinTrigger = false) }
+        updatePersistedControl { it.copy(pendingNewBinTrigger = false) }
     }
 
     fun consumeSharedPhotoUri() {
-        localControl.update { it.copy(sharedPhotoUri = null) }
+        updatePersistedControl { it.copy(sharedPhotoUri = null) }
     }
 
     fun handleLaunchIntentAction(action: String?, sharedImageUri: Uri?) {
@@ -335,16 +358,20 @@ class CratePinViewModel(
                 updatedAtMs = now,
             )
         viewModelScope.launch(Dispatchers.IO) {
-            repository.upsertRoom(room)
-            showSnackbar(appContext.getString(R.string.msg_room_added, room.name))
+            runGuarded(errorFallback = appContext.getString(R.string.msg_err_save_bin_photo)) {
+                repository.upsertRoom(room)
+                showSnackbar(appContext.getString(R.string.msg_room_added, room.name))
+            }
         }
     }
 
     fun deleteRoom(roomId: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            repository.deleteRoom(roomId)
-            refreshWidgetSafe()
-            showSnackbar(appContext.getString(R.string.msg_room_removed))
+            runGuarded(errorFallback = appContext.getString(R.string.msg_err_save_bin_photo)) {
+                repository.deleteRoom(roomId)
+                refreshWidgetSafe()
+                showSnackbar(appContext.getString(R.string.msg_room_removed))
+            }
         }
     }
 
@@ -376,28 +403,32 @@ class CratePinViewModel(
                 updatedAtMs = now,
             )
         viewModelScope.launch(Dispatchers.IO) {
-            repository.upsertBin(bin)
-            refreshWidgetSafe()
-            updatePersistedControl { it.copy(activeBinId = bin.id) }
-            showSnackbar(appContext.getString(R.string.msg_bin_saved, bin.label, bin.codeTag))
+            runGuarded(errorFallback = appContext.getString(R.string.msg_err_save_bin_photo)) {
+                repository.upsertBin(bin)
+                refreshWidgetSafe()
+                updatePersistedControl { it.copy(activeBinId = bin.id) }
+                showSnackbar(appContext.getString(R.string.msg_bin_saved, bin.label, bin.codeTag))
+            }
         }
     }
 
     fun attachBinPhotoFromUri(bin: StorageBin, uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
-            val bitmap = ImageBitmapUtils.decodeOrientedBitmapFromUri(appContext, uri)
-            if (bitmap == null) {
-                showSnackbar(appContext.getString(R.string.msg_err_read_image))
-                return@launch
-            }
-            try {
-                saveAndAttachBinPhoto(
-                    bin.id,
-                    bitmap,
-                    appContext.getString(R.string.msg_bin_photo_updated, bin.label),
-                )
-            } finally {
-                if (!bitmap.isRecycled) bitmap.recycle()
+            runGuarded(errorFallback = appContext.getString(R.string.msg_err_save_bin_photo)) {
+                val bitmap = ImageBitmapUtils.decodeOrientedBitmapFromUri(appContext, uri)
+                if (bitmap == null) {
+                    showSnackbar(appContext.getString(R.string.msg_err_read_image))
+                    return@runGuarded
+                }
+                try {
+                    saveAndAttachBinPhoto(
+                        bin.id,
+                        bitmap,
+                        appContext.getString(R.string.msg_bin_photo_updated, bin.label),
+                    )
+                } finally {
+                    if (!bitmap.isRecycled) bitmap.recycle()
+                }
             }
         }
     }
@@ -430,27 +461,31 @@ class CratePinViewModel(
 
     fun deleteBin(binId: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            repository.deleteBin(binId)
-            updatePersistedControl {
-                if (it.activeBinId == binId) it.copy(activeBinId = null) else it
+            runGuarded(errorFallback = appContext.getString(R.string.msg_err_save_bin_photo)) {
+                repository.deleteBin(binId)
+                updatePersistedControl {
+                    if (it.activeBinId == binId) it.copy(activeBinId = null) else it
+                }
+                refreshWidgetSafe()
+                showSnackbar(appContext.getString(R.string.msg_bin_deleted))
             }
-            refreshWidgetSafe()
-            showSnackbar(appContext.getString(R.string.msg_bin_deleted))
         }
     }
 
     fun bindCustomQrToBin(binId: String, rawQr: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            repository.bindExternalQrToBin(binId, rawQr)
-            localControl.update {
-                it.copy(
-                    scanState = it.scanState.copy(
-                        matchedBinId = binId,
-                        statusBanner = appContext.getString(R.string.msg_qr_bound_banner),
-                    ),
-                )
+            runGuarded(errorFallback = appContext.getString(R.string.msg_err_save_bin_photo)) {
+                repository.bindExternalQrToBin(binId, rawQr)
+                localControl.update {
+                    it.copy(
+                        scanState = it.scanState.copy(
+                            matchedBinId = binId,
+                            statusBanner = appContext.getString(R.string.msg_qr_bound_banner),
+                        ),
+                    )
+                }
+                showSnackbar(appContext.getString(R.string.msg_qr_linked_snackbar))
             }
-            showSnackbar(appContext.getString(R.string.msg_qr_linked_snackbar))
         }
     }
 
@@ -481,23 +516,29 @@ class CratePinViewModel(
                 updatedAtMs = now,
             )
         viewModelScope.launch(Dispatchers.IO) {
-            repository.upsertItem(item)
-            refreshWidgetSafe()
-            showSnackbar(appContext.getString(R.string.msg_item_saved, item.name))
+            runGuarded(errorFallback = appContext.getString(R.string.msg_err_save_bin_photo)) {
+                repository.upsertItem(item)
+                refreshWidgetSafe()
+                showSnackbar(appContext.getString(R.string.msg_item_saved, item.name))
+            }
         }
     }
 
     fun updateItemPin(itemId: String, x: Float?, y: Float?) {
         viewModelScope.launch(Dispatchers.IO) {
-            repository.updateItemPin(itemId, x, y)
+            runGuarded(errorFallback = appContext.getString(R.string.msg_err_save_bin_photo)) {
+                repository.updateItemPin(itemId, x, y)
+            }
         }
     }
 
     fun deleteItem(itemId: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            repository.deleteItem(itemId)
-            refreshWidgetSafe()
-            showSnackbar(appContext.getString(R.string.msg_item_deleted))
+            runGuarded(errorFallback = appContext.getString(R.string.msg_err_save_bin_photo)) {
+                repository.deleteItem(itemId)
+                refreshWidgetSafe()
+                showSnackbar(appContext.getString(R.string.msg_item_deleted))
+            }
         }
     }
 
@@ -516,22 +557,24 @@ class CratePinViewModel(
                 updatedAtMs = now,
             )
         viewModelScope.launch(Dispatchers.IO) {
-            repository.upsertPanel(panel)
-            updatePersistedControl { it.copy(activePanelId = panel.id) }
-            refreshWidgetSafe()
-            showSnackbar(appContext.getString(R.string.msg_panel_added, panel.name))
+            runGuarded(errorFallback = appContext.getString(R.string.msg_err_save_panel_photo)) {
+                repository.upsertPanel(panel)
+                updatePersistedControl { it.copy(activePanelId = panel.id) }
+                refreshWidgetSafe()
+                showSnackbar(appContext.getString(R.string.msg_panel_added, panel.name))
+            }
         }
     }
 
     fun attachPanelPhotoFromUri(panel: BreakerPanel, uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
-            val bitmap = ImageBitmapUtils.decodeOrientedBitmapFromUri(appContext, uri)
-            if (bitmap == null) {
-                showSnackbar(appContext.getString(R.string.msg_err_load_panel_photo))
-                return@launch
-            }
-            try {
-                runGuarded(errorFallback = appContext.getString(R.string.msg_err_save_panel_photo)) {
+            runGuarded(errorFallback = appContext.getString(R.string.msg_err_save_panel_photo)) {
+                val bitmap = ImageBitmapUtils.decodeOrientedBitmapFromUri(appContext, uri)
+                if (bitmap == null) {
+                    showSnackbar(appContext.getString(R.string.msg_err_load_panel_photo))
+                    return@runGuarded
+                }
+                try {
                     val fileName = "panel_${panel.id}_${System.currentTimeMillis()}.jpg"
                     val path = ImageBitmapUtils.saveBitmapToPhotosDir(container.photosDir, fileName, bitmap)
                         ?: return@runGuarded
@@ -543,9 +586,9 @@ class CratePinViewModel(
                     repository.upsertPanel(latest.copy(photoPath = path, updatedAtMs = System.currentTimeMillis()))
                     deleteReplacedPhotoIfOwned(latest.photoPath, path)
                     showSnackbar(appContext.getString(R.string.msg_panel_photo_updated, latest.name))
+                } finally {
+                    if (!bitmap.isRecycled) bitmap.recycle()
                 }
-            } finally {
-                if (!bitmap.isRecycled) bitmap.recycle()
             }
         }
     }
@@ -580,30 +623,38 @@ class CratePinViewModel(
                 updatedAtMs = now,
             )
         viewModelScope.launch(Dispatchers.IO) {
-            repository.upsertBreaker(breaker)
-            refreshWidgetSafe()
-            showSnackbar(appContext.getString(R.string.msg_breaker_saved, breaker.slotNumber, breaker.label))
+            runGuarded(errorFallback = appContext.getString(R.string.msg_err_save_panel_photo)) {
+                repository.upsertBreaker(breaker)
+                refreshWidgetSafe()
+                showSnackbar(appContext.getString(R.string.msg_breaker_saved, breaker.slotNumber, breaker.label))
+            }
         }
     }
 
     fun cycleBreakerStatus(breakerId: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            repository.cycleBreakerStatus(breakerId)
-            refreshWidgetSafe()
+            runGuarded(errorFallback = appContext.getString(R.string.msg_err_save_panel_photo)) {
+                repository.cycleBreakerStatus(breakerId)
+                refreshWidgetSafe()
+            }
         }
     }
 
     fun updateBreakerPin(breakerId: String, x: Float?, y: Float?) {
         viewModelScope.launch(Dispatchers.IO) {
-            repository.updateBreakerPin(breakerId, x, y)
+            runGuarded(errorFallback = appContext.getString(R.string.msg_err_save_panel_photo)) {
+                repository.updateBreakerPin(breakerId, x, y)
+            }
         }
     }
 
     fun deleteBreaker(breakerId: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            repository.deleteBreaker(breakerId)
-            refreshWidgetSafe()
-            showSnackbar(appContext.getString(R.string.msg_breaker_removed))
+            runGuarded(errorFallback = appContext.getString(R.string.msg_err_save_panel_photo)) {
+                repository.deleteBreaker(breakerId)
+                refreshWidgetSafe()
+                showSnackbar(appContext.getString(R.string.msg_breaker_removed))
+            }
         }
     }
 
@@ -625,7 +676,9 @@ class CratePinViewModel(
 
     fun handleManualOrStickerQr(rawQr: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            handleScannedQrPayload(rawQr, "Manual / DIY Sticker")
+            runGuarded(errorFallback = appContext.getString(R.string.msg_err_analyze_image)) {
+                handleScannedQrPayload(rawQr, "Manual / DIY Sticker")
+            }
         }
     }
 
@@ -656,16 +709,22 @@ class CratePinViewModel(
     fun analyzeImageFromUri(uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             localControl.update { it.copy(scanState = it.scanState.copy(isScanning = true)) }
-            val bitmap = ImageBitmapUtils.decodeOrientedBitmapFromUri(appContext, uri)
-            if (bitmap == null) {
-                localControl.update { it.copy(scanState = it.scanState.copy(isScanning = false)) }
-                showSnackbar(appContext.getString(R.string.msg_err_decode_image))
-                return@launch
-            }
-            try {
-                analyzeBitmapInternal(bitmap)
-            } finally {
-                if (!bitmap.isRecycled) bitmap.recycle()
+            runGuarded(
+                errorFallback = appContext.getString(R.string.msg_err_analyze_image),
+                onFinally = {
+                    localControl.update { it.copy(scanState = it.scanState.copy(isScanning = false)) }
+                },
+            ) {
+                val bitmap = ImageBitmapUtils.decodeOrientedBitmapFromUri(appContext, uri)
+                if (bitmap == null) {
+                    showSnackbar(appContext.getString(R.string.msg_err_decode_image))
+                    return@runGuarded
+                }
+                try {
+                    analyzeBitmapInternal(bitmap)
+                } finally {
+                    if (!bitmap.isRecycled) bitmap.recycle()
+                }
             }
         }
     }
@@ -789,29 +848,31 @@ class CratePinViewModel(
     fun applyVisionSuggestionsToBin(binId: String, suggestions: List<VisionTagSuggestion>) {
         if (suggestions.isEmpty()) return
         viewModelScope.launch(Dispatchers.IO) {
-            val now = System.currentTimeMillis()
-            val baseIdx = uiState.value.items.count { it.binId == binId }
-            suggestions.forEachIndexed { idx, s ->
-                repository.upsertItem(
-                    InventoryItem(
-                        id = "itm-${UUID.randomUUID().toString().take(8)}",
-                        binId = binId,
-                        name = s.label,
-                        category = s.category,
-                        quantity = 1,
-                        replacementValueCents = s.suggestedValueCents,
-                        tagsCsv = "ai-vision,${s.category.lowercase()}",
-                        pinX = s.pinX,
-                        pinY = s.pinY,
-                        pinLabel = "${baseIdx + idx + 1}",
-                        createdAtMs = now,
-                        updatedAtMs = now,
-                    ),
-                )
+            runGuarded(errorFallback = appContext.getString(R.string.msg_err_save_bin_photo)) {
+                val now = System.currentTimeMillis()
+                val baseIdx = uiState.value.items.count { it.binId == binId }
+                suggestions.forEachIndexed { idx, s ->
+                    repository.upsertItem(
+                        InventoryItem(
+                            id = "itm-${UUID.randomUUID().toString().take(8)}",
+                            binId = binId,
+                            name = s.label,
+                            category = s.category,
+                            quantity = 1,
+                            replacementValueCents = s.suggestedValueCents,
+                            tagsCsv = "ai-vision,${s.category.lowercase()}",
+                            pinX = s.pinX,
+                            pinY = s.pinY,
+                            pinLabel = "${baseIdx + idx + 1}",
+                            createdAtMs = now,
+                            updatedAtMs = now,
+                        ),
+                    )
+                }
+                refreshWidgetSafe()
+                updatePersistedControl { it.copy(activeTab = CratePinTab.VAULT, activeBinId = binId) }
+                showSnackbar(appContext.getString(R.string.msg_vision_added_items, suggestions.size))
             }
-            refreshWidgetSafe()
-            updatePersistedControl { it.copy(activeTab = CratePinTab.VAULT, activeBinId = binId) }
-            showSnackbar(appContext.getString(R.string.msg_vision_added_items, suggestions.size))
         }
     }
 
@@ -1018,45 +1079,45 @@ class CratePinViewModel(
     }
 
     fun setThemePreference(pref: ThemePreference) {
-        viewModelScope.launch { preferencesRepo.setTheme(pref) }
+        launchGuarded { preferencesRepo.setTheme(pref) }
     }
 
     fun setDynamicColor(enabled: Boolean) {
-        viewModelScope.launch { preferencesRepo.setDynamicColor(enabled) }
+        launchGuarded { preferencesRepo.setDynamicColor(enabled) }
     }
 
     fun setHapticsEnabled(enabled: Boolean) {
-        viewModelScope.launch { preferencesRepo.setHapticsEnabled(enabled) }
+        launchGuarded { preferencesRepo.setHapticsEnabled(enabled) }
     }
 
     fun setDefaultBreakerVoltage(voltage: Int) {
-        viewModelScope.launch { preferencesRepo.setDefaultBreakerVoltage(voltage) }
+        launchGuarded { preferencesRepo.setDefaultBreakerVoltage(voltage) }
     }
 
     fun setDefaultBinCategory(category: String) {
-        viewModelScope.launch { preferencesRepo.setDefaultBinCategory(category) }
+        launchGuarded { preferencesRepo.setDefaultBinCategory(category) }
     }
 
     fun setAppTier(tier: AppTier) {
-        viewModelScope.launch {
+        launchGuarded {
             entitlementRepo.setPreviewTier(tier)
             showSnackbar(appContext.getString(R.string.msg_tier_switched, tier.name))
         }
     }
 
     fun selectBillingPlanCycle(cycle: BillingPlanCycle) {
-        localControl.update { it.copy(selectedPlanCycle = cycle) }
+        updatePersistedControl { it.copy(selectedPlanCycle = cycle) }
     }
 
     fun upgradeToProPreview() {
-        viewModelScope.launch {
+        launchGuarded {
             entitlementRepo.setPreviewTier(AppTier.PRO)
             showSnackbar(appContext.getString(R.string.msg_pro_unlocked))
         }
     }
 
     fun restorePurchases() {
-        viewModelScope.launch {
+        launchGuarded {
             entitlementRepo.refreshEntitlements()
             val tier = entitlementRepo.tier.value
             val msg =
@@ -1069,8 +1130,14 @@ class CratePinViewModel(
         }
     }
 
+    private fun launchGuarded(block: suspend () -> Unit) {
+        viewModelScope.launch {
+            runGuarded(errorFallback = "", onError = {}, block = block)
+        }
+    }
+
     fun setAuthMode(mode: AuthScreenMode) {
-        localControl.update {
+        updatePersistedControl {
             it.copy(authUiState = AuthUiState(mode = mode))
         }
     }
@@ -1090,27 +1157,41 @@ class CratePinViewModel(
             localControl.update {
                 it.copy(authUiState = it.authUiState.copy(isBusy = true, errorMessage = null, infoMessage = null))
             }
-            accountCoordinator
-                .signInWithGoogle(activity)
-                .onSuccess { acct ->
-                    updatePersistedControl { ctrl ->
-                        val nextRoute = if (ctrl.subRoute == AppSubRoute.AUTH) AppSubRoute.SETTINGS else ctrl.subRoute
-                        ctrl.copy(
-                            subRoute = nextRoute,
-                            authUiState = AuthUiState(),
-                            snackbarMessage = appContext.getString(R.string.msg_signed_in_as, acct.displayName),
-                        )
-                    }
-                }
-                .onFailure { err ->
-                    val message = err.message ?: appContext.getString(R.string.msg_err_google_signin)
+            val fallback = appContext.getString(R.string.msg_err_google_signin)
+            runGuarded(
+                errorFallback = fallback,
+                onError = { message ->
                     localControl.update {
                         it.copy(
                             authUiState = it.authUiState.copy(isBusy = false, errorMessage = message),
                             snackbarMessage = if (it.subRoute != AppSubRoute.AUTH) message else null,
                         )
                     }
-                }
+                },
+            ) {
+                accountCoordinator
+                    .signInWithGoogle(activity)
+                    .onSuccess { acct ->
+                        updatePersistedControl { ctrl ->
+                            val nextRoute =
+                                if (ctrl.subRoute == AppSubRoute.AUTH) AppSubRoute.SETTINGS else ctrl.subRoute
+                            ctrl.copy(
+                                subRoute = nextRoute,
+                                authUiState = AuthUiState(),
+                                snackbarMessage = appContext.getString(R.string.msg_signed_in_as, acct.displayName),
+                            )
+                        }
+                    }
+                    .onFailure { err ->
+                        val message = err.message ?: fallback
+                        localControl.update {
+                            it.copy(
+                                authUiState = it.authUiState.copy(isBusy = false, errorMessage = message),
+                                snackbarMessage = if (it.subRoute != AppSubRoute.AUTH) message else null,
+                            )
+                        }
+                    }
+            }
         }
     }
 
@@ -1119,28 +1200,39 @@ class CratePinViewModel(
             localControl.update {
                 it.copy(authUiState = it.authUiState.copy(isBusy = true, errorMessage = null, infoMessage = null))
             }
-            accountCoordinator
-                .signInWithEmail(email, password)
-                .onSuccess { acct ->
-                    updatePersistedControl { ctrl ->
-                        val nextRoute = if (ctrl.subRoute == AppSubRoute.AUTH) AppSubRoute.SETTINGS else ctrl.subRoute
-                        ctrl.copy(
-                            subRoute = nextRoute,
-                            authUiState = AuthUiState(),
-                            snackbarMessage = appContext.getString(R.string.msg_signed_in_as, acct.displayName),
-                        )
-                    }
-                }
-                .onFailure { err ->
+            val fallback = appContext.getString(R.string.msg_err_signin)
+            runGuarded(
+                errorFallback = fallback,
+                onError = { message ->
                     localControl.update {
-                        it.copy(
-                            authUiState = it.authUiState.copy(
-                                isBusy = false,
-                                errorMessage = err.message ?: appContext.getString(R.string.msg_err_signin),
-                            ),
-                        )
+                        it.copy(authUiState = it.authUiState.copy(isBusy = false, errorMessage = message))
                     }
-                }
+                },
+            ) {
+                accountCoordinator
+                    .signInWithEmail(email, password)
+                    .onSuccess { acct ->
+                        updatePersistedControl { ctrl ->
+                            val nextRoute =
+                                if (ctrl.subRoute == AppSubRoute.AUTH) AppSubRoute.SETTINGS else ctrl.subRoute
+                            ctrl.copy(
+                                subRoute = nextRoute,
+                                authUiState = AuthUiState(),
+                                snackbarMessage = appContext.getString(R.string.msg_signed_in_as, acct.displayName),
+                            )
+                        }
+                    }
+                    .onFailure { err ->
+                        localControl.update {
+                            it.copy(
+                                authUiState = it.authUiState.copy(
+                                    isBusy = false,
+                                    errorMessage = err.message ?: fallback,
+                                ),
+                            )
+                        }
+                    }
+            }
         }
     }
 
@@ -1149,28 +1241,39 @@ class CratePinViewModel(
             localControl.update {
                 it.copy(authUiState = it.authUiState.copy(isBusy = true, errorMessage = null, infoMessage = null))
             }
-            accountCoordinator
-                .createAccountWithEmail(displayName, email, password)
-                .onSuccess { acct ->
-                    updatePersistedControl { ctrl ->
-                        val nextRoute = if (ctrl.subRoute == AppSubRoute.AUTH) AppSubRoute.SETTINGS else ctrl.subRoute
-                        ctrl.copy(
-                            subRoute = nextRoute,
-                            authUiState = AuthUiState(),
-                            snackbarMessage = appContext.getString(R.string.msg_account_created, acct.displayName),
-                        )
-                    }
-                }
-                .onFailure { err ->
+            val fallback = appContext.getString(R.string.msg_err_create_account)
+            runGuarded(
+                errorFallback = fallback,
+                onError = { message ->
                     localControl.update {
-                        it.copy(
-                            authUiState = it.authUiState.copy(
-                                isBusy = false,
-                                errorMessage = err.message ?: appContext.getString(R.string.msg_err_create_account),
-                            ),
-                        )
+                        it.copy(authUiState = it.authUiState.copy(isBusy = false, errorMessage = message))
                     }
-                }
+                },
+            ) {
+                accountCoordinator
+                    .createAccountWithEmail(displayName, email, password)
+                    .onSuccess { acct ->
+                        updatePersistedControl { ctrl ->
+                            val nextRoute =
+                                if (ctrl.subRoute == AppSubRoute.AUTH) AppSubRoute.SETTINGS else ctrl.subRoute
+                            ctrl.copy(
+                                subRoute = nextRoute,
+                                authUiState = AuthUiState(),
+                                snackbarMessage = appContext.getString(R.string.msg_account_created, acct.displayName),
+                            )
+                        }
+                    }
+                    .onFailure { err ->
+                        localControl.update {
+                            it.copy(
+                                authUiState = it.authUiState.copy(
+                                    isBusy = false,
+                                    errorMessage = err.message ?: fallback,
+                                ),
+                            )
+                        }
+                    }
+            }
         }
     }
 
@@ -1179,55 +1282,67 @@ class CratePinViewModel(
             localControl.update {
                 it.copy(authUiState = it.authUiState.copy(isBusy = true, errorMessage = null, infoMessage = null))
             }
-            accountCoordinator
-                .sendPasswordReset(email)
-                .onSuccess {
+            val fallback = appContext.getString(R.string.msg_err_password_reset)
+            runGuarded(
+                errorFallback = fallback,
+                onError = { message ->
                     localControl.update {
-                        it.copy(
-                            authUiState = it.authUiState.copy(
-                                isBusy = false,
-                                infoMessage = appContext.getString(
-                                    R.string.msg_password_reset_sent,
-                                    email.trim(),
+                        it.copy(authUiState = it.authUiState.copy(isBusy = false, errorMessage = message))
+                    }
+                },
+            ) {
+                accountCoordinator
+                    .sendPasswordReset(email)
+                    .onSuccess {
+                        localControl.update {
+                            it.copy(
+                                authUiState = it.authUiState.copy(
+                                    isBusy = false,
+                                    infoMessage = appContext.getString(
+                                        R.string.msg_password_reset_sent,
+                                        email.trim(),
+                                    ),
                                 ),
-                            ),
-                        )
+                            )
+                        }
                     }
-                }
-                .onFailure { err ->
-                    localControl.update {
-                        it.copy(
-                            authUiState = it.authUiState.copy(
-                                isBusy = false,
-                                errorMessage = err.message ?: appContext.getString(R.string.msg_err_password_reset),
-                            ),
-                        )
+                    .onFailure { err ->
+                        localControl.update {
+                            it.copy(
+                                authUiState = it.authUiState.copy(
+                                    isBusy = false,
+                                    errorMessage = err.message ?: fallback,
+                                ),
+                            )
+                        }
                     }
-                }
+            }
         }
     }
 
     fun signOutAccount() {
         viewModelScope.launch {
-            accountCoordinator.signOut()
-            showSnackbar(appContext.getString(R.string.msg_signed_out))
+            runGuarded(errorFallback = appContext.getString(R.string.msg_err_signin)) {
+                accountCoordinator.signOut()
+                showSnackbar(appContext.getString(R.string.msg_signed_out))
+            }
         }
     }
 
     fun requestDeleteAccount() {
-        localControl.update {
+        updatePersistedControl {
             it.copy(deleteAccountState = DeleteAccountUiState(step = DeleteAccountStep.CONFIRM_WARNING))
         }
     }
 
     fun advanceDeleteAccountConfirm() {
-        localControl.update {
+        updatePersistedControl {
             it.copy(deleteAccountState = it.deleteAccountState.copy(step = DeleteAccountStep.CONFIRM_FINAL))
         }
     }
 
     fun dismissDeleteAccount() {
-        localControl.update { it.copy(deleteAccountState = DeleteAccountUiState()) }
+        updatePersistedControl { it.copy(deleteAccountState = DeleteAccountUiState()) }
     }
 
     fun confirmDeleteAccount() {
@@ -1238,7 +1353,7 @@ class CratePinViewModel(
             runGuarded(
                 errorFallback = appContext.getString(R.string.msg_err_delete_account),
                 onError = { msg ->
-                    localControl.update {
+                    updatePersistedControl {
                         it.copy(deleteAccountState = it.deleteAccountState.copy(isBusy = false, errorMessage = msg))
                     }
                 },
@@ -1257,7 +1372,7 @@ class CratePinViewModel(
             runGuarded(
                 errorFallback = appContext.getString(R.string.msg_err_verify_signin),
                 onError = { msg ->
-                    localControl.update {
+                    updatePersistedControl {
                         it.copy(deleteAccountState = it.deleteAccountState.copy(isBusy = false, errorMessage = msg))
                     }
                 },
@@ -1270,7 +1385,7 @@ class CratePinViewModel(
     private fun handleDeleteOutcome(result: DeleteAccountResult) {
         when (result) {
             DeleteAccountResult.Deleted -> {
-                localControl.update {
+                updatePersistedControl {
                     it.copy(
                         deleteAccountState = DeleteAccountUiState(),
                         snackbarMessage = appContext.getString(R.string.msg_account_deleted),
@@ -1278,7 +1393,7 @@ class CratePinViewModel(
                 }
             }
             is DeleteAccountResult.RequiresRecentLogin -> {
-                localControl.update {
+                updatePersistedControl {
                     it.copy(
                         deleteAccountState = DeleteAccountUiState(
                             step = DeleteAccountStep.REAUTH_REQUIRED,
@@ -1290,7 +1405,7 @@ class CratePinViewModel(
                 }
             }
             is DeleteAccountResult.Failure -> {
-                localControl.update {
+                updatePersistedControl {
                     it.copy(
                         deleteAccountState = it.deleteAccountState.copy(
                             isBusy = false,
@@ -1304,40 +1419,46 @@ class CratePinViewModel(
 
     fun clearAppCache() {
         viewModelScope.launch {
-            accountCoordinator
-                .clearTemporaryCache()
-                .onSuccess { removed ->
-                    showSnackbar(appContext.getString(R.string.msg_cache_cleared, removed))
-                }
-                .onFailure {
-                    showSnackbar(appContext.getString(R.string.msg_err_clear_cache))
-                }
+            val fallback = appContext.getString(R.string.msg_err_clear_cache)
+            runGuarded(errorFallback = fallback) {
+                accountCoordinator
+                    .clearTemporaryCache()
+                    .onSuccess { removed ->
+                        showSnackbar(appContext.getString(R.string.msg_cache_cleared, removed))
+                    }
+                    .onFailure {
+                        showSnackbar(fallback)
+                    }
+            }
         }
     }
 
     fun syncToTenantCloud() {
         val snap = uiState.value
         viewModelScope.launch {
-            val result =
-                cloudSyncRepo.syncTenantMetadata(
-                    CloudSyncSnapshotRequest(
-                        accountState = snap.accountState,
-                        rooms = snap.rooms,
-                        bins = snap.bins,
-                        items = snap.items,
-                        breakers = snap.breakers,
-                        stats = snap.stats,
-                        appVersion = BuildConfig.VERSION_NAME,
-                    ),
-                )
-            result
-                .onSuccess { outcome ->
-                    preferencesRepo.recordSync(outcome.syncedAtMs, outcome.summary)
-                    showSnackbar(outcome.summary)
-                }
-                .onFailure { err ->
-                    showSnackbar(err.message ?: appContext.getString(R.string.msg_err_tenant_sync))
-                }
+            val fallback = appContext.getString(R.string.msg_err_tenant_sync)
+            runGuarded(errorFallback = fallback) {
+                val result =
+                    cloudSyncRepo.syncTenantMetadata(
+                        CloudSyncSnapshotRequest(
+                            accountState = snap.accountState,
+                            rooms = snap.rooms,
+                            bins = snap.bins,
+                            items = snap.items,
+                            breakers = snap.breakers,
+                            stats = snap.stats,
+                            appVersion = BuildConfig.VERSION_NAME,
+                        ),
+                    )
+                result
+                    .onSuccess { outcome ->
+                        preferencesRepo.recordSync(outcome.syncedAtMs, outcome.summary)
+                        showSnackbar(outcome.summary)
+                    }
+                    .onFailure { err ->
+                        showSnackbar(err.message ?: fallback)
+                    }
+            }
         }
     }
 
@@ -1405,17 +1526,35 @@ class CratePinViewModel(
         return enumValues<T>().firstOrNull { it.name == raw } ?: default
     }
 
-    private fun restoreInitialControlState(): UiLocalControlState = UiLocalControlState(
-        activeTab = restoreEnum(KEY_ACTIVE_TAB, CratePinTab.VAULT),
-        subRoute = restoreEnum(KEY_SUB_ROUTE, AppSubRoute.NONE),
-        searchQuery = savedStateHandle.get<String>(KEY_SEARCH_QUERY).orEmpty(),
-        selectedRoomIdFilter = savedStateHandle.get<String>(KEY_ROOM_FILTER),
-        binFlagFilter = restoreEnum(KEY_BIN_FLAG_FILTER, BinFlagFilter.ALL),
-        activeBinId = savedStateHandle.get<String>(KEY_ACTIVE_BIN_ID),
-        activePanelId = savedStateHandle.get<String>(KEY_ACTIVE_PANEL_ID),
-        breakerViewMode = restoreEnum(KEY_BREAKER_VIEW_MODE, BreakerViewMode.PHOTO_MAP),
-        scanMode = restoreEnum(KEY_SCAN_MODE, ScanStudioMode.QR_SCANNER),
-    )
+    private fun restoreInitialControlState(): UiLocalControlState {
+        val restoredSharedUri =
+            savedStateHandle.get<String>(KEY_SHARED_PHOTO_URI)?.let { raw ->
+                runCatching { Uri.parse(raw) }.getOrNull()
+            }
+        val deleteStep = restoreEnum(KEY_DELETE_STEP, DeleteAccountStep.NONE)
+        val deleteReauthMethod = restoreEnum(KEY_DELETE_REAUTH_METHOD, AuthMethod.EMAIL_PASSWORD)
+        val deleteError = savedStateHandle.get<String>(KEY_DELETE_ERROR)
+        return UiLocalControlState(
+            activeTab = restoreEnum(KEY_ACTIVE_TAB, CratePinTab.VAULT),
+            subRoute = restoreEnum(KEY_SUB_ROUTE, AppSubRoute.NONE),
+            searchQuery = savedStateHandle.get<String>(KEY_SEARCH_QUERY).orEmpty(),
+            selectedRoomIdFilter = savedStateHandle.get<String>(KEY_ROOM_FILTER),
+            binFlagFilter = restoreEnum(KEY_BIN_FLAG_FILTER, BinFlagFilter.ALL),
+            activeBinId = savedStateHandle.get<String>(KEY_ACTIVE_BIN_ID),
+            activePanelId = savedStateHandle.get<String>(KEY_ACTIVE_PANEL_ID),
+            breakerViewMode = restoreEnum(KEY_BREAKER_VIEW_MODE, BreakerViewMode.PHOTO_MAP),
+            scanMode = restoreEnum(KEY_SCAN_MODE, ScanStudioMode.QR_SCANNER),
+            authUiState = AuthUiState(mode = restoreEnum(KEY_AUTH_MODE, AuthScreenMode.SIGN_IN)),
+            deleteAccountState = DeleteAccountUiState(
+                step = deleteStep,
+                reauthMethod = deleteReauthMethod,
+                errorMessage = deleteError,
+            ),
+            selectedPlanCycle = restoreEnum(KEY_SELECTED_PLAN_CYCLE, BillingPlanCycle.YEARLY),
+            pendingNewBinTrigger = savedStateHandle.get<Boolean>(KEY_PENDING_NEW_BIN_TRIGGER) ?: false,
+            sharedPhotoUri = restoredSharedUri,
+        )
+    }
 
     private fun persistControlState(state: UiLocalControlState) {
         savedStateHandle[KEY_ACTIVE_TAB] = state.activeTab.name
@@ -1427,6 +1566,13 @@ class CratePinViewModel(
         savedStateHandle[KEY_ACTIVE_PANEL_ID] = state.activePanelId
         savedStateHandle[KEY_BREAKER_VIEW_MODE] = state.breakerViewMode.name
         savedStateHandle[KEY_SCAN_MODE] = state.scanMode.name
+        savedStateHandle[KEY_AUTH_MODE] = state.authUiState.mode.name
+        savedStateHandle[KEY_DELETE_STEP] = state.deleteAccountState.step.name
+        savedStateHandle[KEY_DELETE_REAUTH_METHOD] = state.deleteAccountState.reauthMethod.name
+        savedStateHandle[KEY_DELETE_ERROR] = state.deleteAccountState.errorMessage
+        savedStateHandle[KEY_SELECTED_PLAN_CYCLE] = state.selectedPlanCycle.name
+        savedStateHandle[KEY_PENDING_NEW_BIN_TRIGGER] = state.pendingNewBinTrigger
+        savedStateHandle[KEY_SHARED_PHOTO_URI] = state.sharedPhotoUri?.toString()
     }
 
     private fun updatePersistedControl(transform: (UiLocalControlState) -> UiLocalControlState) {
@@ -1448,6 +1594,7 @@ class CratePinViewModel(
         val items: List<InventoryItem>,
         val panels: List<BreakerPanel>,
         val breakers: List<CircuitBreaker>,
+        val isLoaded: Boolean = true,
     )
 
     private data class PlatformSnapshot(
@@ -1478,5 +1625,12 @@ class CratePinViewModel(
         const val KEY_ACTIVE_PANEL_ID = "active_panel_id"
         const val KEY_BREAKER_VIEW_MODE = "breaker_view_mode"
         const val KEY_SCAN_MODE = "scan_mode"
+        const val KEY_AUTH_MODE = "auth_mode"
+        const val KEY_DELETE_STEP = "delete_account_step"
+        const val KEY_DELETE_REAUTH_METHOD = "delete_account_reauth_method"
+        const val KEY_DELETE_ERROR = "delete_account_error"
+        const val KEY_SELECTED_PLAN_CYCLE = "selected_plan_cycle"
+        const val KEY_PENDING_NEW_BIN_TRIGGER = "pending_new_bin_trigger"
+        const val KEY_SHARED_PHOTO_URI = "shared_photo_uri"
     }
 }

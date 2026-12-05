@@ -85,6 +85,7 @@ fun BinDetailScreen(
     items: List<InventoryItem>,
     viewModel: CratePinViewModel,
     onBack: () -> Unit,
+    isDataLoaded: Boolean = true,
 ) {
     BackHandler(onBack = onBack)
 
@@ -107,6 +108,21 @@ fun BinDetailScreen(
     val inspectedItem = items.firstOrNull { it.id == selectedItemId }
     val editingItem = remember(items, editingItemId) {
         editingItemId?.let { id -> items.firstOrNull { it.id == id } }
+    }
+    val resolvedEditingItem =
+        editingItem ?: editingItemId?.takeIf { !isDataLoaded }?.let { pendingId ->
+            InventoryItem(
+                id = pendingId,
+                binId = bin.id,
+                name = "",
+                createdAtMs = 0L,
+                updatedAtMs = 0L,
+            )
+        }
+    LaunchedEffect(isDataLoaded, editingItemId, editingItem) {
+        if (isDataLoaded && editingItemId != null && editingItem == null) {
+            editingItemId = null
+        }
     }
 
     BinDetailFeed(
@@ -146,7 +162,7 @@ fun BinDetailScreen(
         rooms = rooms,
         itemCount = items.size,
         showAddItem = showAddItem,
-        editingItem = editingItem,
+        editingItem = resolvedEditingItem,
         pendingPinCoords = pendingPinCoords,
         showEditBin = showEditBin,
         showCustomQrDialog = showCustomQrDialog,
@@ -309,8 +325,8 @@ private fun BinPinCanvasSection(
 
 private fun buildBinPins(items: List<InventoryItem>, selectedItemId: String?, isFragile: Boolean): List<PinPoint> =
     items.mapIndexedNotNull { idx, item ->
-        val x = item.pinX ?: return@mapIndexedNotNull null
-        val y = item.pinY ?: return@mapIndexedNotNull null
+        val x = item.pinX?.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: return@mapIndexedNotNull null
+        val y = item.pinY?.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: return@mapIndexedNotNull null
         PinPoint(
             id = item.id,
             x = x,

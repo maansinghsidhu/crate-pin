@@ -89,6 +89,20 @@ fun BreakersScreen(state: CratePinUiState, viewModel: CratePinViewModel, modifie
     val editingBreaker = remember(panelBreakers, editingBreakerId) {
         editingBreakerId?.let { id -> panelBreakers.firstOrNull { it.id == id } }
     }
+    val resolvedPanelForDialog =
+        resolveDialogPanel(
+            activePanel = activePanel,
+            isDataLoaded = state.isDataLoaded,
+            activePanelId = state.activePanelId,
+            hasOpenDialog = showAddBreaker || editingBreakerId != null,
+        )
+    val resolvedEditingBreaker =
+        resolveEditingBreaker(editingBreaker, state.isDataLoaded, editingBreakerId, resolvedPanelForDialog)
+    LaunchedEffect(state.isDataLoaded, editingBreakerId, editingBreaker) {
+        if (state.isDataLoaded && editingBreakerId != null && editingBreaker == null) {
+            editingBreakerId = null
+        }
+    }
     val pendingPinCoords =
         if (pendingPinX != null && pendingPinY != null) pendingPinX!! to pendingPinY!! else null
     val roomsById = remember(state.rooms) { state.rooms.associateBy { it.id } }
@@ -134,10 +148,11 @@ fun BreakersScreen(state: CratePinUiState, viewModel: CratePinViewModel, modifie
     BreakersEditorDialogs(
         state = state,
         activePanel = activePanel,
+        dialogPanel = resolvedPanelForDialog,
         panelBreakers = panelBreakers,
         showCreatePanel = showCreatePanel,
         showAddBreaker = showAddBreaker,
-        editingBreaker = editingBreaker,
+        editingBreaker = resolvedEditingBreaker,
         pendingPinCoords = pendingPinCoords,
         onDismissCreatePanel = { showCreatePanel = false },
         onDismissBreakerDialog = {
@@ -155,6 +170,7 @@ fun BreakersScreen(state: CratePinUiState, viewModel: CratePinViewModel, modifie
 private fun BreakersEditorDialogs(
     state: CratePinUiState,
     activePanel: BreakerPanel?,
+    dialogPanel: BreakerPanel?,
     panelBreakers: List<CircuitBreaker>,
     showCreatePanel: Boolean,
     showAddBreaker: Boolean,
@@ -168,7 +184,7 @@ private fun BreakersEditorDialogs(
         CreatePanelDialog(onDismiss = onDismissCreatePanel, onSave = viewModel::savePanel)
     }
 
-    if ((showAddBreaker || editingBreaker != null) && activePanel != null) {
+    if ((showAddBreaker || editingBreaker != null) && dialogPanel != null) {
         val nextSlot = (panelBreakers.maxOfOrNull { it.slotNumber } ?: 0) + 1
         BreakerEditorDialog(
             existing = editingBreaker,
@@ -179,11 +195,12 @@ private fun BreakersEditorDialogs(
             onDismiss = onDismissBreakerDialog,
             onDelete = editingBreaker?.let { br -> { viewModel.deleteBreaker(br.id) } },
             onSave = { slot, label, amps, volts, poles, type, status, roomId, isCritical, notes ->
+                val targetPanel = activePanel ?: return@BreakerEditorDialog
                 val pinX = pendingPinCoords?.first ?: editingBreaker?.pinX
                 val pinY = pendingPinCoords?.second ?: editingBreaker?.pinY
                 viewModel.saveBreaker(
                     existing = editingBreaker,
-                    panel = activePanel,
+                    panel = targetPanel,
                     draft = BreakerDraft(slot, label, amps, volts, poles, notes),
                     config = BreakerConfig(type, status, roomId, isCritical, pinX, pinY),
                 )
@@ -532,10 +549,38 @@ private fun BreakerPhotoMapSection(
     }
 }
 
+private fun resolveDialogPanel(
+    activePanel: BreakerPanel?,
+    isDataLoaded: Boolean,
+    activePanelId: String?,
+    hasOpenDialog: Boolean,
+): BreakerPanel? = activePanel ?: if (!isDataLoaded && hasOpenDialog) {
+    BreakerPanel(id = activePanelId.orEmpty(), name = "", createdAtMs = 0L, updatedAtMs = 0L)
+} else {
+    null
+}
+
+private fun resolveEditingBreaker(
+    editingBreaker: CircuitBreaker?,
+    isDataLoaded: Boolean,
+    editingBreakerId: String?,
+    dialogPanel: BreakerPanel?,
+): CircuitBreaker? = editingBreaker ?: editingBreakerId?.takeIf { !isDataLoaded }?.let { pendingId ->
+    CircuitBreaker(
+        id = pendingId,
+        panelId = dialogPanel?.id.orEmpty(),
+        panelName = "",
+        slotNumber = 1,
+        label = "",
+        createdAtMs = 0L,
+        updatedAtMs = 0L,
+    )
+}
+
 private fun buildBreakerPins(breakers: List<CircuitBreaker>, selectedId: String?): List<PinPoint> =
     breakers.mapNotNull { br ->
-        val x = br.pinX ?: return@mapNotNull null
-        val y = br.pinY ?: return@mapNotNull null
+        val x = br.pinX?.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: return@mapNotNull null
+        val y = br.pinY?.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: return@mapNotNull null
         val tone =
             when {
                 br.status == BreakerStatus.TRIPPED -> PinTone.CRIMSON

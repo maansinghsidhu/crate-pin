@@ -1,6 +1,9 @@
 package io.appfactory.cratepin.ui.screens
 
 import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,10 +15,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -38,6 +45,7 @@ import io.appfactory.cratepin.R
 import io.appfactory.cratepin.platform.AppLocaleManager
 import io.appfactory.cratepin.platform.AuthMethod
 import io.appfactory.cratepin.platform.CratePinShareHelper
+import io.appfactory.cratepin.platform.DistributionInfo
 import io.appfactory.cratepin.ui.DeleteAccountStep
 import io.appfactory.cratepin.ui.DeleteAccountUiState
 
@@ -137,6 +145,8 @@ fun DeleteAccountFlowDialogs(
     onReauthAndRetry: (Activity?, String) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val deletionPortalUrl = stringResource(R.string.legal_account_deletion_url)
     when (state.step) {
         DeleteAccountStep.NONE -> Unit
         DeleteAccountStep.CONFIRM_WARNING -> {
@@ -144,10 +154,17 @@ fun DeleteAccountFlowDialogs(
                 onDismissRequest = onDismiss,
                 title = { Text(stringResource(R.string.dialog_delete_account_1_title)) },
                 text = {
-                    Text(
-                        text = stringResource(R.string.dialog_delete_account_1_body),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = stringResource(R.string.dialog_delete_account_1_body),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        if (!DistributionInfo.IS_FOSS) {
+                            AccountDeletionPortalLinkButton(
+                                onClick = { openExternalLegalUrl(context, deletionPortalUrl) },
+                            )
+                        }
+                    }
                 },
                 confirmButton = {
                     Button(
@@ -188,6 +205,8 @@ private fun DeleteAccountFinalDialog(
     onConfirmFinalDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val deletionPortalUrl = stringResource(R.string.legal_account_deletion_url)
     AlertDialog(
         onDismissRequest = { if (!state.isBusy) onDismiss() },
         title = { Text(stringResource(R.string.dialog_delete_account_2_title)) },
@@ -197,6 +216,11 @@ private fun DeleteAccountFinalDialog(
                     text = stringResource(R.string.dialog_delete_account_2_body),
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                if (!DistributionInfo.IS_FOSS) {
+                    AccountDeletionPortalLinkButton(
+                        onClick = { openExternalLegalUrl(context, deletionPortalUrl) },
+                    )
+                }
                 if (!state.errorMessage.isNullOrBlank()) {
                     Text(
                         text = state.errorMessage,
@@ -295,7 +319,35 @@ private fun ReauthForDeleteDialog(
 }
 
 @Composable
-fun LegalSectionDialog(title: String, sections: List<Pair<String, String>>, onDismiss: () -> Unit) {
+private fun AccountDeletionPortalLinkButton(onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+    ) {
+        Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null)
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(R.string.legal_account_deletion_portal_label))
+    }
+}
+
+internal fun openExternalLegalUrl(context: Context, url: String) {
+    runCatching {
+        val intent =
+            Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        context.startActivity(intent)
+    }
+}
+
+@Composable
+fun LegalSectionDialog(
+    title: String,
+    sections: List<Pair<String, String>>,
+    onDismiss: () -> Unit,
+    links: List<Pair<String, String>> = emptyList(),
+) {
+    val context = LocalContext.current
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -316,6 +368,16 @@ fun LegalSectionDialog(title: String, sections: List<Pair<String, String>>, onDi
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                    }
+                }
+                links.forEach { (label, url) ->
+                    OutlinedButton(
+                        onClick = { openExternalLegalUrl(context, url) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    ) {
+                        Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text(label)
                     }
                 }
             }

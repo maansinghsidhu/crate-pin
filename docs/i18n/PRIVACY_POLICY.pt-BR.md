@@ -20,7 +20,8 @@ O login de conta é estritamente opcional. Se você optar por ativar na variante
 Você mantém total propriedade e controle dos seus dados a qualquer momento:
 - Exporte e restaure todo o seu cofre (incluindo fotos) como arquivo ZIP criptografado com **AES-256-GCM + PBKDF2-HMAC-SHA256** ou JSON/ZIP simples diretamente no **Estúdio** ou nas **Configurações**.
 - Limpe miniaturas temporárias e arquivos PDF/etiquetas em cache com um toque.
-- Exclua permanentemente sua conta na nuvem e os dados sincronizados a qualquer momento em **Configurações -> Conta -> Excluir Conta**, mantendo seu cofre local intacto.
+- Exclua permanentemente sua conta na nuvem e os dados sincronizados a qualquer momento em **Configurações -> Conta -> Excluir Conta**, mantendo seu cofre local intacto, ou pelo [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#crate-pin).
+- Consulte a política oficial do editor: [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#crate-pin).
 
 ## 6. Aviso de Segurança Elétrica
 Os mapas de disjuntores e a documentação de painéis elétricos do CaixaPin são apenas registros de referência pessoal. Siga sempre as normas elétricas locais, desligue a chave geral antes de mexer no quadro e confirme tensão zero com um testador aprovado antes de tocar em qualquer fio ou componente.
