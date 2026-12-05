@@ -394,33 +394,32 @@ class CratePinRepository(private val database: CratePinDatabase, private val pho
     }
 
     private suspend fun deleteOwnedPhotosIfUnreferenced(candidatePaths: Set<String>) {
-        val dir = photoStorageDir ?: return
-        if (candidatePaths.isEmpty()) return
-        val canonicalDir = runCatching { dir.canonicalFile }.getOrNull() ?: return
-        val remainingCanonicalPaths = buildSet {
-            binDao.snapshot().forEach { bin ->
-                bin.photoPath?.takeIf(String::isNotBlank)?.let {
-                    runCatching { File(it).canonicalPath }.getOrNull()?.let(::add)
-                }
-            }
-            itemDao.snapshot().forEach { item ->
-                item.photoPath?.takeIf(String::isNotBlank)?.let {
-                    runCatching { File(it).canonicalPath }.getOrNull()?.let(::add)
-                }
-            }
-            panelDao.snapshot().forEach { panel ->
-                panel.photoPath?.takeIf(String::isNotBlank)?.let {
-                    runCatching { File(it).canonicalPath }.getOrNull()?.let(::add)
-                }
+        val canonicalDir = photoStorageDir?.let { runCatching { it.canonicalFile }.getOrNull() }
+        if (canonicalDir != null && candidatePaths.isNotEmpty()) {
+            val remainingCanonicalPaths = collectRemainingCanonicalPhotoPaths()
+            candidatePaths.forEach { rawPath ->
+                deletePhotoIfOwnedAndUnused(rawPath, canonicalDir, remainingCanonicalPaths)
             }
         }
-        candidatePaths.forEach { rawPath ->
-            runCatching {
-                val candidate = File(rawPath).canonicalFile
-                val isOwned = candidate.toPath().startsWith(canonicalDir.toPath()) && candidate != canonicalDir
-                if (isOwned && candidate.path !in remainingCanonicalPaths && candidate.isFile) {
-                    candidate.delete()
-                }
+    }
+
+    private suspend fun collectRemainingCanonicalPhotoPaths(): Set<String> = buildSet {
+        binDao.snapshot().forEach { addCanonicalPath(it.photoPath) }
+        itemDao.snapshot().forEach { addCanonicalPath(it.photoPath) }
+        panelDao.snapshot().forEach { addCanonicalPath(it.photoPath) }
+    }
+
+    private fun MutableSet<String>.addCanonicalPath(rawPath: String?) {
+        val clean = rawPath?.takeIf(String::isNotBlank) ?: return
+        runCatching { File(clean).canonicalPath }.getOrNull()?.let(::add)
+    }
+
+    private fun deletePhotoIfOwnedAndUnused(rawPath: String, canonicalDir: File, remainingPaths: Set<String>) {
+        runCatching {
+            val candidate = File(rawPath).canonicalFile
+            val isOwned = candidate.toPath().startsWith(canonicalDir.toPath()) && candidate != canonicalDir
+            if (isOwned && candidate.path !in remainingPaths && candidate.isFile) {
+                candidate.delete()
             }
         }
     }

@@ -86,34 +86,20 @@ fun BreakersScreen(state: CratePinUiState, viewModel: CratePinViewModel, modifie
     val panelBreakers = remember(state.breakers, activePanel?.id) {
         state.breakers.filter { it.panelId == activePanel?.id }.sortedBy { it.slotNumber }
     }
-    val editingBreaker = remember(panelBreakers, editingBreakerId) {
-        editingBreakerId?.let { id -> panelBreakers.firstOrNull { it.id == id } }
-    }
-    val resolvedPanelForDialog =
-        resolveDialogPanel(
+    val (resolvedPanelForDialog, resolvedEditingBreaker) =
+        rememberBreakersDialogTargets(
             activePanel = activePanel,
-            isDataLoaded = state.isDataLoaded,
-            activePanelId = state.activePanelId,
+            panelBreakers = panelBreakers,
+            state = state,
             hasOpenDialog = showAddBreaker || editingBreakerId != null,
+            editingBreakerId = editingBreakerId,
+            onClearMissingBreakerId = { editingBreakerId = null },
         )
-    val resolvedEditingBreaker =
-        resolveEditingBreaker(editingBreaker, state.isDataLoaded, editingBreakerId, resolvedPanelForDialog)
-    LaunchedEffect(state.isDataLoaded, editingBreakerId, editingBreaker) {
-        if (state.isDataLoaded && editingBreakerId != null && editingBreaker == null) {
-            editingBreakerId = null
-        }
-    }
     val pendingPinCoords =
         if (pendingPinX != null && pendingPinY != null) pendingPinX!! to pendingPinY!! else null
     val roomsById = remember(state.rooms) { state.rooms.associateBy { it.id } }
-    val panelPhotoPicker =
-        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-            if (uri != null && activePanel != null) viewModel.attachPanelPhotoFromUri(activePanel, uri)
-        }
-    var panelBitmap by remember { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(activePanel?.photoPath, activePanel?.updatedAtMs) {
-        panelBitmap = withContext(Dispatchers.IO) { ImageBitmapUtils.decodeFileBitmap(activePanel?.photoPath) }
-    }
+    val launchPhotoPicker = rememberPanelPhotoPicker(activePanel, viewModel)
+    val panelBitmap = rememberPanelPhotoBitmap(activePanel?.photoPath, activePanel?.updatedAtMs)
 
     BreakersListScaffold(
         state = state,
@@ -139,9 +125,7 @@ fun BreakersScreen(state: CratePinUiState, viewModel: CratePinViewModel, modifie
         },
         onSelectPin = { id -> selectedPinBreakerId = if (selectedPinBreakerId == id) null else id },
         onEditBreaker = { editingBreakerId = it.id },
-        onAttachPhoto = {
-            panelPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-        },
+        onAttachPhoto = launchPhotoPicker,
         modifier = modifier,
     )
 
@@ -549,32 +533,60 @@ private fun BreakerPhotoMapSection(
     }
 }
 
-private fun resolveDialogPanel(
-    activePanel: BreakerPanel?,
-    isDataLoaded: Boolean,
-    activePanelId: String?,
-    hasOpenDialog: Boolean,
-): BreakerPanel? = activePanel ?: if (!isDataLoaded && hasOpenDialog) {
-    BreakerPanel(id = activePanelId.orEmpty(), name = "", createdAtMs = 0L, updatedAtMs = 0L)
-} else {
-    null
+@Composable
+private fun rememberPanelPhotoPicker(activePanel: BreakerPanel?, viewModel: CratePinViewModel): () -> Unit {
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null && activePanel != null) viewModel.attachPanelPhotoFromUri(activePanel, uri)
+        }
+    return { launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
 }
 
-private fun resolveEditingBreaker(
-    editingBreaker: CircuitBreaker?,
-    isDataLoaded: Boolean,
+@Composable
+private fun rememberPanelPhotoBitmap(photoPath: String?, updatedAtMs: Long?): Bitmap? {
+    var bitmap by remember { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(photoPath, updatedAtMs) {
+        bitmap = withContext(Dispatchers.IO) { ImageBitmapUtils.decodeFileBitmap(photoPath) }
+    }
+    return bitmap
+}
+
+@Composable
+private fun rememberBreakersDialogTargets(
+    activePanel: BreakerPanel?,
+    panelBreakers: List<CircuitBreaker>,
+    state: CratePinUiState,
+    hasOpenDialog: Boolean,
     editingBreakerId: String?,
-    dialogPanel: BreakerPanel?,
-): CircuitBreaker? = editingBreaker ?: editingBreakerId?.takeIf { !isDataLoaded }?.let { pendingId ->
-    CircuitBreaker(
-        id = pendingId,
-        panelId = dialogPanel?.id.orEmpty(),
-        panelName = "",
-        slotNumber = 1,
-        label = "",
-        createdAtMs = 0L,
-        updatedAtMs = 0L,
-    )
+    onClearMissingBreakerId: () -> Unit,
+): Pair<BreakerPanel?, CircuitBreaker?> {
+    val dialogPanel =
+        activePanel ?: if (!state.isDataLoaded && hasOpenDialog) {
+            BreakerPanel(id = state.activePanelId.orEmpty(), name = "", createdAtMs = 0L, updatedAtMs = 0L)
+        } else {
+            null
+        }
+    val editingBreaker = remember(panelBreakers, editingBreakerId) {
+        editingBreakerId?.let { id -> panelBreakers.firstOrNull { it.id == id } }
+    }
+    LaunchedEffect(state.isDataLoaded, editingBreakerId, editingBreaker) {
+        if (state.isDataLoaded && editingBreakerId != null && editingBreaker == null) {
+            onClearMissingBreakerId()
+        }
+    }
+    val resolvedBreaker =
+        editingBreaker ?: editingBreakerId?.takeIf { !state.isDataLoaded }?.let { pendingId ->
+            CircuitBreaker(
+                id = pendingId,
+                panelId = dialogPanel?.id.orEmpty(),
+                panelName = "",
+                slotNumber = 1,
+                label = "",
+                createdAtMs = 0L,
+                updatedAtMs = 0L,
+            )
+        }
+    return dialogPanel to resolvedBreaker
 }
 
 private fun buildBreakerPins(breakers: List<CircuitBreaker>, selectedId: String?): List<PinPoint> =

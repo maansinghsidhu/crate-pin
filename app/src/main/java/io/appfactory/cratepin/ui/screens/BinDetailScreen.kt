@@ -99,31 +99,12 @@ fun BinDetailScreen(
     var showCustomQrDialog by rememberSaveable { mutableStateOf(false) }
     var showDeleteBinConfirm by rememberSaveable { mutableStateOf(false) }
 
-    val photoPicker =
-        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-            if (uri != null) viewModel.attachBinPhotoFromUri(bin, uri)
-        }
+    val launchPhotoPicker = rememberBinPhotoPicker(bin, viewModel)
     val photoBitmap = rememberBinPhotoBitmap(bin.photoPath, bin.updatedAtMs)
     val pins = remember(items, selectedItemId, bin.isFragile) { buildBinPins(items, selectedItemId, bin.isFragile) }
     val inspectedItem = items.firstOrNull { it.id == selectedItemId }
-    val editingItem = remember(items, editingItemId) {
-        editingItemId?.let { id -> items.firstOrNull { it.id == id } }
-    }
     val resolvedEditingItem =
-        editingItem ?: editingItemId?.takeIf { !isDataLoaded }?.let { pendingId ->
-            InventoryItem(
-                id = pendingId,
-                binId = bin.id,
-                name = "",
-                createdAtMs = 0L,
-                updatedAtMs = 0L,
-            )
-        }
-    LaunchedEffect(isDataLoaded, editingItemId, editingItem) {
-        if (isDataLoaded && editingItemId != null && editingItem == null) {
-            editingItemId = null
-        }
-    }
+        rememberResolvedEditingItem(bin.id, items, isDataLoaded, editingItemId) { editingItemId = null }
 
     BinDetailFeed(
         bin = bin,
@@ -143,9 +124,7 @@ fun BinDetailScreen(
             showAddItem = true
         },
         onSelectPin = { id -> selectedItemId = if (selectedItemId == id) null else id },
-        onAttachPhoto = {
-            photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-        },
+        onAttachPhoto = launchPhotoPicker,
         onAddItem = {
             pendingPinCoords = null
             showAddItem = true
@@ -177,6 +156,42 @@ fun BinDetailScreen(
         onCloseDeleteConfirm = { showDeleteBinConfirm = false },
         viewModel = viewModel,
     )
+}
+
+@Composable
+private fun rememberBinPhotoPicker(bin: StorageBin, viewModel: CratePinViewModel): () -> Unit {
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null) viewModel.attachBinPhotoFromUri(bin, uri)
+        }
+    return { launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+}
+
+@Composable
+private fun rememberResolvedEditingItem(
+    binId: String,
+    items: List<InventoryItem>,
+    isDataLoaded: Boolean,
+    editingItemId: String?,
+    onClearMissingItemId: () -> Unit,
+): InventoryItem? {
+    val editingItem = remember(items, editingItemId) {
+        editingItemId?.let { id -> items.firstOrNull { it.id == id } }
+    }
+    LaunchedEffect(isDataLoaded, editingItemId, editingItem) {
+        if (isDataLoaded && editingItemId != null && editingItem == null) {
+            onClearMissingItemId()
+        }
+    }
+    return editingItem ?: editingItemId?.takeIf { !isDataLoaded }?.let { pendingId ->
+        InventoryItem(
+            id = pendingId,
+            binId = binId,
+            name = "",
+            createdAtMs = 0L,
+            updatedAtMs = 0L,
+        )
+    }
 }
 
 private fun shareBinSticker(context: Context, bin: StorageBin, viewModel: CratePinViewModel) {
