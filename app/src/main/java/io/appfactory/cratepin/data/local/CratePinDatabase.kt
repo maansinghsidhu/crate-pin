@@ -163,7 +163,10 @@ abstract class CratePinDatabase : RoomDatabase() {
      */
     fun queryFts5(matchExpr: String, limit: Int = DEFAULT_FTS_LIMIT): List<Pair<String, String>>? {
         val db = openHelper.readableDatabase
-        if (!isFts5Supported(db)) return null
+        if (!isFts5Supported(db)) {
+            fts5Dirty = false
+            return null
+        }
         if (fts5Dirty) {
             runCatching {
                 val writableDb = openHelper.writableDatabase

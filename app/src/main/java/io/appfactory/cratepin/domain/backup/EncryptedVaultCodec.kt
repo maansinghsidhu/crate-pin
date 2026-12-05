@@ -91,6 +91,7 @@ object EncryptedVaultCodec {
             ignoreUnknownKeys = true
             encodeDefaults = true
             prettyPrint = true
+            allowSpecialFloatingPointValues = true
         }
 
     fun readBounded(input: InputStream, maxBytes: Long): ByteArray {
