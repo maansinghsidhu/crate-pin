@@ -43,6 +43,7 @@ android {
         }
         create("play") {
             dimension = "distribution"
+            applicationId = "com.cratepin"
             val webClientId = (project.findProperty("GOOGLE_WEB_CLIENT_ID") as String?) ?: ""
             buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$webClientId\"")
             val tenantId =
