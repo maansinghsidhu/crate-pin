@@ -161,8 +161,7 @@ object EncryptedVaultCodec {
         }
     }
 
-    internal fun validatePayload(payload: VaultBackupPayload): VaultBackupPayload =
-        validateVaultBackupPayload(payload)
+    internal fun validatePayload(payload: VaultBackupPayload): VaultBackupPayload = validateVaultBackupPayload(payload)
 }
 
 private fun decodeZipBytes(bytes: ByteArray, passphrase: String?): DecodedBackupResult {
