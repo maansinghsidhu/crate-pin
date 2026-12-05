@@ -328,7 +328,7 @@ private fun shareCratePinApp(context: android.content.Context) {
 }
 
 private fun openFeedbackChannel(context: android.content.Context) {
-    val url = "mailto:support@appfactory.io?subject=CratePin%20Feedback%20(v${BuildConfig.VERSION_NAME})"
+    val url = "mailto:maanindersinghsidhu@gmail.com?subject=CratePin%20Feedback%20(v${BuildConfig.VERSION_NAME})"
     if (!CratePinShareHelper.openExternalUrl(context, url)) {
         CratePinShareHelper.openExternalUrl(context, "https://github.com/maansinghsidhu/crate-pin/issues")
     }
