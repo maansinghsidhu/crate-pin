@@ -677,7 +677,7 @@ class CratePinViewModel(
     fun handleManualOrStickerQr(rawQr: String) {
         viewModelScope.launch(Dispatchers.IO) {
             runGuarded(errorFallback = appContext.getString(R.string.msg_err_analyze_image)) {
-                handleScannedQrPayload(rawQr, "Manual / DIY Sticker")
+                handleScannedQrPayload(rawQr, appContext.getString(R.string.scan_engine_manual_diy))
             }
         }
     }
@@ -993,12 +993,15 @@ class CratePinViewModel(
             showSnackbar(appContext.getString(R.string.msg_err_no_inventory_pdf))
             return
         }
+        val packetTitle =
+            snap.studioState.packetTitle?.takeIf { it.isNotBlank() }
+                ?: appContext.getString(R.string.studio_insurance_default_title)
         launchStudioBusyTask(appContext.getString(R.string.msg_err_insurance_pdf)) {
             val file =
                 PdfExportEngine.generateInsurancePacketPdf(
                     appContext,
                     InsurancePacketRequest(
-                        title = snap.studioState.packetTitle,
+                        title = packetTitle,
                         rooms = snap.rooms,
                         bins = snap.bins,
                         items = snap.items,
@@ -1014,7 +1017,7 @@ class CratePinViewModel(
                         lastGeneratedFilePath = file.absolutePath,
                         statusMessage = appContext.getString(
                             R.string.msg_insurance_pdf_generated,
-                            snap.studioState.packetTitle,
+                            packetTitle,
                         ),
                     ),
                 )
@@ -1032,17 +1035,19 @@ class CratePinViewModel(
             file.writeBytes(bytes)
             preferencesRepo.recordBackup(System.currentTimeMillis())
             val sizeKb = bytes.size / 1024
+            val statusMsg =
+                if (passphrase.isNotBlank()) {
+                    appContext.getString(R.string.msg_backup_exported_encrypted, sizeKb)
+                } else {
+                    appContext.getString(R.string.msg_backup_exported_plain, sizeKb)
+                }
             localControl.update {
                 it.copy(
                     studioState = it.studioState.copy(
                         lastGeneratedFilePath = file.absolutePath,
-                        statusMessage =
-                        if (passphrase.isNotBlank()) {
-                            appContext.getString(R.string.msg_backup_exported_encrypted, sizeKb)
-                        } else {
-                            appContext.getString(R.string.msg_backup_exported_plain, sizeKb)
-                        },
+                        statusMessage = statusMsg,
                     ),
+                    snackbarMessage = statusMsg,
                 )
             }
             withContext(Dispatchers.Main) { onReady(file) }
@@ -1502,7 +1507,7 @@ class CratePinViewModel(
             val read = stream.read(buffer)
             if (read < 0) break
             total += read
-            require(total <= maxBytes) { "Backup exceeds 50 MB size limit." }
+            require(total <= maxBytes) { appContext.getString(R.string.msg_err_backup_too_large) }
             out.write(buffer, 0, read)
         }
         return out.toByteArray()

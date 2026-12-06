@@ -536,4 +536,8 @@
     <string name="msg_err_clear_cache">일부 캐시 파일을 지우지 못했습니다.</string>
     <string name="msg_err_tenant_sync">클라우드 동기화에 실패했습니다.</string>
     <string name="msg_err_oom">작업을 완료하기에 메모리가 부족합니다.</string>
+    <string name="scan_engine_manual_diy">수동 / DIY 스티커</string>
+    <string name="msg_err_backup_too_large">백업이 50MB 크기 제한을 초과했습니다.</string>
+    <string name="legal_publisher_privacy_label">Northfield Software Ltd 개인정보처리방침</string>
+    <string name="legal_account_deletion_portal_label">계정 삭제 포털</string>
 </resources>

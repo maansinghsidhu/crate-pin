@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-mkdir -p maestro-artifacts
+mkdir -p maestro-artifacts/buttons maestro-artifacts/i18n
 
 echo "Installing Maestro CLI..."
 curl -Ls "https://get.maestro.mobile.dev" | bash
@@ -9,8 +9,24 @@ export PATH="$HOME/.maestro/bin:$PATH"
 maestro --version
 
 APK=$(find app/build/outputs/apk/foss/debug -name "*.apk" | head -n 1)
-echo "Installing $APK..."
+if [ -z "$APK" ]; then
+  echo "ERROR: No fossDebug APK found under app/build/outputs/apk/foss/debug" >&2
+  exit 1
+fi
+
+APP_ID=$(python3 - <<'PY' "$APK"
+import json, pathlib, sys
+meta = pathlib.Path(sys.argv[1]).parent / "output-metadata.json"
+if meta.exists():
+    data = json.loads(meta.read_text(encoding="utf-8"))
+    print(data.get("applicationId", "io.appfactory.cratepin"))
+else:
+    print("io.appfactory.cratepin")
+PY
+)
+echo "Installing $APK (package: $APP_ID)..."
 adb install -r "$APK"
+adb shell pm path "$APP_ID"
 
 # Dismiss any emulator boot ANR dialog (e.g. "Pixel Launcher isn't responding")
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
@@ -29,7 +45,7 @@ if [ -d ".maestro" ] && [ -n "$(find .maestro -maxdepth 1 \( -name '*.yaml' -o -
     --debug-output maestro-artifacts/debug || MAESTRO_EXIT=$?
 else
   echo "No .maestro/*.yaml flows found; capturing launch screenshot only."
-  adb shell monkey -p io.appfactory.cratepin -c android.intent.category.LAUNCHER 1
+  adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
   sleep 4
 fi
 
@@ -39,4 +55,124 @@ wait "$REC_PID" || true
 sleep 2
 adb pull /sdcard/maestro-run.mp4 maestro-artifacts/maestro-run.mp4 || true
 
-exit $MAESTRO_EXIT
+# --- 13-Language Emulator Screenshot Sweep ---
+echo "Running 13-language KVM emulator visual sweep for $APP_ID..."
+LOCALES=(en es pt-BR fr de it ja ko zh-CN hi id tr ar)
+I18N_EXIT=0
+
+for LOCALE in "${LOCALES[@]}"; do
+  echo "=== Capturing locale: $LOCALE ==="
+  adb logcat -c
+  adb shell cmd locale set-app-locales "$APP_ID" --locales "$LOCALE"
+  adb shell am force-stop "$APP_ID"
+  adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1 >/dev/null
+  sleep 4
+
+  adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_01_home.png"
+
+  # Open Settings by locating localized Settings button in UI hierarchy dump
+  adb shell uiautomator dump /sdcard/ui_dump.xml >/dev/null 2>&1 || true
+  adb pull /sdcard/ui_dump.xml /tmp/ui_dump.xml >/dev/null 2>&1 || true
+  TAP_COORDS=$(python3 - <<'PY' "$LOCALE"
+import re, sys, xml.etree.ElementTree as ET
+from pathlib import Path
+
+loc = sys.argv[1]
+qual_map = {"pt-BR": "pt-rBR", "zh-CN": "zh-rCN", "id": "in", "en": ""}
+qual = qual_map.get(loc, loc)
+res_dir = Path("app/src/main/res")
+strings_path = res_dir / (f"values-{qual}" if qual else "values") / "strings.xml"
+cd_target = "Settings"
+if strings_path.exists():
+    for el in ET.parse(strings_path).findall("string"):
+        if el.attrib.get("name") == "vault_cd_settings" and el.text:
+            cd_target = el.text.strip()
+            break
+
+dump_path = Path("/tmp/ui_dump.xml")
+if not dump_path.exists():
+    sys.exit(0)
+
+root = ET.parse(dump_path).getroot()
+for node in root.iter("node"):
+    cd = node.attrib.get("content-desc", "").strip()
+    if cd == cd_target:
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.attrib.get("bounds", ""))
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            print(f"{(x1 + x2) // 2} {(y1 + y2) // 2}")
+            sys.exit(0)
+PY
+  )
+  if [ -n "$TAP_COORDS" ]; then
+    read -r TX TY <<< "$TAP_COORDS"
+    adb shell input tap "$TX" "$TY"
+    sleep 2
+    adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_02_settings.png"
+    adb shell input keyevent KEYCODE_BACK
+    sleep 1
+  else
+    echo "WARNING: Could not locate Settings button for locale $LOCALE" >&2
+  fi
+
+  CRASH_LOG=$(adb logcat -d | grep -E "FATAL EXCEPTION" || true)
+  if [ -n "$CRASH_LOG" ]; then
+    echo "ERROR: FATAL EXCEPTION detected for locale $LOCALE:" >&2
+    echo "$CRASH_LOG" >&2
+    I18N_EXIT=1
+  fi
+done
+
+adb shell cmd locale set-app-locales "$APP_ID" --locales "" || true
+
+# --- Generate Contact Sheets (preserving all full-res individual PNGs) ---
+if ! python3 -c "import PIL" >/dev/null 2>&1; then
+  python3 -m pip install --quiet pillow || sudo apt-get install -y python3-pil || true
+fi
+
+python3 - <<'PY'
+from pathlib import Path
+import math
+
+try:
+    from PIL import Image, ImageDraw
+except ImportError as exc:
+    print(f"Skipping contact sheets (Pillow unavailable): {exc}")
+    raise SystemExit(0)
+
+def build_sheet(src_dir: Path, out_path: Path, cols: int = 4, thumb_w: int = 340) -> None:
+    files = sorted(src_dir.glob("*.png"))
+    if not files:
+        print(f"No PNGs in {src_dir}, skipping {out_path}")
+        return
+    sample = Image.open(files[0])
+    aspect = sample.height / max(sample.width, 1)
+    thumb_h = int(thumb_w * aspect)
+    pad = 16
+    label_h = 28
+    rows = math.ceil(len(files) / cols)
+    sheet_w = cols * thumb_w + (cols + 1) * pad
+    sheet_h = rows * (thumb_h + label_h) + (rows + 1) * pad
+    canvas = Image.new("RGB", (sheet_w, sheet_h), (240, 244, 249))
+    draw = ImageDraw.Draw(canvas)
+    for idx, f in enumerate(files):
+        r = idx // cols
+        c = idx % cols
+        x = pad + c * (thumb_w + pad)
+        y = pad + r * (thumb_h + label_h + pad)
+        with Image.open(f) as im:
+            resized = im.convert("RGB").resize((thumb_w, thumb_h), Image.Resampling.LANCZOS)
+        canvas.paste(resized, (x, y))
+        draw.rectangle([x, y + thumb_h, x + thumb_w, y + thumb_h + label_h], fill=(15, 23, 42))
+        draw.text((x + 8, y + thumb_h + 7), f.stem[:42], fill=(241, 245, 249))
+    canvas.save(out_path, optimize=True)
+    print(f"Saved contact sheet: {out_path} ({len(files)} images)")
+
+build_sheet(Path("maestro-artifacts/buttons"), Path("maestro-artifacts/buttons_contact_sheet.png"), cols=4, thumb_w=340)
+build_sheet(Path("maestro-artifacts/i18n"), Path("maestro-artifacts/i18n_contact_sheet.png"), cols=4, thumb_w=340)
+PY
+
+if [ "$MAESTRO_EXIT" -ne 0 ] || [ "$I18N_EXIT" -ne 0 ]; then
+  echo "CI failure: MAESTRO_EXIT=$MAESTRO_EXIT, I18N_EXIT=$I18N_EXIT" >&2
+  exit 1
+fi

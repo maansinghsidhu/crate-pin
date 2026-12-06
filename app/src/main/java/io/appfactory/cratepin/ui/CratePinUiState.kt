@@ -165,7 +165,7 @@ data class StudioExportState(
     val startSlotOffset: Int = 0,
     val includeItemSummaryOnLabels: Boolean = true,
     val selectedLabelBinIds: Set<String> = emptySet(),
-    val packetTitle: String = "Home Insurance Replacement-Value Packet",
+    val packetTitle: String? = null,
     val includePhotoIndexInPacket: Boolean = true,
     val includeBreakersInPacket: Boolean = true,
     val isBusy: Boolean = false,

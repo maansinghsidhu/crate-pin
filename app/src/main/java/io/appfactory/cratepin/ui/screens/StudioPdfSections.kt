@@ -80,6 +80,7 @@ fun LabelSheetDesignerCard(state: CratePinUiState, viewModel: CratePinViewModel)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
                 ) {
                     Icon(Icons.Rounded.GridView, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Text(
@@ -154,7 +155,7 @@ private fun LabelSheetDesignerControls(
     )
     if (state.bins.isNotEmpty()) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            state.bins.take(8).forEach { bin ->
+            state.bins.forEach { bin ->
                 FilterChip(
                     selected = bin.id in state.studioState.selectedLabelBinIds,
                     onClick = { viewModel.toggleLabelBinSelection(bin.id) },
@@ -281,6 +282,7 @@ fun InsuranceManifestCard(state: CratePinUiState, viewModel: CratePinViewModel) 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
                 ) {
                     Icon(Icons.Rounded.Description, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Text(stringResource(R.string.studio_insurance_title), style = MaterialTheme.typography.titleMedium)
@@ -334,8 +336,9 @@ private fun InsuranceManifestControls(
         style = MonoCodeStyle,
         color = MaterialTheme.colorScheme.primary,
     )
+    val packetTitle = state.studioState.packetTitle ?: stringResource(R.string.studio_insurance_default_title)
     OutlinedTextField(
-        value = state.studioState.packetTitle,
+        value = packetTitle,
         onValueChange = { viewModel.updatePacketConfig(title = it) },
         label = { Text(stringResource(R.string.studio_insurance_packet_title_label)) },
         singleLine = true,

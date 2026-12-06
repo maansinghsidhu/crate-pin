@@ -355,12 +355,11 @@ private fun BreakerModeRow(activeMode: BreakerViewMode, onSelectMode: (BreakerVi
 
 @Composable
 private fun BreakersHeaderRow(hasPanel: Boolean, onNewPanel: () -> Unit, onNewBreaker: () -> Unit) {
-    Row(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.breakers_title), style = MaterialTheme.typography.headlineMedium)
             Text(
                 text = stringResource(R.string.breakers_subtitle),
@@ -368,15 +367,24 @@ private fun BreakersHeaderRow(hasPanel: Boolean, onNewPanel: () -> Unit, onNewBr
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             OutlinedButton(onClick = onNewPanel, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.breakers_new_panel_btn))
+                Text(stringResource(R.string.breakers_new_panel_btn), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (hasPanel) {
                 Button(onClick = onNewBreaker, modifier = Modifier.heightIn(min = 48.dp)) {
                     Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(stringResource(R.string.breakers_new_breaker_btn))
+                    Text(
+                        stringResource(R.string.breakers_new_breaker_btn),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
@@ -402,7 +410,7 @@ private fun TrippedAlertStrip(tripped: List<CircuitBreaker>, onReset: (String) -
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
             ) {
                 Icon(
                     Icons.Rounded.Bolt,
@@ -490,7 +498,11 @@ private fun BreakerPhotoMapSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(panel.name, style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = panel.name,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+            )
             FilterChip(
                 selected = isAddPinMode,
                 onClick = onTogglePinMode,

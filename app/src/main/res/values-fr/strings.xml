@@ -536,4 +536,8 @@
     <string name="msg_err_clear_cache">Impossible de supprimer tous les fichiers du cache.</string>
     <string name="msg_err_tenant_sync">Échec de la synchronisation cloud.</string>
     <string name="msg_err_oom">Mémoire insuffisante pour terminer l\'opération.</string>
+    <string name="scan_engine_manual_diy">Étiquette manuelle / DIY</string>
+    <string name="msg_err_backup_too_large">La sauvegarde dépasse la limite de 50 Mo.</string>
+    <string name="legal_publisher_privacy_label">Politique de confidentialité de Northfield Software Ltd</string>
+    <string name="legal_account_deletion_portal_label">Portail de suppression de compte</string>
 </resources>

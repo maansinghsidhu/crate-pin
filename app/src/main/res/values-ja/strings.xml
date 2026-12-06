@@ -536,4 +536,8 @@
     <string name="msg_err_clear_cache">すべてのキャッシュファイルを削除できませんでした。</string>
     <string name="msg_err_tenant_sync">クラウド同期に失敗しました。</string>
     <string name="msg_err_oom">メモリ不足のため操作を完了できません。</string>
+    <string name="scan_engine_manual_diy">手動 / DIY ステッカー</string>
+    <string name="msg_err_backup_too_large">バックアップが 50 MB の上限を超えています。</string>
+    <string name="legal_publisher_privacy_label">Northfield Software Ltd プライバシーポリシー</string>
+    <string name="legal_account_deletion_portal_label">アカウント削除ポータル</string>
 </resources>

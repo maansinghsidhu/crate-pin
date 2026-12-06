@@ -21,7 +21,7 @@
     <string name="action_close">Tutup</string>
     <string name="action_continue">Lanjutkan</string>
     <string name="action_delete">Hapus</string>
-    <string name="action_edit">Edit</string>
+    <string name="action_edit">Ubah</string>
     <string name="action_unpin">Lepas Pin</string>
     <string name="action_restore">Pulihkan</string>
     <string name="action_reset">Atur Ulang</string>
@@ -536,4 +536,8 @@
     <string name="msg_err_clear_cache">Tidak dapat membersihkan semua file cache.</string>
     <string name="msg_err_tenant_sync">Sinkronisasi penyewa gagal.</string>
     <string name="msg_err_oom">Memori tidak cukup untuk menyelesaikan operasi.</string>
+    <string name="scan_engine_manual_diy">Stiker Manual / DIY</string>
+    <string name="msg_err_backup_too_large">Cadangan melebihi batas ukuran 50 MB.</string>
+    <string name="legal_publisher_privacy_label">Kebijakan Privasi Northfield Software Ltd</string>
+    <string name="legal_account_deletion_portal_label">Portal Penghapusan Akun</string>
 </resources>

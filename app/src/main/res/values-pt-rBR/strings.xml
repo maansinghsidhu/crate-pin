@@ -536,4 +536,8 @@
     <string name="msg_err_clear_cache">Não foi possível limpar todos os arquivos de cache.</string>
     <string name="msg_err_tenant_sync">Falha na sincronização com a nuvem.</string>
     <string name="msg_err_oom">Memória insuficiente para concluir a operação.</string>
+    <string name="scan_engine_manual_diy">Etiqueta manual / DIY</string>
+    <string name="msg_err_backup_too_large">O backup excede o limite de 50 MB.</string>
+    <string name="legal_publisher_privacy_label">Política de Privacidade da Northfield Software Ltd</string>
+    <string name="legal_account_deletion_portal_label">Portal de exclusão de conta</string>
 </resources>

@@ -536,4 +536,8 @@
     <string name="msg_err_clear_cache">सभी कैश फ़ाइलें साफ़ नहीं हो सकीं।</string>
     <string name="msg_err_tenant_sync">टेनेंट सिंक विफल रहा।</string>
     <string name="msg_err_oom">कार्य पूरा करने के लिए पर्याप्त मेमोरी नहीं है।</string>
+    <string name="scan_engine_manual_diy">मैन्युअल / DIY स्टिकर</string>
+    <string name="msg_err_backup_too_large">बैकअप 50 MB आकार सीमा से अधिक है।</string>
+    <string name="legal_publisher_privacy_label">Northfield Software Ltd गोपनीयता नीति</string>
+    <string name="legal_account_deletion_portal_label">खाता हटाने का पोर्टल</string>
 </resources>

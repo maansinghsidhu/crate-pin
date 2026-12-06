@@ -1,0 +1,182 @@
+appId: io.appfactory.cratepin
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Start Your Home Blueprint"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Load Demo House (5 Bins + 200A Breaker Map)"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Load Demo House (5 Bins + 200A Breaker Map)"
+- extendedWaitUntil:
+    visible: "Camping & Trail Gear"
+    timeout: 15000
+
+- tapOn: "Scan"
+- extendedWaitUntil:
+    visible: "QR & AI Inspection Lab"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/24_scan_qr_free
+
+- scrollUntilVisible:
+    element: "QR / Barcode Value (e.g. DIY-BOX-42)"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "QR / Barcode Value (e.g. DIY-BOX-42)"
+- inputText: "DIY-BOX-42"
+- hideKeyboard
+- tapOn: "Resolve Sticker"
+- extendedWaitUntil:
+    visible: "Bind DIY Sticker to Selected Bin"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Bind DIY Sticker to Selected Bin"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Bind DIY Sticker to Selected Bin"
+- extendedWaitUntil:
+    visible: "Open Matched Bin"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/25_scan_qr_bound
+
+- tapOn: "Open Matched Bin"
+- extendedWaitUntil:
+    visible: "Interactive Tote Photo Pins"
+    timeout: 10000
+- tapOn: "Scan"
+- scrollUntilVisible:
+    element: "Reset"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Reset"
+- extendedWaitUntil:
+    notVisible: "Open Matched Bin"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/26_scan_qr_reset
+
+- scrollUntilVisible:
+    element: "AI Bin Tagger (PRO)"
+    direction: UP
+    timeout: 10000
+- tapOn: "AI Bin Tagger (PRO)"
+- extendedWaitUntil:
+    visible: "AI Bin Tagger is a CratePin PRO Feature"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/27_scan_pro_gate
+
+- scrollUntilVisible:
+    element: "Unlock CratePin Pro"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Unlock CratePin Pro"
+- extendedWaitUntil:
+    visible: "On-Device Bin Vision & Label Tagger"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/28_scan_ai_bin_unlocked
+
+- scrollUntilVisible:
+    element: "Test Demo Tote"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Test Demo Tote"
+- extendedWaitUntil:
+    visible: ".*Power & Hand Tool Kit.*"
+    timeout: 10000
+- scrollUntilVisible:
+    element: ".*Suggested Item.*"
+    direction: DOWN
+    timeout: 10000
+- tapOn: ".*Suggested Item.*"
+- extendedWaitUntil:
+    visible: "Power & Hand Tool Kit"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/29_scan_ai_items_added
+
+- tapOn: "Scan"
+- extendedWaitUntil:
+    visible: "Serial OCR (PRO)"
+    timeout: 10000
+- tapOn: "Serial OCR (PRO)"
+- extendedWaitUntil:
+    visible: "Appliance Serial & Model OCR"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Test Nameplate"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Test Nameplate"
+- extendedWaitUntil:
+    visible: "Brand: Whirlpool"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Save Extracted Appliance to Bin"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Save Extracted Appliance to Bin"
+- extendedWaitUntil:
+    visible: "Whirlpool WFW5620HW0"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/30_scan_nameplate_saved
+
+- tapOn: "Studio"
+- extendedWaitUntil:
+    visible: "Labels, Reports & Vault Studio"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/31_studio_pro_unlocked
+
+- scrollUntilVisible:
+    element: "Avery 5160 (30-Up)"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Avery 5160 (30-Up)"
+- scrollUntilVisible:
+    element: "+1"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "+1"
+- tapOn: "BIN-BSM-01"
+- extendedWaitUntil:
+    visible: ".*Export QR Sheet PDF.*"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/32_studio_label_sheet_configured
+
+- tapOn: ".*Export QR Sheet PDF.*"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: maestro-artifacts/buttons/33_studio_label_pdf_exported
+- back
+- extendedWaitUntil:
+    visible: "Labels, Reports & Vault Studio"
+    timeout: 10000
+
+- scrollUntilVisible:
+    element: "Generate & Share PDF Packet"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Include photographic evidence index"
+- tapOn: "Generate & Share PDF Packet"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: maestro-artifacts/buttons/34_studio_insurance_pdf_exported
+- back
+- extendedWaitUntil:
+    visible: "Labels, Reports & Vault Studio"
+    timeout: 10000
+
+- scrollUntilVisible:
+    element: "Export Backup"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Backup Passphrase (Optional)"
+- inputText: "crate-pass-99"
+- hideKeyboard
+- tapOn: "Export Backup"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: maestro-artifacts/buttons/35_studio_backup_exported
+- back
+- extendedWaitUntil:
+    visible: "Labels, Reports & Vault Studio"
+    timeout: 10000

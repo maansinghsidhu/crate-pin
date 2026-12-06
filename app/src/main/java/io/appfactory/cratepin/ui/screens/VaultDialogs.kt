@@ -78,7 +78,7 @@ fun CreateRoomDialog(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    ZoneType.entries.take(8).forEach { z ->
+                    ZoneType.entries.forEach { z ->
                         FilterChip(
                             selected = zoneType == z,
                             onClick = { zoneType = z },

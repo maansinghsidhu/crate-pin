@@ -108,7 +108,7 @@ private fun PanelHeaderBus(panel: BreakerPanel) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                 Text(text = panel.name.uppercase(), style = MaterialTheme.typography.titleSmall)
                 if (panel.locationLabel.isNotBlank()) {
                     Text(

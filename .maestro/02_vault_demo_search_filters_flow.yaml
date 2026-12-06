@@ -1,0 +1,57 @@
+appId: io.appfactory.cratepin
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Start Your Home Blueprint"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Load Demo House (5 Bins + 200A Breaker Map)"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Load Demo House (5 Bins + 200A Breaker Map)"
+- extendedWaitUntil:
+    visible: "Basement Rack"
+    timeout: 15000
+- takeScreenshot: maestro-artifacts/buttons/11_vault_demo_loaded
+
+- tapOn: "Basement Rack"
+- extendedWaitUntil:
+    visible: "Camping & Trail Gear"
+    timeout: 10000
+- assertNotVisible: "East Wall Tool Pegboard"
+- takeScreenshot: maestro-artifacts/buttons/12_vault_room_filtered
+
+- tapOn: "All Rooms"
+- tapOn: "Fragile"
+- extendedWaitUntil:
+    visible: "Winter Glass Ornaments"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/13_vault_flag_fragile
+
+- tapOn: "Seasonal"
+- tapOn: "Widget Pinned"
+- tapOn: "All"
+- extendedWaitUntil:
+    visible: "Camping & Trail Gear"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/14_vault_flag_all
+
+- tapOn: "Search bins, items, serials, or breakers..."
+- inputText: "DeWalt"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "20V XR Brushless Hammer Drill"
+    timeout: 10000
+- tapOn: "Clear search"
+- tapOn: "Search bins, items, serials, or breakers..."
+- inputText: "Fridge"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Kitchen Fridge & Pantry"
+    timeout: 10000
+- tapOn: "Kitchen Fridge & Pantry"
+- extendedWaitUntil:
+    visible: "Circuit Breaker Map"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/15_vault_search_to_breaker
