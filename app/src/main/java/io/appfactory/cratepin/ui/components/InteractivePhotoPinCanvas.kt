@@ -123,24 +123,14 @@ fun InteractivePhotoPinCanvas(
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceContainerLowest)
             .border(1.2.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)
-            .pointerInput(Unit) {
-                awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false)
-                    do {
-                        val event = awaitPointerEvent()
-                        val pressedCount = event.changes.count { it.pressed }
-                        val zoomChange = event.calculateZoom()
-                        val panChange = event.calculatePan()
-                        val isMultiTouch = pressedCount >= 2 || event.calculateCentroidSize(useCurrent = false) > 0f
-                        if (isMultiTouch && zoomChange != 1f || zoomScale > 1.01f) {
-                            val updated = applyPinCanvasTransform(zoomScale, panOffset, panChange, zoomChange, size)
-                            zoomScale = updated.first
-                            panOffset = updated.second
-                            event.changes.forEach { if (it.pressed) it.consume() }
-                        }
-                    } while (event.changes.any { it.pressed })
-                }
-            }
+            .pinCanvasTransformGestures(
+                getScale = { zoomScale },
+                getPan = { panOffset },
+                onTransform = { nextScale, nextPan ->
+                    zoomScale = nextScale
+                    panOffset = nextPan
+                },
+            )
             .pointerInput(Unit) {
                 detectTapGestures { tapOffset ->
                     if (!latestAddPinMode) return@detectTapGestures
@@ -612,6 +602,29 @@ private fun PinDotBadge(
                 maxLines = 1,
             )
         }
+    }
+}
+
+private fun Modifier.pinCanvasTransformGestures(
+    getScale: () -> Float,
+    getPan: () -> Offset,
+    onTransform: (Float, Offset) -> Unit,
+): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false)
+        do {
+            val event = awaitPointerEvent()
+            val pressedCount = event.changes.count { it.pressed }
+            val zoomChange = event.calculateZoom()
+            val panChange = event.calculatePan()
+            val isMultiTouch = pressedCount >= 2 || event.calculateCentroidSize(useCurrent = false) > 0f
+            val currentScale = getScale()
+            if ((isMultiTouch && zoomChange != 1f) || currentScale > 1.01f) {
+                val updated = applyPinCanvasTransform(currentScale, getPan(), panChange, zoomChange, size)
+                onTransform(updated.first, updated.second)
+                event.changes.forEach { if (it.pressed) it.consume() }
+            }
+        } while (event.changes.any { it.pressed })
     }
 }
 
