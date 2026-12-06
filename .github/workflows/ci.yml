@@ -33,7 +33,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Fast-fail static analysis, compile & unit tests
-        run: ./gradlew spotlessCheck detekt lintFossDebug compileFossDebugKotlin testFossDebugUnitTest testPlayDebugUnitTest --no-daemon
+        run: ./gradlew spotlessCheck detekt lintFossDebug compileFossDebugKotlin testFossDebugUnitTest testPlayDebugUnitTest --no-daemon --max-workers=2
 
   release-and-maestro:
     name: Stage 2 - Dual-Flavor R8 Release & KVM Maestro E2E

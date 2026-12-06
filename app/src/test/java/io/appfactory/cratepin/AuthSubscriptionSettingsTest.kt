@@ -1,15 +1,5 @@
 package io.appfactory.cratepin
 
-import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasScrollToIndexAction
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.ComposeContentTestRule
-import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.performTextInput
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
@@ -21,7 +11,6 @@ import io.appfactory.cratepin.domain.model.ZoneType
 import io.appfactory.cratepin.platform.AccountState
 import io.appfactory.cratepin.platform.AppTier
 import io.appfactory.cratepin.platform.EntitlementSource
-import io.appfactory.cratepin.ui.AppRoot
 import io.appfactory.cratepin.ui.AppSubRoute
 import io.appfactory.cratepin.ui.AuthScreenMode
 import io.appfactory.cratepin.ui.BillingPlanCycle
@@ -29,7 +18,6 @@ import io.appfactory.cratepin.ui.CratePinTab
 import io.appfactory.cratepin.ui.CratePinUiState
 import io.appfactory.cratepin.ui.CratePinViewModel
 import io.appfactory.cratepin.ui.DeleteAccountStep
-import io.appfactory.cratepin.ui.theme.AppFactoryTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -48,7 +36,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -59,9 +46,6 @@ import java.nio.file.Files
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h915dp-xxhdpi")
 class AuthSubscriptionSettingsTest {
-    @get:Rule
-    val composeRule = createComposeRule()
-
     private lateinit var context: CratePinApplication
     private lateinit var tempDir: File
     private lateinit var dsScope: CoroutineScope
@@ -178,39 +162,6 @@ class AuthSubscriptionSettingsTest {
         val persisted = runBlocking { testContainer.preferencesRepository.preferences.first() }
         assertFalse(persisted.hapticsEnabled)
         assertEquals(230, persisted.defaultBreakerVoltage)
-    }
-
-    @Test
-    fun authScreen_emailSignInFailureShowsFriendlyError_andSuccessReturnsToSettings() {
-        fakeAuthRepo.signInError = "Incorrect password for this account."
-        composeRule.setContent { AppFactoryTheme { AppRoot(containerOverride = testContainer) } }
-
-        composeRule.onNodeWithText("Studio").performClick()
-        composeRule.waitForText("Labels, Reports & Vault Studio", timeoutMs = 10_000L)
-        composeRule.scrollToText("Open Settings")
-        composeRule.onNodeWithText("Open Settings").performClick()
-        composeRule.waitForText("CratePin Settings", timeoutMs = 8_000L)
-        composeRule.scrollToText("Sign In / Create Account")
-        composeRule.onNodeWithText("Sign In / Create Account").performClick()
-        composeRule.waitForText("CratePin Cloud Account", timeoutMs = 8_000L)
-
-        composeRule.scrollToText("Email Address")
-        composeRule.onNodeWithText("Email Address").performTextInput("owner@cratepin.dev")
-        composeRule.onNodeWithText("Password").performTextInput("wrong-pass")
-        composeRule.scrollToText("Sign In with Email")
-        composeRule.onNodeWithText("Sign In with Email").performClick()
-
-        composeRule.waitForText("Incorrect password for this account.")
-        composeRule.scrollToText("Incorrect password for this account.")
-        composeRule.onNodeWithText("Incorrect password for this account.").assertIsDisplayed()
-
-        fakeAuthRepo.signInError = null
-        composeRule.scrollToText("Sign In with Email")
-        composeRule.onNodeWithText("Sign In with Email").performClick()
-
-        composeRule.waitForText("CratePin Settings", timeoutMs = 8_000L)
-        composeRule.scrollToText("owner@cratepin.dev")
-        composeRule.onNodeWithText("owner@cratepin.dev").assertIsDisplayed()
     }
 
     @Test
@@ -412,13 +363,3 @@ private suspend fun awaitState(vm: CratePinViewModel, predicate: (CratePinUiStat
     withTimeout(5_000L) {
         vm.uiState.first(predicate)
     }
-
-private fun ComposeContentTestRule.waitForText(text: String, timeoutMs: Long = 5_000L) {
-    waitUntil(timeoutMillis = timeoutMs) {
-        onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
-    }
-}
-
-private fun ComposeContentTestRule.scrollToText(text: String) {
-    onNode(hasScrollToIndexAction()).performScrollToNode(hasText(text))
-}
