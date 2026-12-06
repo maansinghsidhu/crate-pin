@@ -152,7 +152,7 @@ appId: io.appfactory.cratepin
 - takeScreenshot: maestro-artifacts/buttons/33_studio_label_pdf_exported
 - back
 - extendedWaitUntil:
-    visible: "Labels, Reports & Vault Studio"
+    visible: ".*Export QR Sheet PDF.*"
     timeout: 10000
 
 - scrollUntilVisible:
@@ -166,7 +166,7 @@ appId: io.appfactory.cratepin
 - takeScreenshot: maestro-artifacts/buttons/34_studio_insurance_pdf_exported
 - back
 - extendedWaitUntil:
-    visible: "Labels, Reports & Vault Studio"
+    visible: "Generate & Share PDF Packet"
     timeout: 10000
 
 - scrollUntilVisible:
@@ -182,5 +182,5 @@ appId: io.appfactory.cratepin
 - takeScreenshot: maestro-artifacts/buttons/35_studio_backup_exported
 - back
 - extendedWaitUntil:
-    visible: "Labels, Reports & Vault Studio"
+    visible: "Export Backup"
     timeout: 10000
