@@ -176,11 +176,15 @@ appId: io.appfactory.cratepin
 - tapOn: "Backup Passphrase (Optional)"
 - inputText: "crate-pass-99"
 - hideKeyboard
+- scrollUntilVisible:
+    element: "Export Backup"
+    direction: DOWN
+    timeout: 5000
 - tapOn: "Export Backup"
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: maestro-artifacts/buttons/35_studio_backup_exported
 - back
 - extendedWaitUntil:
-    visible: "Export Backup"
+    visible: "Encrypted Local ZIP / JSON Backup"
     timeout: 10000

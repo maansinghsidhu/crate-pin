@@ -49,7 +49,7 @@ REC_PID=$!
 MAESTRO_EXIT=0
 FLOW_FILES=$(find .maestro -maxdepth 1 \( -name '*.yaml' -o -name '*.yml' \) | LC_ALL=C sort)
 if [ -n "$FLOW_FILES" ]; then
-  while IFS= read -r FLOW; do
+  for FLOW in $FLOW_FILES; do
     FLOW_NAME=$(basename "${FLOW%.*}")
     echo "=== Running Maestro flow: $FLOW ==="
     FLOW_PASSED=0
@@ -64,7 +64,7 @@ if [ -n "$FLOW_FILES" ]; then
         --format junit \
         --output "maestro-artifacts/maestro-report-${FLOW_NAME}.xml" \
         --test-output-dir "maestro-artifacts/maestro-raw/${FLOW_NAME}" \
-        --debug-output "maestro-artifacts/debug/${FLOW_NAME}"; then
+        --debug-output "maestro-artifacts/debug/${FLOW_NAME}" < /dev/null; then
         FLOW_PASSED=1
         break
       fi
@@ -73,7 +73,7 @@ if [ -n "$FLOW_FILES" ]; then
       echo "ERROR: Maestro flow failed: $FLOW" >&2
       MAESTRO_EXIT=1
     fi
-  done <<< "$FLOW_FILES"
+  done
 else
   echo "No .maestro/*.yaml flows found; capturing launch screenshot only."
   adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
