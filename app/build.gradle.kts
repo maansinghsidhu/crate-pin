@@ -109,6 +109,9 @@ android {
                 it.maxParallelForks = 1
                 it.forkEvery = 2
                 it.jvmArgs("-XX:+UseG1GC")
+                System.getenv("ROBOLECTRIC_DEPENDENCY_REPO_URL")?.takeIf { url -> url.isNotBlank() }?.let { url ->
+                    it.systemProperty("robolectric.dependency.repo.url", url)
+                }
             }
         }
     }
