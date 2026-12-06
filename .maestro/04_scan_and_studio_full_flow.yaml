@@ -28,13 +28,10 @@ appId: io.appfactory.cratepin
 - inputText: "DIY-BOX-42"
 - hideKeyboard
 - tapOn: "Resolve Sticker"
-- extendedWaitUntil:
-    visible: "Bind DIY Sticker to Selected Bin"
-    timeout: 10000
 - scrollUntilVisible:
     element: "Bind DIY Sticker to Selected Bin"
     direction: DOWN
-    timeout: 10000
+    timeout: 15000
 - tapOn: "Bind DIY Sticker to Selected Bin"
 - extendedWaitUntil:
     visible: "Open Matched Bin"

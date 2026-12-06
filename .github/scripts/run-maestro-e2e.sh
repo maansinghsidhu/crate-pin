@@ -42,12 +42,21 @@ if [ -d ".maestro" ] && [ -n "$(find .maestro -maxdepth 1 \( -name '*.yaml' -o -
   maestro test .maestro/ \
     --format junit \
     --output maestro-artifacts/maestro-report.xml \
+    --test-output-dir maestro-artifacts/maestro-raw \
     --debug-output maestro-artifacts/debug || MAESTRO_EXIT=$?
 else
   echo "No .maestro/*.yaml flows found; capturing launch screenshot only."
   adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
   sleep 4
 fi
+
+# Collect all takeScreenshot button PNGs regardless of Maestro output nesting
+for SEARCH_DIR in maestro-artifacts/maestro-raw maestro-artifacts/debug "$HOME/.maestro/tests" .maestro; do
+  if [ -d "$SEARCH_DIR" ]; then
+    find "$SEARCH_DIR" -type f -name '[0-9][0-9]_*.png' -exec cp -f {} maestro-artifacts/buttons/ \; || true
+  fi
+done
+echo "Collected $(find maestro-artifacts/buttons -maxdepth 1 -name '*.png' | wc -l) button screenshots."
 
 adb exec-out screencap -p > maestro-artifacts/final-screen.png || true
 adb shell pkill -2 screenrecord || true

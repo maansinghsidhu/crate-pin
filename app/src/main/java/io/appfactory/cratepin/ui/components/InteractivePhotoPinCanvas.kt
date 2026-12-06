@@ -11,9 +11,13 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroidSize
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -120,10 +124,21 @@ fun InteractivePhotoPinCanvas(
             .background(MaterialTheme.colorScheme.surfaceContainerLowest)
             .border(1.2.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)
             .pointerInput(Unit) {
-                detectTransformGestures { _, pan, zoom, _ ->
-                    val updated = applyPinCanvasTransform(zoomScale, panOffset, pan, zoom, size)
-                    zoomScale = updated.first
-                    panOffset = updated.second
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    do {
+                        val event = awaitPointerEvent()
+                        val pressedCount = event.changes.count { it.pressed }
+                        val zoomChange = event.calculateZoom()
+                        val panChange = event.calculatePan()
+                        val isMultiTouch = pressedCount >= 2 || event.calculateCentroidSize(useCurrent = false) > 0f
+                        if (isMultiTouch && zoomChange != 1f || zoomScale > 1.01f) {
+                            val updated = applyPinCanvasTransform(zoomScale, panOffset, panChange, zoomChange, size)
+                            zoomScale = updated.first
+                            panOffset = updated.second
+                            event.changes.forEach { if (it.pressed) it.consume() }
+                        }
+                    } while (event.changes.any { it.pressed })
                 }
             }
             .pointerInput(Unit) {

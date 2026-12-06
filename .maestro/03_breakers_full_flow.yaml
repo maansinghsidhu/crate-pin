@@ -32,7 +32,7 @@ appId: io.appfactory.cratepin
     visible: "PIN DROP ACTIVE · TAP ANY SPOT"
     timeout: 8000
 - tapOn:
-    point: "50%,50%"
+    point: "50%,64%"
 - extendedWaitUntil:
     visible: "Add Circuit Breaker"
     timeout: 10000

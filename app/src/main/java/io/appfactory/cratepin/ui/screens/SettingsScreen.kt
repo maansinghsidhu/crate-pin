@@ -397,7 +397,7 @@ private fun SettingsAccountCard(
                             },
                         ),
                         style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -584,7 +584,7 @@ private fun SettingsPlanCard(appTier: AppTier, onOpenSubscription: () -> Unit) {
                     Text(
                         text = stringResource(R.string.settings_plan_title),
                         style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }

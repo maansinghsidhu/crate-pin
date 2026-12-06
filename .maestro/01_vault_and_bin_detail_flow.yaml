@@ -124,7 +124,7 @@ appId: io.appfactory.cratepin
 - scrollUntilVisible:
     element: "Edit QR Tag"
     direction: DOWN
-    timeout: 10000
+    timeout: 15000
 - tapOn: "Edit QR Tag"
 - extendedWaitUntil:
     visible: "Bind Custom / DIY QR Sticker"

@@ -107,7 +107,7 @@
 
     <!-- Vault Screen & Dialogs -->
     <string name="vault_subtitle">Offline-Hausinventar &amp; Bauplan-Tresor</string>
-    <string name="vault_badge_unlimited_free">UNBEGRENZT FREE</string>
+    <string name="vault_badge_unlimited_free">UNBEGRENZT GRATIS</string>
     <string name="vault_cd_settings">Einstellungen</string>
     <string name="vault_action_new_bin">Neue Box</string>
     <string name="vault_action_new_room">Neuer Raum</string>
