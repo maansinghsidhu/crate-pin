@@ -33,17 +33,47 @@ adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
 adb shell input keyevent KEYCODE_BACK || true
 sleep 2
 
+# Warm up app & clear stale instrumentation processes before Maestro
+adb wait-for-device
+adb shell am force-stop dev.mobile.maestro || true
+adb shell am force-stop dev.mobile.maestro.test || true
+adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1 >/dev/null || true
+sleep 3
+adb shell am force-stop "$APP_ID" || true
+sleep 1
+
 # Start background screen recording (max 180s) for PR visual review
 adb shell screenrecord --time-limit 180 /sdcard/maestro-run.mp4 &
 REC_PID=$!
 
 MAESTRO_EXIT=0
-if [ -d ".maestro" ] && [ -n "$(find .maestro -maxdepth 1 \( -name '*.yaml' -o -name '*.yml' \))" ]; then
-  maestro test .maestro/ \
-    --format junit \
-    --output maestro-artifacts/maestro-report.xml \
-    --test-output-dir maestro-artifacts/maestro-raw \
-    --debug-output maestro-artifacts/debug || MAESTRO_EXIT=$?
+FLOW_FILES=$(find .maestro -maxdepth 1 \( -name '*.yaml' -o -name '*.yml' \) | LC_ALL=C sort)
+if [ -n "$FLOW_FILES" ]; then
+  while IFS= read -r FLOW; do
+    FLOW_NAME=$(basename "${FLOW%.*}")
+    echo "=== Running Maestro flow: $FLOW ==="
+    FLOW_PASSED=0
+    for ATTEMPT in 1 2; do
+      if [ "$ATTEMPT" -gt 1 ]; then
+        echo "Retrying Maestro flow $FLOW (attempt $ATTEMPT) after driver reset..."
+        adb shell am force-stop dev.mobile.maestro || true
+        adb shell am force-stop dev.mobile.maestro.test || true
+        sleep 3
+      fi
+      if maestro test "$FLOW" \
+        --format junit \
+        --output "maestro-artifacts/maestro-report-${FLOW_NAME}.xml" \
+        --test-output-dir "maestro-artifacts/maestro-raw/${FLOW_NAME}" \
+        --debug-output "maestro-artifacts/debug/${FLOW_NAME}"; then
+        FLOW_PASSED=1
+        break
+      fi
+    done
+    if [ "$FLOW_PASSED" -ne 1 ]; then
+      echo "ERROR: Maestro flow failed: $FLOW" >&2
+      MAESTRO_EXIT=1
+    fi
+  done <<< "$FLOW_FILES"
 else
   echo "No .maestro/*.yaml flows found; capturing launch screenshot only."
   adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
@@ -75,14 +105,14 @@ for LOCALE in "${LOCALES[@]}"; do
   adb shell cmd locale set-app-locales "$APP_ID" --locales "$LOCALE"
   adb shell am force-stop "$APP_ID"
   adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1 >/dev/null
-  sleep 4
 
-  adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_01_home.png"
-
-  # Open Settings by locating localized Settings button in UI hierarchy dump
-  adb shell uiautomator dump /sdcard/ui_dump.xml >/dev/null 2>&1 || true
-  adb pull /sdcard/ui_dump.xml /tmp/ui_dump.xml >/dev/null 2>&1 || true
-  TAP_COORDS=$(python3 - <<'PY' "$LOCALE"
+  TAP_COORDS=""
+  for WAIT_TRY in $(seq 1 12); do
+    sleep 1.5
+    rm -f /tmp/ui_dump.xml
+    adb shell uiautomator dump /sdcard/ui_dump.xml >/dev/null 2>&1 || true
+    adb pull /sdcard/ui_dump.xml /tmp/ui_dump.xml >/dev/null 2>&1 || true
+    TAP_COORDS=$(python3 - <<'PY' "$LOCALE"
 import re, sys, xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -102,7 +132,11 @@ dump_path = Path("/tmp/ui_dump.xml")
 if not dump_path.exists():
     sys.exit(0)
 
-root = ET.parse(dump_path).getroot()
+try:
+    root = ET.parse(dump_path).getroot()
+except ET.ParseError:
+    sys.exit(0)
+
 for node in root.iter("node"):
     cd = node.attrib.get("content-desc", "").strip()
     if cd == cd_target:
@@ -112,11 +146,19 @@ for node in root.iter("node"):
             print(f"{(x1 + x2) // 2} {(y1 + y2) // 2}")
             sys.exit(0)
 PY
-  )
+    )
+    if [ -n "$TAP_COORDS" ]; then
+      break
+    fi
+  done
+
+  sleep 1
+  adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_01_home.png"
+
   if [ -n "$TAP_COORDS" ]; then
     read -r TX TY <<< "$TAP_COORDS"
     adb shell input tap "$TX" "$TY"
-    sleep 2
+    sleep 2.5
     adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_02_settings.png"
     adb shell input keyevent KEYCODE_BACK
     sleep 1
