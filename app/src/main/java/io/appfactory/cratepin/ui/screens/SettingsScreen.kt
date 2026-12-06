@@ -384,11 +384,11 @@ private fun SettingsAccountCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalArrangement = Arrangement.spacedBy(6.dp),
-                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.align(Alignment.CenterVertically),
                 ) {
                     Icon(Icons.Rounded.CloudSync, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Text(
@@ -404,7 +404,10 @@ private fun SettingsAccountCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                TactileSpecChip(text = DistributionInfo.CHANNEL)
+                TactileSpecChip(
+                    text = DistributionInfo.CHANNEL,
+                    modifier = Modifier.align(Alignment.CenterVertically),
+                )
             }
 
             if (!state.supportsCloudAccounts) {
