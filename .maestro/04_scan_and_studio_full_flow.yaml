@@ -78,9 +78,10 @@ appId: io.appfactory.cratepin
     direction: DOWN
     timeout: 10000
 - tapOn: "Test Demo Tote"
-- extendedWaitUntil:
-    visible: ".*Power & Hand Tool Kit.*"
-    timeout: 10000
+- scrollUntilVisible:
+    element: ".*Power & Hand Tool Kit.*"
+    direction: DOWN
+    timeout: 15000
 - scrollUntilVisible:
     element: ".*Suggested Item.*"
     direction: DOWN
@@ -104,9 +105,10 @@ appId: io.appfactory.cratepin
     direction: DOWN
     timeout: 10000
 - tapOn: "Test Nameplate"
-- extendedWaitUntil:
-    visible: "Brand: Whirlpool"
-    timeout: 10000
+- scrollUntilVisible:
+    element: "Brand: Whirlpool"
+    direction: DOWN
+    timeout: 15000
 - scrollUntilVisible:
     element: "Save Extracted Appliance to Bin"
     direction: DOWN
@@ -133,9 +135,14 @@ appId: io.appfactory.cratepin
     direction: DOWN
     timeout: 10000
 - tapOn: "+1"
+- scrollUntilVisible:
+    element: "BIN-BSM-01"
+    direction: DOWN
+    timeout: 10000
 - tapOn: "BIN-BSM-01"
-- extendedWaitUntil:
-    visible: ".*Export QR Sheet PDF.*"
+- scrollUntilVisible:
+    element: ".*Export QR Sheet PDF.*"
+    direction: DOWN
     timeout: 10000
 - takeScreenshot: maestro-artifacts/buttons/32_studio_label_sheet_configured
 

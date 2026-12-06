@@ -34,7 +34,7 @@ appId: io.appfactory.cratepin
 - tapOn:
     point: "50%,64%"
 - extendedWaitUntil:
-    visible: "Add Circuit Breaker"
+    visible: ".*Add Circuit Breaker.*"
     timeout: 10000
 - tapOn: "Circuit Label (e.g. Kitchen Fridge)"
 - inputText: "Shop Compressor"
