@@ -14,6 +14,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -396,7 +398,11 @@ private fun PinCanvasHeaderRow(isAddPinMode: Boolean, onToggle: () -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = stringResource(R.string.bin_detail_pin_header), style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = stringResource(R.string.bin_detail_pin_header),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.weight(1f).padding(end = 8.dp),
+        )
         FilterChip(
             selected = isAddPinMode,
             onClick = onToggle,
@@ -422,6 +428,7 @@ private fun StoredItemsHeader(count: Int, onAddItem: () -> Unit) {
         Text(
             text = stringResource(R.string.bin_detail_stored_items_header, count),
             style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.weight(1f).padding(end = 8.dp),
         )
         Button(onClick = onAddItem, modifier = Modifier.heightIn(min = 48.dp)) {
             Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -555,6 +562,7 @@ private fun BindCustomQrDialog(initialPayload: String, onDismiss: () -> Unit, on
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PinInspectorCard(item: InventoryItem, onEdit: () -> Unit, onUnpin: () -> Unit, onDelete: () -> Unit) {
     Surface(
@@ -577,6 +585,7 @@ private fun PinInspectorCard(item: InventoryItem, onEdit: () -> Unit, onUnpin: (
                 Text(
                     text = stringResource(R.string.bin_detail_pin_inspector_title, item.pinLabel, item.name),
                     style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
                 )
                 TactileSpecChip(text = ValueFormatter.formatCurrencyCents(item.totalValueCents))
             }
@@ -592,7 +601,10 @@ private fun PinInspectorCard(item: InventoryItem, onEdit: () -> Unit, onUnpin: (
                     },
                 ).joinToString(" · ")
             Text(details, style = MaterialTheme.typography.bodySmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 OutlinedButton(onClick = onEdit, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.action_edit))
                 }

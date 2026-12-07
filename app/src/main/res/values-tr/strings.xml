@@ -536,4 +536,8 @@
     <string name="msg_err_clear_cache">Tüm önbellek dosyaları temizlenemedi.</string>
     <string name="msg_err_tenant_sync">Kiracı eşitlemesi başarısız oldu.</string>
     <string name="msg_err_oom">İşlemi tamamlamak için yeterli bellek yok.</string>
+    <string name="scan_engine_manual_diy">Manuel / Kendin Yap Etiket</string>
+    <string name="msg_err_backup_too_large">Yedek 50 MB boyut sınırını aşıyor.</string>
+    <string name="legal_publisher_privacy_label">Northfield Software Ltd Gizlilik Politikası</string>
+    <string name="legal_account_deletion_portal_label">Hesap Silme Portalı</string>
 </resources>

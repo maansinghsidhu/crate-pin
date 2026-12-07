@@ -1,0 +1,121 @@
+appId: io.appfactory.cratepin
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Start Your Home Blueprint"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Load Demo House (5 Bins + 200A Breaker Map)"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Load Demo House (5 Bins + 200A Breaker Map)"
+- extendedWaitUntil:
+    visible: "Basement Rack"
+    timeout: 15000
+
+- tapOn: "Breakers"
+- extendedWaitUntil:
+    visible: "Circuit Breaker Map"
+    timeout: 10000
+- assertVisible: "1 Tripped Circuit(s)"
+- takeScreenshot: maestro-artifacts/buttons/16_breakers_photo_map
+
+- tapOn: "Reset #5"
+- extendedWaitUntil:
+    notVisible: "1 Tripped Circuit(s)"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/17_breakers_tripped_reset
+
+- tapOn: "Pin Switch"
+- extendedWaitUntil:
+    visible: "PIN DROP ACTIVE · TAP ANY SPOT"
+    timeout: 8000
+- tapOn:
+    point: "50%,64%"
+- extendedWaitUntil:
+    visible: ".*Add Circuit Breaker.*"
+    timeout: 10000
+- tapOn: "Circuit Label (e.g. Kitchen Fridge)"
+- inputText: "Shop Compressor"
+- hideKeyboard
+- tapOn: "Save Breaker"
+- extendedWaitUntil:
+    visible: "Circuit Breaker Map"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/18_breakers_pin_added
+
+- tapOn: "Panel Diagram"
+- extendedWaitUntil:
+    visible: "MAIN 200A LOAD CENTER"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Shop Compressor"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "Shop Compressor"
+- takeScreenshot: maestro-artifacts/buttons/19_breakers_panel_diagram
+
+- scrollUntilVisible:
+    element: "Circuit List"
+    direction: UP
+    timeout: 10000
+- tapOn: "Circuit List"
+- extendedWaitUntil:
+    visible: "20A/120V"
+    timeout: 10000
+- tapOn: "Breaker Kitchen Fridge & Pantry, slot 1, status ON. Tap to cycle."
+- extendedWaitUntil:
+    visible: "Breaker Kitchen Fridge & Pantry, slot 1, status OFF. Tap to cycle."
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/20_breakers_circuit_list_cycled
+
+- scrollUntilVisible:
+    element: "Shop Compressor"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Shop Compressor"
+- extendedWaitUntil:
+    visible: "Delete"
+    timeout: 10000
+- tapOn: "Delete"
+- extendedWaitUntil:
+    notVisible: "Shop Compressor"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/21_breakers_deleted
+
+- scrollUntilVisible:
+    element: "+ Panel"
+    direction: UP
+    timeout: 10000
+- tapOn: "+ Panel"
+- extendedWaitUntil:
+    visible: "New Circuit Breaker Panel"
+    timeout: 10000
+- tapOn: "Panel Name (e.g. Main 200A Panel)"
+- inputText: "Garage Subpanel"
+- hideKeyboard
+- tapOn: "Save Panel"
+- extendedWaitUntil:
+    visible: "Garage Subpanel (200A)"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/22_breakers_panel_created
+
+- tapOn: "Breaker"
+- extendedWaitUntil:
+    visible: "Add Circuit Breaker"
+    timeout: 10000
+- tapOn: "Circuit Label (e.g. Kitchen Fridge)"
+- inputText: "EV Wallbox"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "240V · 2P"
+    direction: DOWN
+    timeout: 8000
+- tapOn: "240V · 2P"
+- tapOn: "GFCI"
+- tapOn: "Save Breaker"
+- extendedWaitUntil:
+    visible: "EV Wallbox"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/23_breakers_new_breaker

@@ -11,6 +11,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -362,6 +364,7 @@ private fun SettingsTopBar(onBack: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SettingsAccountCard(
     state: CratePinUiState,
@@ -377,15 +380,15 @@ private fun SettingsAccountCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                    modifier = Modifier.align(Alignment.CenterVertically),
                 ) {
                     Icon(Icons.Rounded.CloudSync, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Text(
@@ -397,11 +400,14 @@ private fun SettingsAccountCard(
                             },
                         ),
                         style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                TactileSpecChip(text = DistributionInfo.CHANNEL)
+                TactileSpecChip(
+                    text = DistributionInfo.CHANNEL,
+                    modifier = Modifier.align(Alignment.CenterVertically),
+                )
             }
 
             if (!state.supportsCloudAccounts) {
@@ -584,7 +590,7 @@ private fun SettingsPlanCard(appTier: AppTier, onOpenSubscription: () -> Unit) {
                     Text(
                         text = stringResource(R.string.settings_plan_title),
                         style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -704,7 +710,7 @@ private fun SettingsLanguageCard(onOpenLanguagePicker: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {

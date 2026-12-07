@@ -1,0 +1,164 @@
+appId: io.appfactory.cratepin
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Start Your Home Blueprint"
+    timeout: 15000
+- takeScreenshot: maestro-artifacts/buttons/01_vault_empty_state
+
+- scrollUntilVisible:
+    element: "Create First Room & Storage Bin"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Create First Room & Storage Bin"
+- extendedWaitUntil:
+    visible: "New Storage Room / Zone"
+    timeout: 10000
+- tapOn: "Room Name (e.g. Garage East)"
+- inputText: "Workshop"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Utility"
+    direction: DOWN
+    timeout: 8000
+- tapOn: "Utility"
+- tapOn: "Save Room"
+- extendedWaitUntil:
+    visible: "Workshop"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/02_vault_first_room_created
+
+- tapOn: "New Bin"
+- extendedWaitUntil:
+    visible: "New Storage Bin / Tote"
+    timeout: 10000
+- tapOn: "Bin / Tote Name"
+- inputText: "Electrical Spares"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Fragile contents"
+    direction: DOWN
+    timeout: 8000
+- tapOn: "Fragile contents"
+- tapOn: "Seasonal rotation"
+- tapOn: "Pin to Glance Home Widget"
+- tapOn: "Save Bin"
+- extendedWaitUntil:
+    visible: "Interactive Tote Photo Pins"
+    timeout: 10000
+- assertVisible: "Electrical Spares"
+- takeScreenshot: maestro-artifacts/buttons/03_bin_detail_created
+
+- scrollUntilVisible:
+    element: "Add Item"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Add Item"
+- extendedWaitUntil:
+    visible: "Item Name"
+    timeout: 10000
+- tapOn: "Item Name"
+- inputText: "Multimeter"
+- tapOn: "Replacement $"
+- inputText: "49.99"
+- hideKeyboard
+- tapOn: "Save Item"
+- extendedWaitUntil:
+    visible: "Stored Items (1)"
+    timeout: 10000
+- assertVisible: "Multimeter"
+- takeScreenshot: maestro-artifacts/buttons/04_bin_item_added
+
+- scrollUntilVisible:
+    element: "Drop Pin"
+    direction: UP
+    timeout: 10000
+- tapOn: "Drop Pin"
+- extendedWaitUntil:
+    visible: "PIN DROP ACTIVE · TAP ANY SPOT"
+    timeout: 8000
+- tapOn:
+    point: "50%,32%"
+- extendedWaitUntil:
+    visible: "Item Name"
+    timeout: 10000
+- tapOn: "Item Name"
+- inputText: "Test Leads"
+- hideKeyboard
+- tapOn: "Save Item"
+- extendedWaitUntil:
+    visible: "Stored Items (2)"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/05_bin_pin_dropped
+
+- scrollUntilVisible:
+    element: "Test Leads"
+    direction: DOWN
+    timeout: 8000
+- tapOn: "Inspect pin 2"
+- extendedWaitUntil:
+    visible: "Unpin"
+    timeout: 10000
+- assertVisible: "Unpin"
+- tapOn: "Unpin"
+- extendedWaitUntil:
+    notVisible: "Unpin"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/06_bin_pin_unpinned
+
+- scrollUntilVisible:
+    element: "Edit bin"
+    direction: UP
+    timeout: 10000
+- tapOn: "Edit bin"
+- extendedWaitUntil:
+    visible: "Edit Storage Bin"
+    timeout: 10000
+- tapOn: "Save Bin"
+- extendedWaitUntil:
+    visible: "Interactive Tote Photo Pins"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/07_bin_edited
+
+- scrollUntilVisible:
+    element: "Edit QR Tag"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Edit QR Tag"
+- extendedWaitUntil:
+    visible: "Bind Custom / DIY QR Sticker"
+    timeout: 10000
+- tapOn: "QR Code Payload"
+- eraseText: 40
+- inputText: "DIY-WORKSHOP-01"
+- hideKeyboard
+- tapOn: "Save QR Tag"
+- extendedWaitUntil:
+    visible: ".*DIY-WORKSHOP-01.*"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/08_bin_custom_qr_bound
+
+- tapOn: "Share QR Sticker"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: maestro-artifacts/buttons/09_bin_share_sticker
+- back
+- extendedWaitUntil:
+    visible: "Share QR Sticker"
+    timeout: 10000
+
+- scrollUntilVisible:
+    element: "Delete bin"
+    direction: UP
+    timeout: 10000
+- tapOn: "Delete bin"
+- extendedWaitUntil:
+    visible: "Delete"
+    timeout: 10000
+- tapOn: "Delete"
+- extendedWaitUntil:
+    visible: "Offline Home Inventory & Blueprint Vault"
+    timeout: 10000
+- assertNotVisible: "Electrical Spares"
+- takeScreenshot: maestro-artifacts/buttons/10_vault_bin_deleted

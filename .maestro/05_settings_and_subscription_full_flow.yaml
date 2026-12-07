@@ -1,0 +1,140 @@
+appId: io.appfactory.cratepin
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "CratePin"
+    timeout: 15000
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "CratePin Settings"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/36_settings_main
+
+- scrollUntilVisible:
+    element: "Navy"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Navy"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: maestro-artifacts/buttons/37_settings_dark_theme
+
+- tapOn: "Vellum"
+- scrollUntilVisible:
+    element: "230V (IEC)"
+    direction: DOWN
+    timeout: 8000
+- tapOn: "Tactile Pin & Breaker Haptics"
+- tapOn: "230V (IEC)"
+- takeScreenshot: maestro-artifacts/buttons/38_settings_preferences_updated
+
+- scrollUntilVisible:
+    element: "Language"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Language"
+- extendedWaitUntil:
+    visible: "Choose Language"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/39_settings_language_dialog
+- tapOn: "Cancel"
+
+- scrollUntilVisible:
+    element: "Clear Temporary Cache"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Clear Temporary Cache"
+- extendedWaitUntil:
+    visible: "Clear Temporary Cache?"
+    timeout: 10000
+- tapOn: "Clear Cache"
+- extendedWaitUntil:
+    visible: ".*Cleared temporary cache.*"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/40_settings_cache_cleared
+
+- scrollUntilVisible:
+    element: "Privacy Policy"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Privacy Policy"
+- extendedWaitUntil:
+    visible: "CratePin Privacy Policy"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/41_settings_privacy_dialog
+- tapOn: "Close"
+
+- scrollUntilVisible:
+    element: "Terms of Service"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Terms of Service"
+- extendedWaitUntil:
+    visible: "CratePin Terms of Service"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/42_settings_terms_dialog
+- tapOn: "Close"
+
+- scrollUntilVisible:
+    element: "Open-Source Licenses"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Open-Source Licenses"
+- extendedWaitUntil:
+    visible: "Open-Source Licenses"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/43_settings_licenses_dialog
+- tapOn: "Close"
+
+- scrollUntilVisible:
+    element: "Developer & Tier Preview"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Developer & Tier Preview"
+- scrollUntilVisible:
+    element: "PRO Preview"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "PRO Preview"
+- extendedWaitUntil:
+    visible: ".*Switched tier preview.*"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/44_settings_dev_tier_pro
+
+- scrollUntilVisible:
+    element: "Manage Plan & Compare Tiers"
+    direction: UP
+    timeout: 10000
+- tapOn: "Manage Plan & Compare Tiers"
+- extendedWaitUntil:
+    visible: "CratePin Plan & Pro Toolkit"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Switch Back to Free Plan"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Switch Back to Free Plan"
+- extendedWaitUntil:
+    visible: ".*Activate Pro.*"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Lifetime"
+    direction: UP
+    timeout: 10000
+- tapOn: "Lifetime"
+- scrollUntilVisible:
+    element: "Activate Pro (Lifetime · $39.99)"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Activate Pro (Lifetime · $39.99)"
+- extendedWaitUntil:
+    visible: "Switch Back to Free Plan"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/45_subscription_plan_activated
+
+- tapOn: "Restore"
+- extendedWaitUntil:
+    visible: "CratePin Pro entitlement is active."
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/46_subscription_restored

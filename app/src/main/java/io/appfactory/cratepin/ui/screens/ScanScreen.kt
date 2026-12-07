@@ -719,7 +719,7 @@ private fun ExtractedNameplatePreviewBox(ext: NameplateExtraction) {
 @Composable
 private fun BinTargetChips(bins: List<StorageBin>, selectedId: String, onSelect: (String) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        bins.take(6).forEach { bin ->
+        bins.forEach { bin ->
             FilterChip(
                 selected = selectedId == bin.id,
                 onClick = { onSelect(bin.id) },

@@ -52,19 +52,35 @@ class LocalizationTest {
 
     @Test
     fun allTwelveTargetLocalesResolveCoreStringsWithoutFormatErrors() {
-        val enSettings =
-            AppLocaleManager.createLocalizedContext(appContext, "en").getString(R.string.vault_cd_settings)
+        val enContext = AppLocaleManager.createLocalizedContext(appContext, "en")
+        val enSettings = enContext.getString(R.string.vault_cd_settings)
+        val enManualDiy = enContext.getString(R.string.scan_engine_manual_diy)
+        val enBackupTooLarge = enContext.getString(R.string.msg_err_backup_too_large)
         for (locale in AppLocaleManager.supportedLocales.filter { it.languageTag != "en" }) {
             val localized = AppLocaleManager.createLocalizedContext(appContext, locale.languageTag)
             val appName = localized.getString(R.string.app_name)
             val settingsTitle = localized.getString(R.string.vault_cd_settings)
             val langTitle = localized.getString(R.string.settings_language_title)
             val navVault = localized.getString(R.string.nav_vault)
+            val manualDiy = localized.getString(R.string.scan_engine_manual_diy)
+            val backupTooLarge = localized.getString(R.string.msg_err_backup_too_large)
+            val packetTitle = localized.getString(R.string.studio_insurance_default_title)
+            val privacyLabel = localized.getString(R.string.legal_publisher_privacy_label)
+            val deletionLabel = localized.getString(R.string.legal_account_deletion_portal_label)
             assertFalse("Blank app_name for ${locale.languageTag}", appName.isBlank())
             assertFalse("Blank vault_cd_settings for ${locale.languageTag}", settingsTitle.isBlank())
             assertFalse("Blank settings_language_title for ${locale.languageTag}", langTitle.isBlank())
             assertFalse("Blank nav_vault for ${locale.languageTag}", navVault.isBlank())
+            assertFalse("Blank packetTitle for ${locale.languageTag}", packetTitle.isBlank())
+            assertFalse("Blank privacyLabel for ${locale.languageTag}", privacyLabel.isBlank())
+            assertFalse("Blank deletionLabel for ${locale.languageTag}", deletionLabel.isBlank())
             assertNotEquals("Untranslated vault_cd_settings for ${locale.languageTag}", enSettings, settingsTitle)
+            assertNotEquals("Untranslated scan_engine_manual_diy for ${locale.languageTag}", enManualDiy, manualDiy)
+            assertNotEquals(
+                "Untranslated msg_err_backup_too_large for ${locale.languageTag}",
+                enBackupTooLarge,
+                backupTooLarge,
+            )
         }
     }
 }

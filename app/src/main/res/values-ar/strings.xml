@@ -536,4 +536,8 @@
     <string name="msg_err_clear_cache">تعذر مسح جميع الملفات المؤقتة.</string>
     <string name="msg_err_tenant_sync">فشلت مزامنة المستأجر.</string>
     <string name="msg_err_oom">لا توجد ذاكرة كافية لإتمام العملية.</string>
+    <string name="scan_engine_manual_diy">ملصق يدوي / مخصص</string>
+    <string name="msg_err_backup_too_large">تتجاوز النسخة الاحتياطية حد الحجم البالغ 50 ميجابايت.</string>
+    <string name="legal_publisher_privacy_label">سياسة خصوصية Northfield Software Ltd</string>
+    <string name="legal_account_deletion_portal_label">بوابة حذف الحساب</string>
 </resources>

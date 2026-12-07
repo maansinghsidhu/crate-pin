@@ -36,6 +36,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.cratepin.R
 import io.appfactory.cratepin.domain.model.InventoryItem
@@ -159,10 +161,20 @@ private fun StickerActionButtons(onSharePngSticker: () -> Unit, onBindCustomQr: 
         Button(onClick = onSharePngSticker, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
             Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.size(6.dp))
-            Text(stringResource(R.string.qr_card_share_button))
+            Text(
+                text = stringResource(R.string.qr_card_share_button),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+            )
         }
-        OutlinedButton(onClick = onBindCustomQr, modifier = Modifier.heightIn(min = 48.dp)) {
-            Text(stringResource(R.string.qr_card_edit_button))
+        OutlinedButton(onClick = onBindCustomQr, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+            Text(
+                text = stringResource(R.string.qr_card_edit_button),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }

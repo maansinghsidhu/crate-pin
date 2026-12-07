@@ -105,9 +105,16 @@ android {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
             all {
-                it.maxHeapSize = "2048m"
-                it.forkEvery = 2
+                it.maxHeapSize = "1536m"
+                it.maxParallelForks = 1
+                it.forkEvery = 1
                 it.jvmArgs("-XX:+UseG1GC")
+                it.testLogging {
+                    events("started", "failed")
+                }
+                System.getenv("ROBOLECTRIC_DEPENDENCY_REPO_URL")?.takeIf { url -> url.isNotBlank() }?.let { url ->
+                    it.systemProperty("robolectric.dependency.repo.url", url)
+                }
             }
         }
     }

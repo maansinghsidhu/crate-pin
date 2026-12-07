@@ -11,9 +11,13 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroidSize
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -119,13 +123,14 @@ fun InteractivePhotoPinCanvas(
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceContainerLowest)
             .border(1.2.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)
-            .pointerInput(Unit) {
-                detectTransformGestures { _, pan, zoom, _ ->
-                    val updated = applyPinCanvasTransform(zoomScale, panOffset, pan, zoom, size)
-                    zoomScale = updated.first
-                    panOffset = updated.second
-                }
-            }
+            .pinCanvasTransformGestures(
+                getScale = { zoomScale },
+                getPan = { panOffset },
+                onTransform = { nextScale, nextPan ->
+                    zoomScale = nextScale
+                    panOffset = nextPan
+                },
+            )
             .pointerInput(Unit) {
                 detectTapGestures { tapOffset ->
                     if (!latestAddPinMode) return@detectTapGestures
@@ -597,6 +602,29 @@ private fun PinDotBadge(
                 maxLines = 1,
             )
         }
+    }
+}
+
+private fun Modifier.pinCanvasTransformGestures(
+    getScale: () -> Float,
+    getPan: () -> Offset,
+    onTransform: (Float, Offset) -> Unit,
+): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false)
+        do {
+            val event = awaitPointerEvent()
+            val pressedCount = event.changes.count { it.pressed }
+            val zoomChange = event.calculateZoom()
+            val panChange = event.calculatePan()
+            val isMultiTouch = pressedCount >= 2 || event.calculateCentroidSize(useCurrent = false) > 0f
+            val currentScale = getScale()
+            if ((isMultiTouch && zoomChange != 1f) || currentScale > 1.01f) {
+                val updated = applyPinCanvasTransform(currentScale, getPan(), panChange, zoomChange, size)
+                onTransform(updated.first, updated.second)
+                event.changes.forEach { if (it.pressed) it.consume() }
+            }
+        } while (event.changes.any { it.pressed })
     }
 }
 

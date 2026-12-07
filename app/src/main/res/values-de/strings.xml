@@ -27,7 +27,7 @@
     <string name="action_reset">Zurücksetzen</string>
     <string name="action_expand">Ausklappen</string>
     <string name="action_collapse">Einklappen</string>
-    <string name="tier_free">FREE</string>
+    <string name="tier_free">BASIS</string>
     <string name="tier_pro">PRO</string>
 
     <!-- Language Picker -->
@@ -107,7 +107,7 @@
 
     <!-- Vault Screen & Dialogs -->
     <string name="vault_subtitle">Offline-Hausinventar &amp; Bauplan-Tresor</string>
-    <string name="vault_badge_unlimited_free">UNBEGRENZT FREE</string>
+    <string name="vault_badge_unlimited_free">UNBEGRENZT GRATIS</string>
     <string name="vault_cd_settings">Einstellungen</string>
     <string name="vault_action_new_bin">Neue Box</string>
     <string name="vault_action_new_room">Neuer Raum</string>
@@ -212,7 +212,7 @@
     <string name="breakers_new_breaker_btn">Sicherung</string>
     <string name="breakers_cd_tripped_alert">Warnung: Sicherung ausgelöst</string>
     <string name="breakers_tripped_count">%1$d ausgelöste(r) Kreis(e)</string>
-    <string name="breakers_reset_slot">Reset #%1$d</string>
+    <string name="breakers_reset_slot">Zurücksetzen #%1$d</string>
     <string name="breakers_empty_title">Sicherungskasten erfassen</string>
     <string name="breakers_empty_body">Fotografiere deinen Verteilerkasten und markiere jeden Schalter mit Ampere, Spannung und Raum.</string>
     <string name="breakers_empty_create_panel">+ Verteiler anlegen</string>
@@ -405,7 +405,7 @@
     <string name="legal_terms_b1">Alle in CratePin erstellten Daten, Fotos, Inventare und Notizen gehören dir, bleiben sicher auf deinem Gerät und werden nur auf Wunsch in deine private Cloud synchronisiert.</string>
     <string name="legal_terms_h2">Elektrischer Sicherheitshinweis</string>
     <string name="legal_terms_b2">Sicherungspläne und Elektro-Dokumentationen in CratePin dienen nur der persönlichen Referenz. Beachte stets örtliche Vorschriften, schalte den Hauptschalter ab und prüfe Spannungsfreiheit mit einem zugelassenen Spannungsprüfer.</string>
-    <string name="legal_terms_h3">CratePin Free vs. Pro</string>
+    <string name="legal_terms_h3">CratePin Kostenlos vs. Pro</string>
     <string name="legal_terms_b3">CratePin Free umfasst unbegrenzte Räume, Boxen, Artikel, Foto-Pins, Sicherungspläne, Offline-QR-Sticker und AES-256-Backups. CratePin Pro ergänzt lokale KI-Erkennung, Typenschild-OCR, Multi-Up-QR-PDFs und Versicherungsberichte.</string>
     <string name="legal_terms_h4">Open-Source-Lizenz</string>
     <string name="legal_terms_b4">CratePin ist Open-Source-Software unter der Apache-Lizenz 2.0. Du kannst den Quellcode gemäß Lizenzbedingungen einsehen, prüfen und erweitern.</string>
@@ -454,7 +454,7 @@
     <string name="sub_status_free_title">CratePin Free-Tarif</string>
     <string name="sub_status_pro_desc">Lokales KI-Tagging, Typenschild-OCR, Multi-Up-Avery-/Thermo-PDFs und Versicherungsberichte sind freigeschaltet.</string>
     <string name="sub_status_free_desc">Du nutzt unbegrenzt Räume, Boxen, Artikel, Foto-Pins, Sicherungspläne, QR-Codes und AES-256-Backups. Upgrade jederzeit für lokale KI &amp; PDFs.</string>
-    <string name="sub_compare_title">Free vs. CratePin Pro</string>
+    <string name="sub_compare_title">Kostenlos vs. CratePin Pro</string>
     <string name="sub_free_forever">DAUERHAFT KOSTENLOS</string>
     <string name="sub_free_feat_1">Unbegrenzt Räume, Boxen, Artikel &amp; Kästen</string>
     <string name="sub_free_feat_2">Interaktive 1x–4x-Foto-Pin-Leinwand</string>
@@ -536,4 +536,8 @@
     <string name="msg_err_clear_cache">Nicht alle Cache-Dateien konnten gelöscht werden.</string>
     <string name="msg_err_tenant_sync">Cloud-Synchronisierung fehlgeschlagen.</string>
     <string name="msg_err_oom">Nicht genügend Speicher für diesen Vorgang.</string>
+    <string name="scan_engine_manual_diy">Manuell / DIY-Etikett</string>
+    <string name="msg_err_backup_too_large">Das Backup überschreitet das Limit von 50 MB.</string>
+    <string name="legal_publisher_privacy_label">Datenschutzerklärung von Northfield Software Ltd</string>
+    <string name="legal_account_deletion_portal_label">Portal zur Kontolöschung</string>
 </resources>

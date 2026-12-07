@@ -29,11 +29,21 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Cache Robolectric runtime artifacts
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-m2-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: |
+            robolectric-m2-
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
       - name: Fast-fail static analysis, compile & unit tests
-        run: ./gradlew spotlessCheck detekt lintFossDebug compileFossDebugKotlin testFossDebugUnitTest testPlayDebugUnitTest --no-daemon
+        env:
+          ROBOLECTRIC_DEPENDENCY_REPO_URL: https://maven-central.storage-download.googleapis.com/maven2
+        run: ./gradlew spotlessCheck detekt lintFossDebug compileFossDebugKotlin testFossDebugUnitTest testPlayDebugUnitTest --no-daemon --max-workers=2
 
   release-and-maestro:
     name: Stage 2 - Dual-Flavor R8 Release & KVM Maestro E2E

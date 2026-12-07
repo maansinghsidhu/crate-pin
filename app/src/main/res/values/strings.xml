@@ -391,8 +391,8 @@
     <string name="legal_privacy_dialog_title">CratePin Privacy Policy</string>
     <string name="legal_privacy_policy_url" translatable="false">https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#crate-pin</string>
     <string name="legal_account_deletion_url" translatable="false">https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#crate-pin</string>
-    <string name="legal_publisher_privacy_label" translatable="false">Northfield Software Ltd Privacy Policy</string>
-    <string name="legal_account_deletion_portal_label" translatable="false">Account Deletion Portal</string>
+    <string name="legal_publisher_privacy_label">Northfield Software Ltd Privacy Policy</string>
+    <string name="legal_account_deletion_portal_label">Account Deletion Portal</string>
     <string name="legal_terms_dialog_title">CratePin Terms of Service</string>
     <string name="legal_licenses_dialog_title">Open-Source Licenses</string>
     <string name="legal_privacy_h1">Offline-First Storage</string>
@@ -540,4 +540,6 @@
     <string name="msg_err_clear_cache">Could not clear all cache files.</string>
     <string name="msg_err_tenant_sync">Tenant sync failed.</string>
     <string name="msg_err_oom">Not enough memory to complete operation.</string>
+    <string name="scan_engine_manual_diy">Manual / DIY Sticker</string>
+    <string name="msg_err_backup_too_large">Backup exceeds 50 MB size limit.</string>
 </resources>

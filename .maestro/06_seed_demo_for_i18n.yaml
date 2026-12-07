@@ -1,0 +1,16 @@
+appId: io.appfactory.cratepin
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Start Your Home Blueprint"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Load Demo House (5 Bins + 200A Breaker Map)"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Load Demo House (5 Bins + 200A Breaker Map)"
+- extendedWaitUntil:
+    visible: "Basement Rack"
+    timeout: 15000
+- assertVisible: "Camping & Trail Gear"
