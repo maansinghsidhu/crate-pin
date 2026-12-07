@@ -124,18 +124,24 @@ class AuthSubscriptionSettingsTest {
                 awaitState(rotatedVm) { it.selectedPlanCycle == BillingPlanCycle.MONTHLY }.selectedPlanCycle,
             )
 
+            rotatedVm.consumeSnackbar()
+            awaitState(rotatedVm) { it.snackbarMessage == null }
             rotatedVm.upgradeToProPreview()
-            val proState = awaitState(rotatedVm) { it.appTier == AppTier.PRO }
+            val proState = awaitState(rotatedVm) { it.appTier == AppTier.PRO && it.snackbarMessage != null }
             assertEquals(EntitlementSource.LOCAL_PREVIEW_UNLOCK, proState.entitlementSource)
 
             rotatedVm.consumeSnackbar()
+            awaitState(rotatedVm) { it.snackbarMessage == null }
             rotatedVm.restorePurchases()
             val restoredMsgState = awaitState(rotatedVm) { it.snackbarMessage != null }
             assertEquals("CratePin Pro entitlement is active.", restoredMsgState.snackbarMessage)
 
-            rotatedVm.setAppTier(AppTier.FREE)
-            awaitState(rotatedVm) { it.appTier == AppTier.FREE }
             rotatedVm.consumeSnackbar()
+            awaitState(rotatedVm) { it.snackbarMessage == null }
+            rotatedVm.setAppTier(AppTier.FREE)
+            awaitState(rotatedVm) { it.appTier == AppTier.FREE && it.snackbarMessage != null }
+            rotatedVm.consumeSnackbar()
+            awaitState(rotatedVm) { it.snackbarMessage == null }
             rotatedVm.restorePurchases()
             val freeMsgState = awaitState(rotatedVm) { it.snackbarMessage != null }
             assertTrue(freeMsgState.snackbarMessage?.contains("No prior purchase found") == true)
