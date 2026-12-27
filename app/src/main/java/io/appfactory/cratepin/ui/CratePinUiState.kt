@@ -17,6 +17,8 @@ import io.appfactory.cratepin.domain.vision.NameplateExtraction
 import io.appfactory.cratepin.platform.AccountState
 import io.appfactory.cratepin.platform.AppTier
 import io.appfactory.cratepin.platform.AuthMethod
+import io.appfactory.cratepin.platform.BillingCatalogState
+import io.appfactory.cratepin.platform.BillingPlanOption
 import io.appfactory.cratepin.platform.EntitlementSource
 
 enum class CratePinTab(val label: String) {
@@ -84,6 +86,12 @@ enum class BillingPlanCycle(val title: String, val price: String, val periodNote
             YEARLY -> R.string.plan_yearly_badge
             LIFETIME -> R.string.plan_lifetime_badge
         }
+
+    fun toBillingPlanOption(): BillingPlanOption = when (this) {
+        MONTHLY -> BillingPlanOption.MONTHLY
+        YEARLY -> BillingPlanOption.YEARLY
+        LIFETIME -> BillingPlanOption.LIFETIME
+    }
 }
 
 data class AuthUiState(
@@ -195,6 +203,8 @@ data class CratePinUiState(
     val preferences: UserPreferences = UserPreferences(),
     val appTier: AppTier = AppTier.FREE,
     val entitlementSource: EntitlementSource = EntitlementSource.DEFAULT_FREE,
+    val billingCatalog: BillingCatalogState = BillingCatalogState(),
+    val isBillingLive: Boolean = false,
     val accountState: AccountState = AccountState.SignedOut,
     val supportsCloudAccounts: Boolean = false,
     val isFirebaseConfigured: Boolean = false,

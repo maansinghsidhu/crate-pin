@@ -540,4 +540,12 @@
     <string name="msg_err_backup_too_large">バックアップが 50 MB の上限を超えています。</string>
     <string name="legal_publisher_privacy_label">Northfield Software Ltd プライバシーポリシー</string>
     <string name="legal_account_deletion_portal_label">アカウント削除ポータル</string>
+
+    <string name="cta_start_intro_7d">7日間 %1$s で開始</string>
+    <string name="plan_intro_then_cycle">7日間 %1$s、その後 %2$s</string>
+    <string name="sub_disclosure_renewal">最初の7日間は %1$s、その後 %2$s。Google Play で解約しない限り自動更新されます。</string>
+    <string name="sub_disclosure_renewal_standard">料金は %1$s です。Google Play で解約しない限り自動更新されます。</string>
+    <string name="sub_pending_notice">Google Play の購入を確認中です。完了すると Pro が自動的に有効になります。</string>
+    <string name="cycle_short_monthly">/月</string>
+    <string name="cycle_short_yearly">/年</string>
 </resources>

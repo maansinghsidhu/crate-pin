@@ -542,4 +542,12 @@
     <string name="msg_err_oom">Not enough memory to complete operation.</string>
     <string name="scan_engine_manual_diy">Manual / DIY Sticker</string>
     <string name="msg_err_backup_too_large">Backup exceeds 50 MB size limit.</string>
+
+    <string name="cta_start_intro_7d">Start 7 days for %1$s</string>
+    <string name="plan_intro_then_cycle">7 days for %1$s, then %2$s</string>
+    <string name="sub_disclosure_renewal">7-day intro at %1$s, then %2$s. Auto-renews unless canceled in Google Play.</string>
+    <string name="sub_disclosure_renewal_standard">Billed at %1$s. Auto-renews unless canceled anytime in Google Play.</string>
+    <string name="sub_pending_notice">Your Google Play purchase is pending confirmation. Pro unlocks automatically once completed.</string>
+    <string name="cycle_short_monthly">/mo</string>
+    <string name="cycle_short_yearly">/yr</string>
 </resources>

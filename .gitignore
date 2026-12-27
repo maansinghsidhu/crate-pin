@@ -13,3 +13,5 @@ app/src/play/google-services.json
 .cxx/
 captures/
 *.hprof
+keystore/
+.release-gate/

@@ -35,7 +35,7 @@ class AppContainer(
         prefsDataStore?.let { UserPreferencesRepository(it) } ?: UserPreferencesRepository(appContext)
     val entitlementRepository: EntitlementRepository =
         entitlementDataStore?.let { LocalPreviewEntitlementRepository(it) }
-            ?: LocalPreviewEntitlementRepository(appContext)
+            ?: FlavorPlatformFactory.createEntitlementRepository(appContext)
     val accountAuthRepository: AccountAuthRepository =
         accountAuthRepositoryOverride ?: FlavorPlatformFactory.createAccountAuthRepository(appContext)
     val cloudSyncRepository: CloudSyncRepository =

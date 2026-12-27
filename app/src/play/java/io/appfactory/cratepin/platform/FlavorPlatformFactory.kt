@@ -12,4 +12,7 @@ object FlavorPlatformFactory {
     fun createVisionEngine(context: Context): VisionEngine = PlayMlKitVisionEngine()
 
     fun createInAppReviewHelper(): InAppReviewHelper = PlatformInAppReviewHelper()
+
+    fun createEntitlementRepository(context: Context): EntitlementRepository =
+        PlatformEntitlementRepository(context.applicationContext)
 }

@@ -540,4 +540,12 @@
     <string name="msg_err_backup_too_large">备份超出 50 MB 大小限制。</string>
     <string name="legal_publisher_privacy_label">Northfield Software Ltd 隐私政策</string>
     <string name="legal_account_deletion_portal_label">账号删除门户</string>
+
+    <string name="cta_start_intro_7d">%1$s 开启 7 天体验</string>
+    <string name="plan_intro_then_cycle">前 7 天 %1$s，之后 %2$s</string>
+    <string name="sub_disclosure_renewal">前 7 天优惠价 %1$s，之后按 %2$s 自动续订，可随时在 Google Play 取消。</string>
+    <string name="sub_disclosure_renewal_standard">按 %1$s 计费，自动续订，可随时在 Google Play 取消。</string>
+    <string name="sub_pending_notice">您的 Google Play 购买正在等待确认，完成后将自动解锁 Pro。</string>
+    <string name="cycle_short_monthly">/月</string>
+    <string name="cycle_short_yearly">/年</string>
 </resources>

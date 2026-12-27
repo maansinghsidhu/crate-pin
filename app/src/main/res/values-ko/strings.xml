@@ -540,4 +540,12 @@
     <string name="msg_err_backup_too_large">백업이 50MB 크기 제한을 초과했습니다.</string>
     <string name="legal_publisher_privacy_label">Northfield Software Ltd 개인정보처리방침</string>
     <string name="legal_account_deletion_portal_label">계정 삭제 포털</string>
+
+    <string name="cta_start_intro_7d">7일 %1$s로 시작</string>
+    <string name="plan_intro_then_cycle">7일 %1$s, 이후 %2$s</string>
+    <string name="sub_disclosure_renewal">7일 체험 %1$s, 이후 %2$s. Google Play에서 취소하지 않으면 자동 갱신됩니다.</string>
+    <string name="sub_disclosure_renewal_standard">%1$s로 결제됩니다. Google Play에서 취소하지 않으면 자동 갱신됩니다.</string>
+    <string name="sub_pending_notice">Google Play 결제가 확인 대기 중입니다. 완료되면 Pro가 자동으로 활성화됩니다.</string>
+    <string name="cycle_short_monthly">/월</string>
+    <string name="cycle_short_yearly">/년</string>
 </resources>

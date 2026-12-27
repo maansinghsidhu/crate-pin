@@ -214,7 +214,7 @@ private fun DiagramCell(
                 Text(
                     text = breaker.label,
                     style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(modifier = Modifier.height(1.dp))
@@ -222,7 +222,7 @@ private fun DiagramCell(
                     text = "#${breaker.slotNumber} · ${breaker.amperage}A ${breaker.breakerType.shortLabel}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

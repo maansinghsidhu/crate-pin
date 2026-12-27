@@ -10,4 +10,7 @@ object FlavorPlatformFactory {
     fun createVisionEngine(context: Context): VisionEngine = FossVisionEngine(context.applicationContext)
 
     fun createInAppReviewHelper(): InAppReviewHelper = PlatformInAppReviewHelper()
+
+    fun createEntitlementRepository(context: Context): EntitlementRepository =
+        LocalPreviewEntitlementRepository(context.applicationContext)
 }

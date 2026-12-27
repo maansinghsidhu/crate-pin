@@ -53,7 +53,7 @@ import java.io.File
 import java.nio.file.Files
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [35])
 class QaHardeningRobolectricTest {
     private lateinit var context: Context
     private lateinit var tempDir: File
@@ -235,7 +235,7 @@ class QaHardeningRobolectricTest {
         }
     }
 
-    @Config(sdk = [34], shadows = [ShadowPdfDocumentStub::class])
+    @Config(sdk = [35], shadows = [ShadowPdfDocumentStub::class])
     @Test
     fun insurancePdf_paginatesLargeBinWithSixtyItemsWithoutCrashing() {
         val room = RoomZone("r-pdf", "Archive Loft", ZoneType.ATTIC, createdAtMs = 1L, updatedAtMs = 1L)

@@ -41,7 +41,7 @@ import java.io.File
 import java.nio.file.Files
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w411dp-h915dp-xxhdpi")
+@Config(sdk = [35], qualifiers = "w411dp-h915dp-xxhdpi")
 class QaHardeningUiTest {
     @get:Rule
     val composeRule = createComposeRule()

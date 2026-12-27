@@ -34,6 +34,7 @@ import io.appfactory.cratepin.domain.vision.VisionTagSuggestion
 import io.appfactory.cratepin.platform.AccountState
 import io.appfactory.cratepin.platform.AppTier
 import io.appfactory.cratepin.platform.AuthMethod
+import io.appfactory.cratepin.platform.BillingCatalogState
 import io.appfactory.cratepin.platform.CloudSyncSnapshotRequest
 import io.appfactory.cratepin.platform.CratePinShareHelper
 import io.appfactory.cratepin.platform.DeleteAccountResult
@@ -144,9 +145,10 @@ class CratePinViewModel(
             preferencesRepo.preferences,
             entitlementRepo.tier,
             entitlementRepo.source,
+            entitlementRepo.billingCatalog,
             accountAuthRepo.accountState,
-        ) { prefs, tier, source, account ->
-            PlatformSnapshot(prefs, tier, source, account)
+        ) { prefs, tier, source, catalog, account ->
+            PlatformSnapshot(prefs, tier, source, catalog, account)
         }
 
     val uiState: StateFlow<CratePinUiState> =
@@ -170,6 +172,7 @@ class CratePinViewModel(
                     prefs = io.appfactory.cratepin.data.preferences.UserPreferences(),
                     tier = entitlementRepo.tier.value,
                     source = entitlementRepo.source.value,
+                    billingCatalog = entitlementRepo.billingCatalog.value,
                     account = accountAuthRepo.accountState.value,
                 ),
             ),
@@ -205,6 +208,8 @@ class CratePinViewModel(
             preferences = platform.prefs,
             appTier = platform.tier,
             entitlementSource = platform.source,
+            billingCatalog = platform.billingCatalog,
+            isBillingLive = entitlementRepo.isBillingLive,
             accountState = platform.account,
             supportsCloudAccounts = accountAuthRepo.supportsCloudAccounts,
             isFirebaseConfigured = accountAuthRepo.isFirebaseConfigured,
@@ -1112,25 +1117,48 @@ class CratePinViewModel(
 
     fun selectBillingPlanCycle(cycle: BillingPlanCycle) {
         updatePersistedControl { it.copy(selectedPlanCycle = cycle) }
+        launchGuarded { entitlementRepo.selectPlan(cycle.toBillingPlanOption()) }
     }
 
-    fun upgradeToProPreview() {
+    fun refreshEntitlements() {
+        launchGuarded { entitlementRepo.refreshEntitlements() }
+    }
+
+    fun upgradeToProPreview(activity: Activity? = null) {
         launchGuarded {
-            entitlementRepo.setPreviewTier(AppTier.PRO)
-            showSnackbar(appContext.getString(R.string.msg_pro_unlocked))
+            val plan = uiState.value.selectedPlanCycle.toBillingPlanOption()
+            entitlementRepo.purchaseOrPreviewUpgrade(plan, activity).fold(
+                onSuccess = { newTier ->
+                    if (!entitlementRepo.isBillingLive && newTier == AppTier.PRO) {
+                        showSnackbar(appContext.getString(R.string.msg_pro_unlocked))
+                    }
+                },
+                onFailure = { err ->
+                    val msg = err.message
+                    if (!msg.isNullOrBlank() && !msg.contains("canceled", ignoreCase = true)) {
+                        showSnackbar(msg)
+                    }
+                },
+            )
         }
     }
 
     fun restorePurchases() {
         launchGuarded {
-            entitlementRepo.refreshEntitlements()
-            val tier = entitlementRepo.tier.value
+            val res = entitlementRepo.restorePurchases()
             val msg =
-                if (tier == AppTier.PRO) {
-                    appContext.getString(R.string.msg_pro_active)
-                } else {
-                    appContext.getString(R.string.msg_no_prior_purchase)
-                }
+                res.fold(
+                    onSuccess = { restoredTier ->
+                        if (restoredTier == AppTier.PRO) {
+                            appContext.getString(R.string.msg_pro_active)
+                        } else {
+                            appContext.getString(R.string.msg_no_prior_purchase)
+                        }
+                    },
+                    onFailure = { err ->
+                        err.message ?: appContext.getString(R.string.msg_no_prior_purchase)
+                    },
+                )
             showSnackbar(msg)
         }
     }
@@ -1606,6 +1634,7 @@ class CratePinViewModel(
         val prefs: io.appfactory.cratepin.data.preferences.UserPreferences,
         val tier: AppTier,
         val source: io.appfactory.cratepin.platform.EntitlementSource,
+        val billingCatalog: BillingCatalogState,
         val account: AccountState,
     )
 

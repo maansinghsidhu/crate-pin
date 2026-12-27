@@ -540,4 +540,12 @@
     <string name="msg_err_backup_too_large">Yedek 50 MB boyut sınırını aşıyor.</string>
     <string name="legal_publisher_privacy_label">Northfield Software Ltd Gizlilik Politikası</string>
     <string name="legal_account_deletion_portal_label">Hesap Silme Portalı</string>
+
+    <string name="cta_start_intro_7d">%1$s ile 7 gün başlat</string>
+    <string name="plan_intro_then_cycle">7 gün %1$s, ardından %2$s</string>
+    <string name="sub_disclosure_renewal">7 gün tanıtım %1$s, ardından %2$s. Google Play üzerinden iptal edilmedikçe otomatik yenilenir.</string>
+    <string name="sub_disclosure_renewal_standard">%1$s olarak faturalandırılır. Google Play üzerinden iptal edilmedikçe otomatik yenilenir.</string>
+    <string name="sub_pending_notice">Google Play satın alımınız onay bekliyor. Tamamlandığında Pro otomatik açılır.</string>
+    <string name="cycle_short_monthly">/ay</string>
+    <string name="cycle_short_yearly">/yıl</string>
 </resources>

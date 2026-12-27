@@ -75,6 +75,7 @@ PY
 
 # Suppress background ANR dialogs & dismiss any emulator boot ANR dialog
 adb wait-for-device
+adb shell settings put secure show_first_crash_dialog 0 || true
 adb shell settings put global anr_show_background 0 || true
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
 adb shell input keyevent KEYCODE_BACK || true
@@ -274,6 +275,16 @@ def build_sheet(src_dir: Path, out_path: Path, cols: int = 4, thumb_w: int = 340
 build_sheet(Path("maestro-artifacts/buttons"), Path("maestro-artifacts/buttons_contact_sheet.png"), cols=4, thumb_w=340)
 build_sheet(Path("maestro-artifacts/i18n"), Path("maestro-artifacts/i18n_contact_sheet.png"), cols=4, thumb_w=340)
 PY
+
+# Capture full logcat and assert zero fatal crashes for our app package
+adb logcat -d > maestro-artifacts/logcat.txt || true
+CRASH_HITS=$(grep -E "FATAL EXCEPTION|Process: $APP_ID|ANR in $APP_ID" maestro-artifacts/logcat.txt || true)
+if echo "$CRASH_HITS" | grep -q "$APP_ID"; then
+  echo "::error::Logcat 0-crash assertion FAILED for $APP_ID!"
+  grep -A 25 -E "FATAL EXCEPTION|ANR in $APP_ID" maestro-artifacts/logcat.txt | head -n 80
+  exit 1
+fi
+echo "PASS: Logcat 0-crash assertion verified for $APP_ID."
 
 if [ "$MAESTRO_EXIT" -ne 0 ] || [ "$I18N_EXIT" -ne 0 ]; then
   echo "CI failure: MAESTRO_EXIT=$MAESTRO_EXIT, I18N_EXIT=$I18N_EXIT" >&2

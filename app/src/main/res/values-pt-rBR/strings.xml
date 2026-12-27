@@ -540,4 +540,12 @@
     <string name="msg_err_backup_too_large">O backup excede o limite de 50 MB.</string>
     <string name="legal_publisher_privacy_label">Política de Privacidade da Northfield Software Ltd</string>
     <string name="legal_account_deletion_portal_label">Portal de exclusão de conta</string>
+
+    <string name="cta_start_intro_7d">Comece 7 dias por %1$s</string>
+    <string name="plan_intro_then_cycle">7 dias por %1$s, depois %2$s</string>
+    <string name="sub_disclosure_renewal">Introdução de 7 dias por %1$s, depois %2$s. Renovação automática até cancelar no Google Play.</string>
+    <string name="sub_disclosure_renewal_standard">Cobrado a %1$s. Renovação automática até cancelar no Google Play.</string>
+    <string name="sub_pending_notice">Sua compra no Google Play está aguardando confirmação. O Pro será desbloqueado automaticamente ao concluir.</string>
+    <string name="cycle_short_monthly">/mês</string>
+    <string name="cycle_short_yearly">/ano</string>
 </resources>
