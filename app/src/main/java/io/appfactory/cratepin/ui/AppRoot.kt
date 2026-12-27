@@ -85,35 +85,15 @@ fun AppRoot(
     val state by vm.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    LaunchedEffect(state.preferences) {
-        onPreferencesObserved?.invoke(state.preferences)
-    }
-
-    LaunchedEffect(launchAction, sharedPhotoUri) {
-        if (launchAction != null || sharedPhotoUri != null) {
-            vm.handleLaunchIntentAction(launchAction, sharedPhotoUri)
-            onIntentConsumed?.invoke()
-        }
-    }
-
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner, state.isBillingLive) {
-        if (!state.isBillingLive) return@DisposableEffect onDispose {}
-        val observer =
-            LifecycleEventObserver { _, event ->
-                if (event == Lifecycle.Event.ON_RESUME) {
-                    vm.refreshEntitlements()
-                }
-            }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    LaunchedEffect(state.snackbarMessage) {
-        val msg = state.snackbarMessage ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(msg)
-        vm.consumeSnackbar()
-    }
+    AppRootEffects(
+        state = state,
+        launchAction = launchAction,
+        sharedPhotoUri = sharedPhotoUri,
+        snackbarHostState = snackbarHostState,
+        vm = vm,
+        onPreferencesObserved = onPreferencesObserved,
+        onIntentConsumed = onIntentConsumed,
+    )
 
     val activity = context as? Activity
     val useRail =
@@ -162,6 +142,47 @@ fun AppRoot(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AppRootEffects(
+    state: CratePinUiState,
+    launchAction: String?,
+    sharedPhotoUri: Uri?,
+    snackbarHostState: SnackbarHostState,
+    vm: CratePinViewModel,
+    onPreferencesObserved: ((io.appfactory.cratepin.data.preferences.UserPreferences) -> Unit)?,
+    onIntentConsumed: (() -> Unit)?,
+) {
+    LaunchedEffect(state.preferences) {
+        onPreferencesObserved?.invoke(state.preferences)
+    }
+
+    LaunchedEffect(launchAction, sharedPhotoUri) {
+        if (launchAction != null || sharedPhotoUri != null) {
+            vm.handleLaunchIntentAction(launchAction, sharedPhotoUri)
+            onIntentConsumed?.invoke()
+        }
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, state.isBillingLive) {
+        if (!state.isBillingLive) return@DisposableEffect onDispose {}
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    vm.refreshEntitlements()
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    LaunchedEffect(state.snackbarMessage) {
+        val msg = state.snackbarMessage ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(msg)
+        vm.consumeSnackbar()
     }
 }
 
