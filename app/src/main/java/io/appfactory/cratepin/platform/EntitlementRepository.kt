@@ -92,10 +92,7 @@ interface EntitlementRepository {
 
     suspend fun selectPlan(plan: BillingPlanOption)
 
-    suspend fun purchaseOrPreviewUpgrade(
-        plan: BillingPlanOption,
-        activity: Activity? = null,
-    ): Result<AppTier>
+    suspend fun purchaseOrPreviewUpgrade(plan: BillingPlanOption, activity: Activity? = null): Result<AppTier>
 
     suspend fun restorePurchases(): Result<AppTier>
 

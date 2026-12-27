@@ -188,10 +188,7 @@ class PlatformEntitlementRepository(
         return Result.success(_tier.value)
     }
 
-    override suspend fun purchaseOrPreviewUpgrade(
-        plan: BillingPlanOption,
-        activity: Activity?,
-    ): Result<AppTier> {
+    override suspend fun purchaseOrPreviewUpgrade(plan: BillingPlanOption, activity: Activity?): Result<AppTier> {
         if (fallbackDelegate != null) {
             return fallbackDelegate.purchaseOrPreviewUpgrade(plan, activity)
         }
@@ -392,19 +389,13 @@ class PlatformEntitlementRepository(
         }
     }
 
-    private suspend fun processPurchases(
-        purchases: List<Purchase>,
-        allowRevoke: Boolean = true,
-    ) {
+    private suspend fun processPurchases(purchases: List<Purchase>, allowRevoke: Boolean = true) {
         purchaseMutex.withLock {
             processPurchasesLocked(purchases, allowRevoke)
         }
     }
 
-    private suspend fun processPurchasesLocked(
-        purchases: List<Purchase>,
-        allowRevoke: Boolean,
-    ) {
+    private suspend fun processPurchasesLocked(purchases: List<Purchase>, allowRevoke: Boolean) {
         val client = billingClient ?: return
         val relevant = purchases.filter { p -> p.products.any { it in BillingPlanOption.allProductIds } }
         val activeProPurchases = relevant.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }

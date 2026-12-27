@@ -92,10 +92,7 @@ class LocalPreviewEntitlementRepository(
         }
     }
 
-    override suspend fun purchaseOrPreviewUpgrade(
-        plan: BillingPlanOption,
-        activity: Activity?,
-    ): Result<AppTier> {
+    override suspend fun purchaseOrPreviewUpgrade(plan: BillingPlanOption, activity: Activity?): Result<AppTier> {
         selectPlan(plan)
         if (allowLocalPreview) {
             setPreviewTier(AppTier.PRO)

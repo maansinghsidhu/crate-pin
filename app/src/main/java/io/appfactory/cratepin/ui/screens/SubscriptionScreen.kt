@@ -474,10 +474,7 @@ private fun SubscriptionUpgradeCta(
 }
 
 @Composable
-private fun SubscriptionRestoreManageRow(
-    onRestore: () -> Unit,
-    onManagePlaySub: () -> Unit,
-) {
+private fun SubscriptionRestoreManageRow(onRestore: () -> Unit, onManagePlaySub: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         OutlinedButton(
             onClick = onRestore,
@@ -559,10 +556,7 @@ private fun PlanDisclosureNotice(
 }
 
 @Composable
-private fun formatOfferCyclePrice(
-    plan: BillingPlanOption,
-    formattedPrice: String,
-): String = when (plan) {
+private fun formatOfferCyclePrice(plan: BillingPlanOption, formattedPrice: String): String = when (plan) {
     BillingPlanOption.MONTHLY -> formattedPrice + stringResource(R.string.cycle_short_monthly)
     BillingPlanOption.YEARLY -> formattedPrice + stringResource(R.string.cycle_short_yearly)
     BillingPlanOption.LIFETIME -> formattedPrice
