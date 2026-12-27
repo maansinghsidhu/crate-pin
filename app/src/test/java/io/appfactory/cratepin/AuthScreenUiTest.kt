@@ -59,13 +59,14 @@ class AuthScreenUiTest {
                 photosDirOverride = File(tempDir, "photos").apply { mkdirs() },
                 accountAuthRepositoryOverride = fakeAuthRepo,
                 cloudSyncRepositoryOverride = fakeCloudSyncRepo,
+                entitlementScope = dsScope,
             )
     }
 
     @After
     fun tearDown() {
-        testContainer.database.close()
         dsScope.cancel()
+        testContainer.database.close()
         tempDir.deleteRecursively()
     }
 

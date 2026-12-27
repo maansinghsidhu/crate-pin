@@ -66,13 +66,14 @@ class CratePinFlowsUiTest {
                 entitlementDataStore = entDs,
                 databaseOverride = CratePinDatabase.buildInMemory(context),
                 photosDirOverride = File(tempDir, "photos").apply { mkdirs() },
+                entitlementScope = dsScope,
             )
     }
 
     @After
     fun tearDown() {
-        testContainer.database.close()
         dsScope.cancel()
+        testContainer.database.close()
         tempDir.deleteRecursively()
     }
 

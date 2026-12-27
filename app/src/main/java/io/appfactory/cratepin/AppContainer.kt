@@ -13,6 +13,9 @@ import io.appfactory.cratepin.platform.FlavorPlatformFactory
 import io.appfactory.cratepin.platform.InAppReviewHelper
 import io.appfactory.cratepin.platform.LocalPreviewEntitlementRepository
 import io.appfactory.cratepin.platform.VisionEngine
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import java.io.File
 
 // Optional dependency overrides are exposed with defaults for isolated Robolectric & JVM tests.
@@ -25,6 +28,7 @@ class AppContainer(
     photosDirOverride: File? = null,
     accountAuthRepositoryOverride: AccountAuthRepository? = null,
     cloudSyncRepositoryOverride: CloudSyncRepository? = null,
+    entitlementScope: CoroutineScope? = null,
 ) {
     private val appContext = context.applicationContext
 
@@ -34,8 +38,12 @@ class AppContainer(
     val preferencesRepository: UserPreferencesRepository =
         prefsDataStore?.let { UserPreferencesRepository(it) } ?: UserPreferencesRepository(appContext)
     val entitlementRepository: EntitlementRepository =
-        entitlementDataStore?.let { LocalPreviewEntitlementRepository(it) }
-            ?: FlavorPlatformFactory.createEntitlementRepository(appContext)
+        entitlementDataStore?.let { ds ->
+            LocalPreviewEntitlementRepository(
+                dataStore = ds,
+                scope = entitlementScope ?: CoroutineScope(SupervisorJob() + Dispatchers.IO),
+            )
+        } ?: FlavorPlatformFactory.createEntitlementRepository(appContext)
     val accountAuthRepository: AccountAuthRepository =
         accountAuthRepositoryOverride ?: FlavorPlatformFactory.createAccountAuthRepository(appContext)
     val cloudSyncRepository: CloudSyncRepository =

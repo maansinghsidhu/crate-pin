@@ -1,4 +1,5 @@
 import com.diffplug.spotless.LineEnding
+import java.time.Duration
 import java.util.Properties
 
 plugins {
@@ -122,14 +123,16 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
-            all {
-                it.maxHeapSize = "2048m"
-                it.jvmArgs("-XX:+UseG1GC")
-                it.testLogging {
+            all { testTask ->
+                testTask.maxHeapSize = "2048m"
+                testTask.forkEvery = 3L
+                testTask.jvmArgs("-XX:+UseG1GC")
+                testTask.timeout.set(Duration.ofMinutes(8))
+                testTask.testLogging {
                     events("started", "failed")
                 }
                 System.getenv("ROBOLECTRIC_DEPENDENCY_REPO_URL")?.takeIf { url -> url.isNotBlank() }?.let { url ->
-                    it.systemProperty("robolectric.dependency.repo.url", url)
+                    testTask.systemProperty("robolectric.dependency.repo.url", url)
                 }
             }
         }
@@ -238,9 +241,12 @@ if (file("src/play/google-services.json").exists() && wantsPlayPlugins) {
     apply(plugin = "com.google.gms.google-services")
 }
 
-// Prevent parallel KSP + Room schema export race between foss and play flavors
+// Prevent parallel KSP + Room schema export races and dual Robolectric JVM thrashing
 tasks.matching { it.name.startsWith("kspPlay") }.configureEach {
     mustRunAfter(tasks.matching { it.name.startsWith("kspFoss") })
+}
+tasks.matching { it.name == "testPlayDebugUnitTest" }.configureEach {
+    mustRunAfter(tasks.matching { it.name == "testFossDebugUnitTest" })
 }
 
 // Ensure FOSS tasks never accidentally trigger Google Services tasks

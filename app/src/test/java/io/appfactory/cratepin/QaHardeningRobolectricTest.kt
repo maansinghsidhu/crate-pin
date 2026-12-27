@@ -3,6 +3,7 @@ package io.appfactory.cratepin
 import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import io.appfactory.cratepin.data.local.CratePinDatabase
 import io.appfactory.cratepin.data.repository.CratePinRepository
@@ -199,6 +200,7 @@ class QaHardeningRobolectricTest {
     fun viewModel_savedStateHandle_restoresNavigationAndFiltersAcrossRecreation() {
         val dsScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         val handle = SavedStateHandle()
+        val store = ViewModelStore()
         Dispatchers.setMain(UnconfinedTestDispatcher())
         try {
             val prefsDs =
@@ -216,20 +218,24 @@ class QaHardeningRobolectricTest {
                     entitlementDataStore = entDs,
                     databaseOverride = database,
                     photosDirOverride = File(tempDir, "vm_photos").apply { mkdirs() },
+                    entitlementScope = dsScope,
                 )
 
             val firstVm = CratePinViewModel(context, container, handle)
+            store.put("first_vm", firstVm)
             firstVm.selectTab(CratePinTab.BREAKERS)
             firstVm.updateSearchQuery("GFCI")
             firstVm.setScanMode(ScanStudioMode.NAMEPLATE_OCR)
 
             val restoredVm = CratePinViewModel(context, container, handle)
+            store.put("restored_vm", restoredVm)
             val restoredState = runBlocking { withTimeout(5_000L) { restoredVm.uiState.drop(1).first() } }
 
             assertEquals(CratePinTab.BREAKERS, restoredState.activeTab)
             assertEquals("GFCI", restoredState.searchQuery)
             assertEquals(ScanStudioMode.NAMEPLATE_OCR, restoredState.scanMode)
         } finally {
+            store.clear()
             Dispatchers.resetMain()
             dsScope.cancel()
         }
