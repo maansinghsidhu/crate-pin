@@ -1,0 +1,1 @@
+Versi 1.0.2: Optimalisasi konfigurasi Login Google opsional dan peningkatan keandalan cadangan terenkripsi.

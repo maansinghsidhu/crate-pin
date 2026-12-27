@@ -1,4 +1,6 @@
 # R8 keep rules for CratePin
+-keepattributes Signature,InnerClasses,EnclosingMethod,RuntimeVisibleAnnotations,AnnotationDefault
+
 -dontwarn kotlin.annotations.jvm.**
 -dontwarn kotlinx.coroutines.debug.**
 -dontwarn kotlinx.serialization.**
@@ -12,6 +14,13 @@
 -dontwarn com.google.auto.value.**
 -dontwarn autovalue.shaded.**
 
+# kotlinx.serialization models, Companions & generated serializers
+-keepclassmembers class kotlinx.serialization.json.** { *** Companion; }
+-keepclasseswithmembers class kotlinx.serialization.json.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keep,includedescriptorclasses class io.appfactory.cratepin.**.**$$serializer { *; }
+-keepclassmembers class io.appfactory.cratepin.**.** { *** Companion; }
 -keepclassmembers class * {
     @kotlinx.serialization.Serializable <fields>;
 }

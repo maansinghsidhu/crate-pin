@@ -69,8 +69,64 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Decode Optional Play Signing & Firebase Config for Real PlayRelease Verification
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PLAY_KEYSTORE_BASE64 }}
+          GOOGLE_SERVICES_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > app/upload-keystore.jks
+          fi
+          if [ -n "$GOOGLE_SERVICES_BASE64" ]; then
+            echo "$GOOGLE_SERVICES_BASE64" | base64 -d > app/src/play/google-services.json
+          fi
+
       - name: Build Dual-Flavor Release APKs (R8 Check) & FossDebug APK
+        env:
+          PLAY_KEYSTORE_PATH: upload-keystore.jks
+          PLAY_KEYSTORE_PASSWORD: ${{ secrets.PLAY_KEYSTORE_PASSWORD }}
+          PLAY_KEY_ALIAS: ${{ secrets.PLAY_KEY_ALIAS }}
+          PLAY_KEY_PASSWORD: ${{ secrets.PLAY_KEY_PASSWORD }}
         run: ./gradlew assembleFossRelease assemblePlayRelease assembleFossDebug --no-daemon
+
+      - name: Verify PlayRelease 16KB ELF Alignment, Zero-Crashlytics & OAuth Resource Retention
+        run: |
+          python3 - <<'PY'
+          import glob, os, struct, sys, zipfile
+          apk = sorted(glob.glob("app/build/outputs/apk/play/release/*.apk"))[0]
+          has_gs = os.path.isfile("app/src/play/google-services.json")
+          print(f"Auditing PlayRelease APK: {apk} (google-services={has_gs})")
+          with zipfile.ZipFile(apk) as z:
+              man = z.read("AndroidManifest.xml")
+              res = z.read("resources.arsc")
+              for forbidden in (b"CrashlyticsRegistrar", b"com.google.android.gms.permission.AD_ID"):
+                  if forbidden in man:
+                      print(f"POLICY VIOLATION: {forbidden!r} found in PlayRelease manifest", file=sys.stderr)
+                      sys.exit(1)
+              if has_gs:
+                  for req_key in (b"google_app_id", b"default_web_client_id"):
+                      if req_key not in res:
+                          print(f"RESOURCE SHRINK BUG: {req_key!r} missing from resources.arsc", file=sys.stderr)
+                          sys.exit(1)
+              for entry in sorted(z.namelist()):
+                  if entry.startswith("lib/") and entry.endswith(".so"):
+                      abi = entry.split("/")[1]
+                      if abi in ("arm64-v8a", "x86_64"):
+                          data = z.read(entry)
+                          endian = "<" if data[5] == 1 else ">"
+                          e_phoff = struct.unpack_from(endian + "Q", data, 32)[0]
+                          e_phentsize, e_phnum = struct.unpack_from(endian + "HH", data, 54)
+                          aligns = [
+                              struct.unpack_from(endian + "Q", data, e_phoff + i * e_phentsize + 48)[0]
+                              for i in range(e_phnum)
+                              if struct.unpack_from(endian + "I", data, e_phoff + i * e_phentsize)[0] == 1
+                          ]
+                          if not aligns or min(aligns) < 0x4000:
+                              print(f"16KB ELF ALIGNMENT FAILURE in {entry}: {[hex(a) for a in aligns]}", file=sys.stderr)
+                              sys.exit(1)
+                          print(f"  16KB OK: {entry} {[hex(a) for a in aligns]}")
+          print("PlayRelease 16KB ELF + policy + OAuth resource gate PASSED.")
+          PY
 
       - name: Verify FOSS Binary Purity (Zero Firebase/GMS/Billing/Internet)
         run: |
@@ -113,6 +169,10 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: bash .github/scripts/run-maestro-e2e.sh
+
+      - name: Clean up Temporary Signing & Firebase Secrets
+        if: always()
+        run: rm -f app/upload-keystore.jks app/src/play/google-services.json
 
       - name: Upload Maestro Screenshots, Videos & Release APKs
         if: always()

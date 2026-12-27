@@ -1,0 +1,1 @@
+Versión 1.0.2: Configuración de inicio de sesión con Google optimizada y mayor fiabilidad en copias cifradas.

@@ -1,0 +1,1 @@
+Version 1.0.2: Zuverlässigere optionale Google-Anmeldung und optimierte verschlüsselte Offline-Backups.

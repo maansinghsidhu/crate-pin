@@ -1,0 +1,1 @@
+Version 1.0.2: Preserved Google Sign-In OAuth resources under R8 shrinking and hardened encrypted vault backup reliability.

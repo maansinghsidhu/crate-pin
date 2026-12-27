@@ -1,0 +1,1 @@
+Sürüm 1.0.2: İsteğe bağlı Google ile Giriş yapılandırması korundu ve şifreli yedekleme güvenilirliği artırıldı.

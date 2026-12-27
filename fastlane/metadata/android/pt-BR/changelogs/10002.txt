@@ -1,0 +1,1 @@
+Versão 1.0.2: Recursos de login com Google preservados e maior confiabilidade no backup criptografado.
