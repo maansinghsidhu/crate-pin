@@ -125,7 +125,6 @@ android {
             isReturnDefaultValues = true
             all { testTask ->
                 testTask.maxHeapSize = "2048m"
-                testTask.forkEvery = 3L
                 testTask.jvmArgs("-XX:+UseG1GC")
                 testTask.timeout.set(Duration.ofMinutes(8))
                 testTask.testLogging {
